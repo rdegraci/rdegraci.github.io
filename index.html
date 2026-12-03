@@ -124,35 +124,41 @@
     }
 
     .section-about,
-    .section-projects {
+    .section-projects,
+    .section-research {
       padding: 5rem 0 6rem;
       border-top: 1px solid var(--line);
     }
 
     .section-about h2,
-    .section-projects h2 {
+    .section-projects h2,
+    .section-research h2 {
       font-size: clamp(2rem, 5vw, 2.75rem);
       margin-bottom: 1.5rem;
     }
 
     .section-about p,
-    .section-projects p {
+    .section-projects p,
+    .section-research p {
       font-size: 1.1rem;
       line-height: 1.8;
       color: var(--muted);
     }
 
-    .section-projects .project-link {
+    .section-projects .project-link,
+    .section-research .project-link {
       color: var(--accent);
       text-decoration: none;
       font-weight: 500;
     }
 
-    .section-projects .project-link:hover {
+    .section-projects .project-link:hover,
+    .section-research .project-link:hover {
       text-decoration: underline;
     }
 
-    .section-projects .project-title {
+    .section-projects .project-title,
+    .section-research .project-title {
       font-family: "Instrument Serif", Georgia, serif;
       font-size: clamp(1.5rem, 3vw, 1.85rem);
       font-weight: 400;
@@ -210,6 +216,7 @@
       <div class="d-flex gap-3">
         <a class="nav-link-custom" href="#about">About</a>
         <a class="nav-link-custom" href="#projects">Projects</a>
+        <a class="nav-link-custom" href="#research">Research</a>
       </div>
     </div>
   </nav>
@@ -347,6 +354,18 @@
           A coding REPL that makes a model's tests fail before the model
           is allowed to write any code.
           <a class="project-link" href="/mechanicus/">Read the case study →</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="research" class="section-research">
+      <div class="container">
+        <h2>Research</h2>
+        <p class="project-title">
+          <a class="project-link" href="/weight-space-ide/">Weight Space IDE</a>
+        </p>
+        <p>
+          It is an IDE for changing what a neural network does by writing its weights.
         </p>
       </div>
     </section>
