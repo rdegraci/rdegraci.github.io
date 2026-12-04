@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interpretability, ablation and steering | Rodney Degracia</title>
+  <meta name="description" content="Background on interpretability, ablation, abliteration and steering for operating Weight Space IDE, with Grokipedia links.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/research/interpretability-and-ablation/">
+  <meta property="og:title" content="Interpretability, ablation and steering | Rodney Degracia">
+  <meta property="og:description" content="Background on interpretability, ablation, abliteration and steering for operating Weight Space IDE, with Grokipedia links.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/research/interpretability-and-ablation/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Interpretability, ablation and steering | Rodney Degracia">
+  <meta name="twitter:description" content="Background on interpretability, ablation, abliteration and steering for operating Weight Space IDE, with Grokipedia links.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Interpretability, ablation and steering</h1>
+        <p class="lede">The Probe, Trace, Atlas and Directions tabs put several research ideas into practice.</p>
+        <p class="meta">
+          These notes are background for operating Weight Space IDE. They are written against the repository as of commit 65e906d, and each topic links to its Grokipedia article.
+        </p>
+      </div>
+    </section>
+    <section id="xai" class="section">
+      <div class="container">
+        <h2>Explainable artificial intelligence</h2>
+        <p>
+          Explainable artificial intelligence is the field that builds methods for explaining what machine learning models do and why. Grokipedia gives the wider picture in its article on <a href="https://grokipedia.com/page/Explainable_artificial_intelligence" target="_blank" rel="noopener noreferrer">Explainable artificial intelligence</a>. The IDE's readings (cards, the Atlas, the composition graph, attribution) belong to the part of that field that looks inside a model instead of at its outputs.
+        </p>
+        <p>
+          The repository is careful about what its readings show. Weight-only readings ignore normalisation and everything upstream. The composition graph describes linear composition and is not causal validation. Where the repository can check a reading against behaviour, it does so, for example by running the observed stage of the Atlas, which tests each weights-only claim against the running model. Read each number in that spirit.
+        </p>
+      </div>
+    </section>
+    <section id="ablation" class="section">
+      <div class="container">
+        <h2>Ablation</h2>
+        <p>
+          Ablation is a research method in which you remove or zero a component and see what the model can no longer do. It is described in the Grokipedia article on <a href="https://grokipedia.com/page/Ablation_(artificial_intelligence)" target="_blank" rel="noopener noreferrer">Ablation (artificial intelligence)</a>. The inspector's ablate button is this operation applied to a neuron, a head, or a slice, and the Systems tab has an ablation scan that you start explicitly.
+        </p>
+        <p>
+          The repository tests that its weight edits match activation-level ablations. According to the README, for every head and for several neurons across five layouts, editing the weights that the IDE says belong to a unit gives the same logits as zeroing that unit's activation in the forward pass. That check is why you can read an ablation as a statement about the unit and not only about the edit.
+        </p>
+      </div>
+    </section>
+    <section id="abliteration" class="section">
+      <div class="container">
+        <h2>Abliteration</h2>
+        <p>
+          Abliteration is directional ablation of a refusal direction. A direction is measured as the difference between the mean activations on two sets of prompts, and then removed from the matrices that write to the residual stream. The technique and its uses are described in the Grokipedia article on <a href="https://grokipedia.com/page/Abliteration" target="_blank" rel="noopener noreferrer">Abliteration</a>.
+        </p>
+        <p>
+          This is what the Directions tab implements. It takes Heretic's parameter names and layer indexing, so parameters from Heretic can be applied here and its output can be compared with this tool's, and the repository records its comparisons. The edit is an ordinary patch, so it goes through the scope check, the tests and the drift measurement, and it can be scaled or switched off afterwards.
+        </p>
+      </div>
+    </section>
+    <section id="steering" class="section">
+      <div class="container">
+        <h2>Activation steering</h2>
+        <p>
+          Steering adds a vector to a model's activations while it runs, and because it works at inference time it changes no weights. The Grokipedia article on <a href="https://grokipedia.com/page/Activation_steering" target="_blank" rel="noopener noreferrer">Activation steering</a> covers the technique.
+        </p>
+        <p>
+          The Run tab's steering panel does exactly that for the edited reply, and never for the base reply, and the Probe tab shows how a steering specification moves the next-token distribution. A measured behaviour direction can be a steering entry, written <code>direction:&lt;name&gt;@&lt;k&gt;</code>. Steering is a good way to try an idea cheaply before you commit a patch, and a weight script can bake a steering vector into a bias if the model has one.
+        </p>
+      </div>
+    </section>
+    <section id="repe" class="section">
+      <div class="container">
+        <h2>Representation engineering</h2>
+        <p>
+          Representation engineering is a top-down approach that treats a model's internal representations as the unit of analysis and monitors or steers behaviour through activation vectors, instead of tracing low-level circuits. Grokipedia describes it in its article on <a href="https://grokipedia.com/page/Representation_engineering" target="_blank" rel="noopener noreferrer">Representation engineering</a>. The repository does not cite this area by name. Its Directions tab works with the same kind of object, a direction in the residual stream that is measured from the difference between two prompt sets.
+        </p>
+        <p>
+          The README is explicit that it has not shown these edits scale with model size, so check a direction against your own prompts. The Directions tab has scores and a comparison between two states for that purpose.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The <a href="/weight-space-ide/research/">research index</a> lists the other background pages, and the <a href="/weight-space-ide/">overview</a> explains what the IDE does.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/research/">All research pages</a>
+          <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Back to Weight Space IDE</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

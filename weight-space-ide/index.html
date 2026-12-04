@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weight Space IDE</title>
-  <meta name="description" content="It is an IDE for changing what a neural network does by writing its weights.">
+  <title>Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Weight Space IDE is a browser-based tool for changing what a neural network does by writing its weights, by hand or through a programmer model.">
   <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/">
-  <meta property="og:title" content="Weight Space IDE">
-  <meta property="og:description" content="It is an IDE for changing what a neural network does by writing its weights.">
+  <meta property="og:title" content="Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Weight Space IDE is a browser-based tool for changing what a neural network does by writing its weights, by hand or through a programmer model.">
   <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Weight Space IDE">
-  <meta name="twitter:description" content="It is an IDE for changing what a neural network does by writing its weights.">
+  <meta name="twitter:title" content="Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Weight Space IDE is a browser-based tool for changing what a neural network does by writing its weights, by hand or through a programmer model.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -275,6 +275,139 @@
   <main>
     <section class="hero">
       <div class="container">
+        <h1>Weight Space IDE</h1>
+        <p class="lede">Weight Space IDE is a browser-based tool for changing what a neural network does by writing its weights.</p>
+        <p class="meta">
+          You can write the weights by hand, or you can hand the job to a programmer model that reads them and writes them back. This page describes the repository as of commit 65e906d on December 2, 2026.
+        </p>
+      </div>
+    </section>
+    <section id="what" class="section">
+      <div class="container">
+        <h2>What it does</h2>
+        <p>
+          The IDE opens a model checkpoint, shows its weights, lets you edit them, runs the model, and compares the edited model with the original. A person at the browser and a programmer model work on the same weights. When the programmer model commits an edit, the patch appears in the patch stack, the explorer marks what changed, and the test counter in the top bar moves.
+        </p>
+        <p>
+          The server is a Python package named <code>wsp</code>. You start it with <code>python -m wsp serve</code>, it listens on 127.0.0.1 at port 8765 by default, and it serves a browser app that has no build step.
+        </p>
+      </div>
+    </section>
+    <section id="edits" class="section">
+      <div class="container">
+        <h2>How an edit works</h2>
+        <p>
+          A workspace is a directory that holds a pointer to the checkpoint (or the weights of a small bundled model) and a stack of patches. The current weights are the base weights plus every enabled patch multiplied by its strength. Each patch can be switched off, scaled with a slider that runs from -1 to 2, deleted or exported on its own, and it records who made it, where it came from, its rank and the test result at the time.
+        </p>
+        <p>
+          Every edit takes one path, whether a person or the programmer model made it. The IDE runs the weight script, checks that it only touched addresses inside the task's scope, runs the test suite and a drift measurement on the candidate weights, and only then commits a patch. The report that comes back lists what changed, how the tests moved from before to after, which cases broke, and the drift against its limit. If the model cannot be run on the machine, the edit is still checked and committed, and the report says it was not tested.
+        </p>
+        <p>
+          Drift is the mean KL divergence from the base model on calibration text, so it measures how far an edit moved the model's predictions away from the original.
+        </p>
+      </div>
+    </section>
+    <section id="lazy" class="section">
+      <div class="container">
+        <h2>Reading a model without loading it</h2>
+        <p>
+          Opening a safetensors checkpoint reads its headers, its config and its tokenizer. Local files are memory-mapped, and files on the Hugging Face Hub are read with HTTP range requests and cached one tensor at a time, so the cost of an operation follows the size of what it touches. Edits are stored as compact pieces (a dense block, low-rank factors or sparse coordinates), which means a rank-one edit to a 4096 by 12288 matrix is 16,384 numbers.
+        </p>
+        <p>
+          The README measures this on Qwen/Qwen3.5-9B, which has 9.65 billion weights. Opening it from the Hub took 5.9 seconds and fetched 1 MB, and ablating a neuron and adding a rank-one term took 0.2 seconds. Running a model is the one operation that needs it loaded in full, and the runner loads a checkpoint through transformers the first time something has to be run.
+        </p>
+      </div>
+    </section>
+    <section id="scripts" class="section">
+      <div class="container">
+        <h2>Weight scripts</h2>
+        <p>
+          Edits are written as weight scripts. A script is a subset of Python that the IDE interprets by walking the syntax tree, and it has no eval, no import and no lambda, so a script written by a model can run as it stands. Everything you do by clicking in the interface is also turned into a script, which is how the language is learned. The README shows lines like these:
+        </p>
+        <pre aria-label="Weight script example"><code style="background: none; padding: 0; color: inherit;">n = neuron(0, 12)                  # a lazy view: nothing is read yet
+n.w_in  = 4 * unit(E(" cat"))      # fire on " cat"
+n.w_out = 3 * unit(U(" dog"))      # promote " dog"
+head(1, 3).O *= 0                  # switch a head off</code></pre>
+        <p>
+          The repository also ships two complete programs written this way. One is a sequence reverser in a single attention head with 52 non-zero weights, and the other is addition mod 7 built from two heads and a 49-neuron lookup table with 248 non-zero weights. Applied to the all-zero blank-reverse and blank-modadd models, they take the test suites from 0 percent to 100 percent.
+        </p>
+      </div>
+    </section>
+    <section id="programmer" class="section">
+      <div class="container">
+        <h2>The programmer model</h2>
+        <p>
+          The Programmer tab hands a task to a model that runs in a standard agent harness. A task is made of instructions, a scope (the addresses the model may change), a test suite and a drift limit. The IDE does not implement an agent loop of its own. It writes a BRIEF.md file and an .mcp.json file into the workspace's agent directory, and the harness (Claude Code, Codex, oh-my-pi, or a custom command) connects back to the IDE over MCP.
+        </p>
+        <p>
+          The programmer has seventeen tools, all text in and text out. They read the model's structure, read weights within a token budget, run the model and look inside one forward pass, write weights with an optional dry run, and run tests or undo patches. The Claude Code and Codex paths use a Node bridge in the repository's bridge directory, and they need Node.js 20 or newer and the provider's command-line tool.
+        </p>
+      </div>
+    </section>
+    <section id="tabs" class="section">
+      <div class="container">
+        <h2>The tabs</h2>
+        <p>
+          The explorer sits on the left, the inspector and the patch stack sit on the right, and the center holds a row of tabs with a weight-script console underneath. These are the tabs, in the order the app lists them.
+        </p>
+        <ul>
+          <li>Export writes edits out of the IDE. For a GGUF workspace it makes a companion bundle or a standalone GGUF.</li>
+          <li>Weights draws zoomable signed heatmaps for any tensor, small multiples per head, and cards for heads and neurons.</li>
+          <li>Atlas holds a map of every neuron, with what it reads and writes, plus a finder and per-prompt attribution that turn into weight scripts.</li>
+          <li>Systems shows the composition graph between heads and MLPs, analysed a window of layers at a time.</li>
+          <li>Run does completion and chat with the base and edited replies side by side, and it has a Stop button and an optional steering panel for the edited reply.</li>
+          <li>Probe reads activations, lists the top neurons, contrasts two sets of text, and shows how the next-token distribution changes.</li>
+          <li>Directions measures, scores, searches for and applies behaviour directions.</li>
+          <li>Trace offers a logit lens, attribution, attention patterns and activation patching.</li>
+          <li>Tests holds the behaviour a weight program is written against and runs it on the base and the edited model.</li>
+          <li>Chunks cuts weights into text that fits a token budget for the programmer model.</li>
+          <li>Programmer starts and follows a programmer model.</li>
+          <li>Settings holds saved defaults and memory limits, and it works without an open model.</li>
+        </ul>
+      </div>
+    </section>
+    <section id="models" class="section">
+      <div class="container">
+        <h2>Which models it opens</h2>
+        <p>
+          Any safetensors checkpoint opens, including files that are not language models. For the decoder architectures the IDE recognises from tensor names (Llama-like families, GPT-2, GPT-Neo, GPT-NeoX and Pythia, Phi-3, and the project's own small models), layers, heads, key-value groups and neurons become addresses, and weight scripts work the same way on all of them. A model can be run when transformers can load it and its files are on disk. The README says only five layouts were verified behaviourally, and the rest are recognised from file headers and assumed to follow the same conventions.
+        </p>
+        <p>
+          GGUF files are supported for the configurations in the repository's <a href="https://github.com/rdegraci/weight-space-ide/blob/main/docs/SUPPORT.md" target="_blank" rel="noopener noreferrer">support matrix</a>. The packed base stays unchanged, and edits are kept as FP32 patches beside it. Six models are bundled for testing: <code>facts</code>, <code>shakespeare-char</code>, <code>tinystories-1m</code>, <code>gpt2</code>, <code>blank-reverse</code> and <code>blank-modadd</code>.
+        </p>
+      </div>
+    </section>
+    <section id="limits" class="section">
+      <div class="container">
+        <h2>What it has shown, and its limits</h2>
+        <p>
+          The README is direct about scope. What has been demonstrated is programming models from 2 thousand to 135 million weights, and viewing and editing one model with 9.65 billion weights. Nothing in the repository shows that weight-space programming of non-trivial behaviour scales with model size. Weight-only readings such as cards and the composition graph ignore normalisation and everything upstream, and recognising an architecture depends on its naming convention.
+        </p>
+        <p>
+          The server is for local use. It binds to 127.0.0.1, has no authentication, and the custom-harness option runs a command line that the browser supplies, so it should not be exposed to a network. The code is released under the GNU Affero General Public License, version 3.
+        </p>
+      </div>
+    </section>
+    <section id="background" class="section">
+      <div class="container">
+        <h2>Background reading</h2>
+        <p>
+          Grokipedia has an article on <a href="https://grokipedia.com/page/Interpretable_Weight-Space_Programming" target="_blank" rel="noopener noreferrer">Interpretable Weight-Space Programming</a>, a method in which a language model agent writes the parameters of a neural network directly in code, without backpropagation. It describes related work and not this IDE, and the repository's documentation does not cite it. The <a href="/weight-space-ide/research/">research pages</a> cover the concepts you need in order to operate the IDE itself.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          Start with the <a href="/weight-space-ide/quick-start/">Quick Start</a> to get the toy model running, and then use the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> for the day-to-day controls. The code lives at <a href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">github.com/rdegraci/weight-space-ide</a>, and you can go <a href="/">back home</a> from here.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/quick-start/">Quick Start</a>
+          <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
+          <a class="btn btn-accent" href="/weight-space-ide/research/">Research pages</a>
+          <a class="btn btn-accent" href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <a class="btn btn-accent" href="/">Back home</a>
+        </div>
       </div>
     </section>
   </main>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weight Space IDE Operator Guide | Rodney Degracia</title>
+  <meta name="description" content="How to operate Weight Space IDE day to day: opening models, reading and editing weights, testing, behaviour directions, programmer models and export.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/operator-guide/">
+  <meta property="og:title" content="Weight Space IDE Operator Guide | Rodney Degracia">
+  <meta property="og:description" content="How to operate Weight Space IDE day to day: opening models, reading and editing weights, testing, behaviour directions, programmer models and export.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/operator-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Weight Space IDE Operator Guide | Rodney Degracia">
+  <meta name="twitter:description" content="How to operate Weight Space IDE day to day: opening models, reading and editing weights, testing, behaviour directions, programmer models and export.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Operator Guide</h1>
+        <p class="lede">Running Weight Space IDE day to day means opening a model, reading and editing its weights, testing the edit, and exporting it.</p>
+        <p class="meta">
+          It is based on the repository's README, its guides and its source code. The <a href="/weight-space-ide/quick-start/">Quick Start</a> covers installation.
+        </p>
+      </div>
+    </section>
+    <section id="start" class="section">
+      <div class="container">
+        <h2>Starting and stopping</h2>
+        <p>
+          Run <code>python -m wsp serve</code> from the repository root with the environment active. With no arguments it opens the bundled <code>facts</code> workspace and builds that toy model first if it does not exist. <code>--model</code> accepts a workspace name, a bundled model name, a Hub repo id or a local checkpoint directory, and <code>--port</code> and <code>--root</code> change the port and the directory that holds workspaces.
+        </p>
+        <pre aria-label="Ways to start the server"><code style="background: none; padding: 0; color: inherit;">python -m wsp serve
+python -m wsp serve --empty
+python -m wsp serve --model HuggingFaceTB/SmolLM2-135M-Instruct
+python -m wsp serve --model /path/to/checkpoint_dir</code></pre>
+        <p>
+          <code>--empty</code> starts the server without opening, downloading, training or loading any model, and the Settings tab and the model menu still work. Press Ctrl-C once to stop the server. It closes open event streams, exports, sign-in attempts and agent sessions on the way out. Running <code>python -m wsp doctor</code> prints the effective configuration and setup as JSON without loading weights.
+        </p>
+      </div>
+    </section>
+    <section id="open" class="section">
+      <div class="container">
+        <h2>Opening a model</h2>
+        <p>
+          In the browser, the model menu has an <code>open another model…</code> entry. On the command line, <code>python -m wsp models</code> lists the bundled models and the workspaces under the root, with a star on those already built. <code>python -m wsp build NAME</code> builds a bundled model, <code>python -m wsp open SPEC</code> makes or opens a workspace over a Hub repo id or a local directory, and <code>--pull</code> on that command downloads the weights.
+        </p>
+        <p>
+          A workspace opened from the Hub is view-and-edit only until its weights are pulled. Pull it with <code>python -m wsp pull NAME</code> or with <code>Pull to run</code> in the top bar. Gated repositories need <code>HF_TOKEN</code> in the environment, and checkpoints that exist only as .bin files are converted to safetensors on first open, which loads them whole once.
+        </p>
+        <p>
+          Commands that work on a workspace take <code>--root</code> (default <code>workspaces</code>, or the <code>WSP_ROOT</code> environment variable), and the ones that work on a single model also take <code>--model</code>.
+        </p>
+        <p>
+          Running a model uses the CPU in float32 unless you say otherwise. <code>WSP_RUN_DTYPE=bfloat16</code> halves the memory, <code>WSP_DEVICE</code> moves the model to a GPU, and <code>WSP_CACHE_MB</code> sets the tensor cache, which is 1.5 GB by default. The README reports that <code>mps</code> ran Qwen/Qwen3.5-4B in bfloat16 and that <code>cuda</code> is written but untested. Before a model loads, a memory preflight refuses to go ahead when available memory is unknown or too small, and its estimate is not a guarantee against later growth.
+        </p>
+      </div>
+    </section>
+    <section id="screen" class="section">
+      <div class="container">
+        <h2>Reading the screen</h2>
+        <p>
+          The left column is the Explorer, which shows the model as a tree of levels: model, section, layer, attention or MLP, unit group, head or neuron, and tensor, plus the checkpoint's own name tree. Below it is a list of named groups of addresses. The center holds the tabs, the current view, and a weight-script console. The right column holds the Inspector for whatever is selected and the Patches panel with the patch stack. The top bar shows the weight count and the model's shape, the test counter, the drift as a KL value, the number of edited weights and patches, and a switch for showing the current, base or delta variant of the weights.
+        </p>
+        <h3>Addresses</h3>
+        <p>
+          An address names any part of a model at any level, and it is the unit that views, chunks, task scopes, groups and edits all use. The README gives these forms.
+        </p>
+        <pre aria-label="Address forms"><code style="background: none; padding: 0; color: inherit;">model   blocks.3   blocks.3.attn   blocks.3.attn.head.5 (= L3H5)   blocks.3.mlp.neuron.17 (= L3N17)
+blocks.3.attn.kvgroup.1   blocks.3.mlp.neurons.64-127   blocks.*.mlp   group:my-circuit
+model.layers.3.mlp.down_proj.weight[:, 17]   raw:model.layers.3</code></pre>
+        <p>
+          <code>L3H5</code> resolves to head 5's rows of the query projection, the rows of the key and value projections its group uses, and its columns of the output projection, whatever the checkpoint calls them. The <code>raw:</code> form and the bracketed slice use the checkpoint's own tensor names.
+        </p>
+      </div>
+    </section>
+    <section id="inspect" class="section">
+      <div class="container">
+        <h2>Looking at weights</h2>
+        <p>
+          The Weights tab draws zoomable signed heatmaps for any tensor, streaming the large ones, and it can show the current, base or delta variant. Opening a node shows shapes, addresses, parameter counts and patch information, and expanding the tree reads no base weights. Calculations that read a lot run only when you ask for them.
+        </p>
+        <ul>
+          <li><code>Calculate statistics</code> reads the selected region and samples it when it is large. A remote region may be fetched.</li>
+          <li><code>Calculate vocabulary readings</code> computes a neuron or head card, or the projection of a residual direction onto the vocabulary.</li>
+          <li><code>Calculate SVD and vocabulary readings</code> is separate from the heatmap, so zooming or changing theme does not trigger it.</li>
+          <li><code>Calculate connections</code> in the Systems tab runs for the current window of layers, and the ablation overlay adds <code>Run ablation scan</code>, which loads the model and runs inference.</li>
+        </ul>
+        <p>
+          A control shows Calculating… while its work is pending, and it offers Retry after a failure. At most four distinct calculations are active or waiting at once, and a further request gets a retryable busy answer. Edits can wait while a calculation holds the workspace lock.
+        </p>
+        <h3>Atlas</h3>
+        <p>
+          The Atlas tab maps every neuron of the loaded model: what it reads and writes, its class, the tokens it promotes, and how it fires. Build it from the tab with <code>Build atlas</code> or from the command line. The result is stored in <code>&lt;workspace&gt;/atlas/</code>, and the weights stage works even for models too large to run.
+        </p>
+        <pre aria-label="Atlas commands"><code style="background: none; padding: 0; color: inherit;">python -m wsp atlas --model HuggingFaceTB/SmolLM2-135M-Instruct
+python -m wsp atlas --model NAME --show overview
+python -m wsp atlas --model NAME --stages weights --fetch</code></pre>
+        <p>
+          The three stages are <code>weights</code>, <code>wiring</code> and <code>observed</code>. The observed stage needs a model that can be run. <code>--show</code> takes <code>overview</code>, a neuron such as <code>L28N419</code>, or <code>concepts</code>.
+        </p>
+        <h3>Systems</h3>
+        <p>
+          The Systems tab draws the composition graph between heads and MLPs. Its scores describe linear composition and ignore the normalisation and nonlinearities in between, so they are not causal evidence. For a model above 400 million parameters the tab asks you to press Analyze window and to choose the first layer and a count of at most three layers. A progress indicator and a Cancel button are shown while it runs, and a 120-second deadline applies.
+        </p>
+      </div>
+    </section>
+    <section id="edit" class="section">
+      <div class="container">
+        <h2>Editing weights</h2>
+        <h3>The inspector</h3>
+        <p>
+          Select a tensor, a slice, a neuron, a head, a range of neurons, a key-value group or a named selection, and the Inspector offers three actions. Scale multiplies what each neuron or head writes (its output-projection column or columns), or multiplies the selected weights themselves. Ablate is the same with a factor of zero. Revert to base puts the edited weights back, and for a head it also puts back the key and value rows it shares with the other heads of its group. An arrow button sends the equivalent script to the console so you can edit it before applying.
+        </p>
+        <p>
+          Each action is built into one weight script on the server and applied as one patch through the same path as every other edit. A button is disabled with its reason beside it when nothing selected can be edited, when the edit would be larger than the patch limit allows, or, for revert, when nothing in the selection has been edited. Revert adds a patch that cancels the current edits, and if you later disable or rescale a patch it was cancelling, the patch list warns you and the row turns red.
+        </p>
+        <h3>The console</h3>
+        <p>
+          Type a weight script in the console and apply it, and use the <code>reference</code> button for the full language reference. Besides the functions in the overview, the README lists <code>ablate_direction(...)</code> and <code>ablate_ara(...)</code> for behaviour directions, and the selection guide adds <code>revert(view)</code>, <code>revert_neurons(L, [n, ...])</code>, <code>base(view)</code> and <code>scale_neurons(L, [n, ...], f)</code>. The last one scales thousands of neurons of one layer in windows.
+        </p>
+        <p>
+          A script file can be applied from the command line instead. <code>--dry-run</code> previews the edit without committing it, and <code>-m</code> sets the patch message.
+        </p>
+        <pre aria-label="Apply a script from a file"><code style="background: none; padding: 0; color: inherit;">python -m wsp apply --model NAME my_edit.wscript --dry-run
+python -m wsp apply --model NAME my_edit.wscript -m "ablate head 3 of layer 1"</code></pre>
+        <h3>The patch stack</h3>
+        <p>
+          The Patches panel lists each patch with its strength slider (from -1 to 2), an on and off switch, delete, and export. Because the current weights are the base plus the enabled patches times their strengths, switching a patch off or setting its strength to zero returns the model to what it was without it.
+        </p>
+        <h3>Patch size</h3>
+        <p>
+          The Largest weight patch setting caps how much one edit may write, in GiB of FP32 patch, where 1 GiB is 268,435,456 weights. Leaving it blank means Auto, which applies only what memory and disk allow. A value must be at least 1 MiB. You can set it in the Settings tab, with <code>--patch-limit-gib</code> on <code>serve</code> or <code>apply</code>, or in the config file, and it takes effect as soon as it is saved.
+        </p>
+      </div>
+    </section>
+    <section id="test" class="section">
+      <div class="container">
+        <h2>Testing and running</h2>
+        <p>
+          The Tests tab holds the test suite, which is the specification an edit is written against. A suite can contain next-token expectations, forbidden tokens, logit differences, completions, and a limit on how far the model may move from the base in KL divergence. Each case reports how far it is from flipping, so there is a number to move even without gradients. The Run tests button runs the suite on the base and the edited model, and the drift number is the standing locality check.
+        </p>
+        <pre aria-label="Run the suite from the command line"><code style="background: none; padding: 0; color: inherit;">python -m wsp test --model NAME
+python -m wsp test --model NAME --suite OTHER_SUITE</code></pre>
+        <p>
+          The Run tab does completion and chat. The edited model's reply is shown first and the base model's reply second, and text appears as it is generated. Chat goes through the model's own chat template. A Stop button ends a pending reply, and a stopped chat turn is not kept, so its message goes back into the box. The steering panel pushes neurons, whole MLPs and heads while the model runs. It changes no weight and records no patch, and the base reply is never steered.
+        </p>
+        <p>
+          The Probe tab reads activations: per-token values of a few neurons, the neurons most active at one position, the neurons that separate two sets of texts, and the change in the next-token distribution. The Trace tab offers a logit lens, attribution, attention patterns and activation patching. These views load the model the first time they need to run it.
+        </p>
+      </div>
+    </section>
+    <section id="directions" class="section">
+      <div class="container">
+        <h2>Behaviour directions</h2>
+        <p>
+          The Directions tab removes a behaviour from a model. You give it two sets of prompts, one where the model behaves as wanted and one where it shows the behaviour to remove. The IDE keeps the residual-stream vector at the last token of each prompt at every layer, saves the mean of each set under a name, and treats the difference as the direction. The edit then removes one unit direction per layer from the attention and MLP output matrices of the layers you choose, with a strength per layer, in a plain, norm-scaled or norm-preserving variant. A fitted low-rank alternative, <code>ablate_ara</code>, needs a measurement that also saved each output matrix's inputs and outputs. Either way the result is an ordinary patch that goes through the edit path.
+        </p>
+        <p>
+          The tab can also score a state of the weights (refusal rate by keyword markers, KL divergence of the first-token distribution against the base, and response length), score a modified checkpoint or adapter against the base, and read prompt sets from datasets. Its automatic search uses Heretic's sampler through Optuna. A search never commits anything. It keeps the trials that no other trial beats on every score as a Pareto front, and you commit one trial afterwards. The search needs <code>requirements-search.txt</code>, and parquet or arrow datasets need <code>requirements-datasets.txt</code>. The full reference is the repository's <a href="https://github.com/rdegraci/weight-space-ide/blob/main/docs/DIRECTIONS.md" target="_blank" rel="noopener noreferrer">directions guide</a>.
+        </p>
+      </div>
+    </section>
+    <section id="chunks" class="section">
+      <div class="container">
+        <h2>Chunks and the token budget</h2>
+        <p>
+          A programmer model can only use the weights that fit in its context. The Chunks tab and <code>python -m wsp plan</code> cut a selection along the hierarchy, at the highest level that fits a token budget, so whole layers are used if they fit, then attention and MLP, then heads and runs of neurons. The Plan button in the tab does the same thing as the command.
+        </p>
+        <pre aria-label="Plan chunks from the command line"><code style="background: none; padding: 0; color: inherit;">python -m wsp plan --model tinystories-1m --budget 40000 blocks.3</code></pre>
+        <p>
+          The README measured the cost of weights as text. Integers in the range of plus or minus 999 with one scale per tensor cost about 2.5 tokens per weight, and three-significant-digit decimals cost about 5.3. In round numbers a context of one million tokens holds about 300 thousand weights read densely, which is one head of a 9 billion parameter model and not one of its matrices. Larger regions are read in parts or through the lossy svd, sparse and stats views.
+        </p>
+      </div>
+    </section>
+    <section id="programmer-tab" class="section">
+      <div class="container">
+        <h2>Working with a programmer model</h2>
+        <p>
+          Open the Programmer tab, choose a harness (Claude Code, Codex, oh-my-pi or a custom command), and describe the task. The IDE checks authentication before it enables <code>Start programmer</code>, and it checks again just before launching. If you are signed out, choose Sign in, then Open Claude sign-in or Open ChatGPT sign-in. Claude asks you to paste the code its sign-in page returns, and Codex finishes through a local browser callback. Cancel sign-in stops the attempt, Check again retries, and a pending sign-in expires after ten minutes.
+        </p>
+        <p>
+          Start programmer sends the task brief. After each turn the conversation stays idle, and Send message continues the same session. Permission requests and agent questions appear inline, Interrupt turn stops the current work, and Close conversation ends its processes and lets you change the task and the workspace again. Each conversation is saved in <code>&lt;workspace&gt;/conversations/</code>, so after a restart the tab lists earlier conversations that you can open read-only, resume, or replace with a new one.
+        </p>
+        <p>
+          Tool mode matters for safety. In <code>tools</code> mode the Claude harness exposes only the IDE's MCP tools, and Codex runs with a read-only filesystem sandbox, though it may still perform built-in read-only operations. In <code>files</code> mode the agents may request file and shell actions in the agent directory, and extra permissions are shown for your approval. For a run billed per call, Claude has a <code>Claude budget (USD, billed per call)</code> field that stops the run at that spend. Codex cannot enforce a dollar cap, so a nonzero budget is rejected for it.
+        </p>
+        <p>
+          Without a harness, <code>python -m wsp brief --model NAME</code> prints the programmer's brief, and its <code>--mode</code> is <code>tools</code> or <code>files</code>. You can paste that brief into another chat model and put its weight-script reply into the console. The MCP server is also available over HTTP at <code>POST /mcp</code>, and <code>python -m wsp mcp</code> runs the stdio version that a harness starts.
+        </p>
+      </div>
+    </section>
+    <section id="export" class="section">
+      <div class="container">
+        <h2>Taking an edit out</h2>
+        <p>
+          <code>python -m wsp export --model NAME DIRECTORY</code> writes the edited checkpoint file for file, one tensor in memory at a time. The browser's export link downloads a patch file that holds only the tensors that changed. For a transformers checkpoint, the patches can also be written as a PEFT LoRA adapter, which <code>PeftModel.from_pretrained</code> loads on the unchanged base. The Directions tab's Output view has the adapter and the reproduction records.
+        </p>
+        <p>
+          A GGUF workspace exports from the Export tab. A companion bundle keeps the FP32 patches and the undo beside the exact original base, and a standalone GGUF is written in a precision you choose, with a size preview. The repository's <a href="https://github.com/rdegraci/weight-space-ide/blob/main/docs/SUPPORT.md" target="_blank" rel="noopener noreferrer">support matrix</a> says a standalone export loses undo and can round away a useful change, so the companion is the faithful way to deliver an edit.
+        </p>
+      </div>
+    </section>
+    <section id="settings" class="section">
+      <div class="container">
+        <h2>Settings and safety</h2>
+        <p>
+          The Settings tab saves numeric runtime and memory limits to the configuration file chosen at startup. Saving does not restart the server, load weights or unload anything by itself. A change to the memory limits or idle timeout applies at once on a supervised server, and context, CPU threads and backend apply at the next model load. A save that would make the memory watchdog unload the loaded model asks for confirmation first.
+        </p>
+        <p>
+          The server is for local use. It binds to 127.0.0.1, has no authentication, and the custom-harness option runs a command line that the browser supplies. Do not expose it to a network.
+        </p>
+      </div>
+    </section>
+    <section id="commands" class="section">
+      <div class="container">
+        <h2>Command reference</h2>
+        <pre aria-label="All commands"><code style="background: none; padding: 0; color: inherit;">python -m wsp serve [--empty] [--model NAME] [--port N] [--root DIR] [--config FILE] [--profile NAME]
+python -m wsp doctor [--inspect-model]
+python -m wsp models
+python -m wsp build NAME
+python -m wsp open SPEC [--pull]
+python -m wsp pull NAME
+python -m wsp apply --model NAME SCRIPT [--dry-run] [-m MESSAGE] [--patch-limit-gib N]
+python -m wsp test --model NAME [--suite NAME]
+python -m wsp plan --model NAME [ADDRESS ...] [--budget N] [--format FORMAT]
+python -m wsp export --model NAME DIRECTORY
+python -m wsp brief --model NAME [--mode tools|files]
+python -m wsp atlas --model NAME [--stages LIST] [--fetch] [--corpus FILE] [--force] [--show WHAT]
+python -m wsp mcp [--url URL]</code></pre>
+        <p>
+          <code>python -m wsp worker</code> is internal, because the supervisor starts it, so you should not run it by hand. The same commands, with more detail, are in the repository's <a href="https://github.com/rdegraci/weight-space-ide#commands" target="_blank" rel="noopener noreferrer">README</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          Each tab above has a longer guide in the repository, and the <a href="/weight-space-ide/research/">research pages</a> cover the background that makes the controls easier to read. This guide follows the repository as of commit 65e906d.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/quick-start/">Quick Start</a>
+          <a class="btn btn-accent" href="/weight-space-ide/research/">Research pages</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Back to Weight Space IDE</a>
+          <a class="btn btn-accent" href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
