@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokens, embeddings and logits | Rodney Degracia</title>
+  <meta name="description" content="Background on tokens, embeddings, logits and softmax for operating Weight Space IDE, with Grokipedia links.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/research/tokens-embeddings-logits/">
+  <meta property="og:title" content="Tokens, embeddings and logits | Rodney Degracia">
+  <meta property="og:description" content="Background on tokens, embeddings, logits and softmax for operating Weight Space IDE, with Grokipedia links.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/research/tokens-embeddings-logits/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tokens, embeddings and logits | Rodney Degracia">
+  <meta name="twitter:description" content="Background on tokens, embeddings, logits and softmax for operating Weight Space IDE, with Grokipedia links.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Tokens, embeddings and logits</h1>
+        <p class="lede">Many weight scripts name tokens, so it helps to know how text becomes vectors and scores.</p>
+        <p class="meta">
+          These notes are background for operating Weight Space IDE. They are written against the repository as of commit 65e906d, and each topic links to its Grokipedia article.
+        </p>
+      </div>
+    </section>
+    <section id="embeddings" class="section">
+      <div class="container">
+        <h2>Embeddings</h2>
+        <p>
+          An embedding matrix has one row per token and maps a token id to a vector. The unembedding matrix does the reverse job at the top of the model and turns the final vector into a score for each token. The general technique has its own <a href="https://grokipedia.com/page/Embedding_(machine_learning)" target="_blank" rel="noopener noreferrer">Embedding (machine learning)</a> article on Grokipedia.
+        </p>
+        <p>
+          Weight scripts use both directly. In the README's example, <code>E(" cat")</code> is the embedding row for the token cat and <code>U(" dog")</code> is the unembedding column for dog. One neuron then reads the first and writes the second. The Atlas also builds its token concepts by clustering the unembedding, and the question of what a neuron promotes is answered by streaming products with the embedding and unembedding matrices. On Qwen/Qwen3.5-9B the first such query took 147 seconds because it fetched 4.1 GB of those matrices once.
+        </p>
+      </div>
+    </section>
+    <section id="word-embeddings" class="section">
+      <div class="container">
+        <h2>Word embeddings</h2>
+        <p>
+          Word embeddings are the older and simpler setting in which it became familiar that directions in a vector space can carry meaning. Grokipedia describes them in its article on <a href="https://grokipedia.com/page/Word_embedding" target="_blank" rel="noopener noreferrer">Word embedding</a>. The point to take away for this app is that a direction only says what to look for, and an edit also needs a strength.
+        </p>
+        <p>
+          That is why the README writes <code>4 * unit(E(" cat"))</code>. The <code>unit</code> function rescales a vector to length one, and the multiplier is the strength you choose. The first number you pick is a guess, and the test counter and the drift number tell you whether it was a good one.
+        </p>
+      </div>
+    </section>
+    <section id="tokenization" class="section">
+      <div class="container">
+        <h2>Byte pair encoding</h2>
+        <p>
+          A tokenizer cuts text into pieces before the model sees it. Byte pair encoding builds a vocabulary by repeatedly merging the most frequent adjacent pairs, which is why common words are one token and rare words are several, and the method is explained in the Grokipedia article on <a href="https://grokipedia.com/page/Byte_pair_encoding" target="_blank" rel="noopener noreferrer">Byte pair encoding</a>. Many tokenizers also treat a word with a leading space as a different token from the same word without it, and the README's examples write the token with a leading space.
+        </p>
+        <p>
+          Tokenization shows up in the IDE in two ways. The IDE reads any Hugging Face <code>tokenizer.json</code>, and <code>E()</code> and <code>U()</code> accept only a string that is exactly one token. A script that names a longer string stops with an error that lists the pieces, so you can pick one of them or use <code>toks()</code>. Tokens also set the cost of everything you hand to a programmer model. The README measured 2.5 tokens per weight for integers with one scale per tensor, and that figure came from one tokenizer, so another model will differ.
+        </p>
+      </div>
+    </section>
+    <section id="logit" class="section">
+      <div class="container">
+        <h2>Logit</h2>
+        <p>
+          A logit is the raw score a model assigns to a token before the score becomes a probability. In language models the word is used for the final scores, and Grokipedia covers the function itself in its article on the <a href="https://grokipedia.com/page/Logit" target="_blank" rel="noopener noreferrer">Logit</a>. Differences between logits are easier to reason about than probabilities, because a difference stays the same size however many other tokens compete.
+        </p>
+        <p>
+          Test suites in the IDE use logit differences directly, as one of their case types. The Trace tab's direct logit attribution splits a logit into contributions from components, and the README reports that those contributions add up to the logit.
+        </p>
+      </div>
+    </section>
+    <section id="softmax" class="section">
+      <div class="container">
+        <h2>Softmax</h2>
+        <p>
+          The softmax function turns a vector of logits into probabilities that sum to one, and Grokipedia describes it in its article on the <a href="https://grokipedia.com/page/Softmax_function" target="_blank" rel="noopener noreferrer">Softmax function</a>. Attention weights are also computed with a softmax, so the same function appears in two places in the model.
+        </p>
+        <p>
+          Softmax is what connects logits to the numbers the IDE reports about drift. Drift and the Directions scores are KL divergences between probability distributions over tokens, and those distributions come from this function applied to the logits. The page on measuring edits explains the comparison itself.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The <a href="/weight-space-ide/research/">research index</a> lists the other background pages, and the <a href="/weight-space-ide/">overview</a> explains what the IDE does.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/research/">All research pages</a>
+          <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Back to Weight Space IDE</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matrices, rank and low-rank structure | Rodney Degracia</title>
+  <meta name="description" content="Background on matrices, rank, SVD, projection and LoRA for operating Weight Space IDE, with Grokipedia links.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/research/matrices-and-low-rank-structure/">
+  <meta property="og:title" content="Matrices, rank and low-rank structure | Rodney Degracia">
+  <meta property="og:description" content="Background on matrices, rank, SVD, projection and LoRA for operating Weight Space IDE, with Grokipedia links.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/research/matrices-and-low-rank-structure/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Matrices, rank and low-rank structure | Rodney Degracia">
+  <meta name="twitter:description" content="Background on matrices, rank, SVD, projection and LoRA for operating Weight Space IDE, with Grokipedia links.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Matrices, rank and low-rank structure</h1>
+        <p class="lede">Patches, readings and the atlas all rest on a little linear algebra.</p>
+        <p class="meta">
+          These notes are background for operating Weight Space IDE. They are written against the repository as of commit 65e906d, and each topic links to its Grokipedia article.
+        </p>
+      </div>
+    </section>
+    <section id="matrix" class="section">
+      <div class="container">
+        <h2>Matrices and tensors</h2>
+        <p>
+          A weight tensor is a block of numbers whose shape maps inputs to outputs, and multiplying a matrix by a vector reads from one space and writes to another. Grokipedia has articles on <a href="https://grokipedia.com/page/Matrix_(mathematics)" target="_blank" rel="noopener noreferrer">Matrix (mathematics)</a>, <a href="https://grokipedia.com/page/Matrix_multiplication" target="_blank" rel="noopener noreferrer">Matrix multiplication</a> and <a href="https://grokipedia.com/page/Tensor" target="_blank" rel="noopener noreferrer">Tensor</a> for the vocabulary. Every address that ends in a bracketed slice, such as <code>[:, 17]</code>, is an index into a tensor, and a negative index counts from the end, so <code>W[4, -17]</code> is <code>W[4, 23]</code> in a tensor with 40 columns.
+        </p>
+        <p>
+          The storage layout affects the cost of a read. Rows are contiguous on disk and columns are not, so reading one row of a remote tensor is cheap and reading one column fetches the whole tensor. The README gives the example of a neuron's write vector, which is a column of the down projection, so the first read of one neuron of Qwen/Qwen3.5-9B fetched 98 MB.
+        </p>
+      </div>
+    </section>
+    <section id="rank" class="section">
+      <div class="container">
+        <h2>Rank</h2>
+        <p>
+          The rank of a matrix counts how many independent directions it uses, and a rank-one matrix is an outer product of two vectors. Definitions and properties are in the Grokipedia article on <a href="https://grokipedia.com/page/Rank_(linear_algebra)" target="_blank" rel="noopener noreferrer">Rank (linear algebra)</a>. Rank is the reason a small edit can be stored as two vectors instead of a full block of numbers.
+        </p>
+        <p>
+          The IDE stores patches as pieces: a dense block on a region, low-rank factors, or sparse coordinates. A rank-one edit to a 4096 by 12288 matrix is 16,384 numbers, which is 4096 plus 12288. A weight script writes one with <code>rank1(mlp(2).W_out, k, v)</code>, and each patch records its rank.
+        </p>
+      </div>
+    </section>
+    <section id="low-rank" class="section">
+      <div class="container">
+        <h2>Low-rank approximation</h2>
+        <p>
+          A matrix can be approximated by one of lower rank, and the best such approximation says what is kept and what is lost. Grokipedia gives the details in its article on <a href="https://grokipedia.com/page/Low-rank_approximation" target="_blank" rel="noopener noreferrer">Low-rank approximation</a>. The IDE needs this when an exact change is not low rank. The norm-preserving variant of directional ablation is stored as its best rank-r approximation, and the fitted ablation method <code>ablate_ara</code> produces a low-rank change per matrix.
+        </p>
+        <p>
+          When you read a patch that came from those methods, remember that it is an approximation of the change that was asked for, and that its rank is a setting you chose. Scripts expose it through functions such as <code>lowrank(M, r)</code>.
+        </p>
+      </div>
+    </section>
+    <section id="svd" class="section">
+      <div class="container">
+        <h2>Singular value decomposition</h2>
+        <p>
+          The singular value decomposition writes a matrix as a sum of rank-one pieces ordered by size, and the leading pieces carry most of what the matrix does. The reference on Grokipedia is the article on the <a href="https://grokipedia.com/page/Singular_value_decomposition" target="_blank" rel="noopener noreferrer">Singular value decomposition</a>.
+        </p>
+        <p>
+          Every matrix in the Weights tab has an SVD panel. It shows the singular values together with the vocabulary readings of the leading directions, and the <code>svd</code> text format gives the programmer model the same view. For large matrices the IDE uses a randomised SVD that takes two passes, and the README timed it at 6.7 seconds for a 4096 by 12288 matrix of Qwen/Qwen3.5-9B. The SVD is never run automatically. You press <code>Calculate SVD and vocabulary readings</code>.
+        </p>
+      </div>
+    </section>
+    <section id="projection" class="section">
+      <div class="container">
+        <h2>Projection and cosine similarity</h2>
+        <p>
+          Projecting a vector onto a direction keeps the part along that direction, and removing it keeps the rest. Cosine similarity measures the angle between two vectors. Grokipedia has articles on <a href="https://grokipedia.com/page/Projection_(linear_algebra)" target="_blank" rel="noopener noreferrer">Projection (linear algebra)</a> and <a href="https://grokipedia.com/page/Cosine_similarity" target="_blank" rel="noopener noreferrer">Cosine similarity</a>. The repository's prior-work notes write directional ablation as <code>W' = W - (W r) rᵀ</code>, where r is a unit direction, which is a projection applied to everything a matrix writes.
+        </p>
+        <p>
+          Cosine similarity drives the Atlas classes. The threshold is five standard deviations of the cosine of two random directions, which the documentation gives as 5 divided by the square root of the model dimension, or 0.078 at 4,096 dimensions. It also matters in high dimensions in general, because two random directions are almost orthogonal, so a cosine clearly above that threshold is unlikely to be chance.
+        </p>
+      </div>
+    </section>
+    <section id="sparse" class="section">
+      <div class="container">
+        <h2>Sparse matrices</h2>
+        <p>
+          A sparse representation stores only the non-zero entries together with their coordinates, and the formats are covered in the Grokipedia article on the <a href="https://grokipedia.com/page/Sparse_matrix" target="_blank" rel="noopener noreferrer">Sparse matrix</a>. The IDE uses the idea twice. A patch can be stored as sparse coordinates, and the <code>sparse</code> text format shows a tensor to the programmer model as index and value pairs.
+        </p>
+        <p>
+          The hand-written examples in the repository are sparse in this sense. The sequence reverser uses 52 non-zero weights, and the modular addition program uses 248. Sparse text costs about 6.8 tokens per entry, so it only pays off for tensors where most values are zero.
+        </p>
+      </div>
+    </section>
+    <section id="lora" class="section">
+      <div class="container">
+        <h2>Low-rank adaptation</h2>
+        <p>
+          LoRA fine-tunes a model by freezing its weights and training small low-rank matrices that are added to chosen layers, as the Grokipedia article on <a href="https://grokipedia.com/page/Low-rank_adaptation" target="_blank" rel="noopener noreferrer">Low-rank adaptation</a> explains. The IDE's patches are additive deltas that report their rank, and the README notes that the patches of a transformers checkpoint can be written as a PEFT LoRA adapter that loads on the unchanged base.
+        </p>
+        <p>
+          This gives you a way to deliver an edit without shipping a whole checkpoint.
+        </p>
+      </div>
+    </section>
+    <section id="finetune" class="section">
+      <div class="container">
+        <h2>Fine-tuning</h2>
+        <p>
+          Fine-tuning adapts a pre-trained model by continuing to train it on new data, and the approach and its variants are covered in the Grokipedia article on <a href="https://grokipedia.com/page/Fine-tuning_(deep_learning)" target="_blank" rel="noopener noreferrer">Fine-tuning (deep learning)</a>. It is the usual alternative to what this IDE does, so it is the comparison to keep in mind.
+        </p>
+        <p>
+          Fine-tuning changes weights through training, and the IDE changes them by writing them, one reviewed patch at a time, with a test suite that reports how far each case is from flipping. That difference is why every patch can be switched off or scaled, and why the tests give a number to move without gradients.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The <a href="/weight-space-ide/research/">research index</a> lists the other background pages, and the <a href="/weight-space-ide/">overview</a> explains what the IDE does.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/research/">All research pages</a>
+          <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Back to Weight Space IDE</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

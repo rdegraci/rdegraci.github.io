@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weight Space IDE Quick Start | Rodney Degracia</title>
+  <meta name="description" content="The shortest path from cloning Weight Space IDE to a first result, with the exact commands.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/quick-start/">
+  <meta property="og:title" content="Weight Space IDE Quick Start | Rodney Degracia">
+  <meta property="og:description" content="The shortest path from cloning Weight Space IDE to a first result, with the exact commands.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/quick-start/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Weight Space IDE Quick Start | Rodney Degracia">
+  <meta name="twitter:description" content="The shortest path from cloning Weight Space IDE to a first result, with the exact commands.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Quick Start</h1>
+        <p class="lede">A fresh clone of Weight Space IDE reaches a first result in a handful of commands.</p>
+        <p class="meta">
+          The commands come from the README and the code. See also the <a href="/weight-space-ide/">overview</a> and the <a href="/weight-space-ide/operator-guide/">Operator Guide</a>.
+        </p>
+      </div>
+    </section>
+    <section id="before" class="section">
+      <div class="container">
+        <h2>Before you start</h2>
+        <p>
+          You need Python with pip, git, and enough disk for PyTorch. The <code>requirements.txt</code> file in the repository lists torch (2.5 or newer), numpy, psutil (7.2 or newer), safetensors, tokenizers, fastapi, uvicorn, transformers and pytest. The file notes that a CPU is enough, and that transformers is only needed to run checkpoints in their native layout, since viewing and editing them does not need it. Node.js is not needed for these steps.
+        </p>
+      </div>
+    </section>
+    <section id="steps" class="section">
+      <div class="container">
+        <h2>From clone to first result</h2>
+        <h3>1. Clone the repository</h3>
+        <pre aria-label="Clone command"><code style="background: none; padding: 0; color: inherit;">git clone https://github.com/rdegraci/weight-space-ide.git
+cd weight-space-ide</code></pre>
+        <h3>2. Install the requirements</h3>
+        <p>
+          A virtual environment keeps the install separate from your system Python. The README does not require one, and these are the standard commands for making one.
+        </p>
+        <pre aria-label="Install commands"><code style="background: none; padding: 0; color: inherit;">python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        <p>
+          To use a CPU-only torch wheel, the comment in <code>requirements.txt</code> gives <code>pip install torch --index-url https://download.pytorch.org/whl/cpu</code>. If you made the environment with <code>uv venv</code>, it has no pip inside it, and <code>python -m pip</code> answers <code>No module named pip</code>. Install with uv instead, naming the environment's interpreter.
+        </p>
+        <pre aria-label="Install with uv"><code style="background: none; padding: 0; color: inherit;">uv pip install --python .venv/bin/python -r requirements.txt</code></pre>
+        <h3>3. Start the IDE on the toy model</h3>
+        <pre aria-label="Serve command"><code style="background: none; padding: 0; color: inherit;">python -m wsp serve --model facts</code></pre>
+        <p>
+          The <code>facts</code> model is a two-layer, word-level toy model of a synthetic knowledge base with 72 facts. The README says it is trained in under a minute the first time you ask for it, and it has about 108,000 weights. When the server is up, open <code>http://127.0.0.1:8765</code> in a browser. The Weights tab is the first one you see, and the Explorer on the left lists the model's layers.
+        </p>
+        <h3>4. Make your first edit from the command line</h3>
+        <p>
+          You can also see a result without the browser. Open a second terminal in the same directory, activate the environment, and apply one of the example weight scripts to the all-zero <code>blank-reverse</code> model.
+        </p>
+        <pre aria-label="Apply the reverse example"><code style="background: none; padding: 0; color: inherit;">python -m wsp apply --model blank-reverse examples/reverse.wscript</code></pre>
+        <p>
+          The command commits a patch and prints the tensors it changed. Its last line reports the test suite going from no passing cases to every case passing.
+        </p>
+        <pre aria-label="Last line of the apply output"><code style="background: none; padding: 0; color: inherit;">tests: 0/160 -&gt; 160/160; newly passing 160</code></pre>
+        <p>
+          Run the suite again on its own to confirm it.
+        </p>
+        <pre aria-label="Run the tests"><code style="background: none; padding: 0; color: inherit;">python -m wsp test --model blank-reverse</code></pre>
+        <pre aria-label="Output of the test command"><code style="background: none; padding: 0; color: inherit;">reverse: 160/160 pass</code></pre>
+        <p>
+          The second example works the same way with <code>--model blank-modadd examples/modadd.wscript</code>. Workspaces are created under a <code>workspaces</code> directory, which the repository does not commit.
+        </p>
+        <h3>5. Stop the server</h3>
+        <p>
+          Press Ctrl-C once in the terminal that is running the server.
+        </p>
+      </div>
+    </section>
+    <section id="next" class="section">
+      <div class="container">
+        <h2>Opening a real model</h2>
+        <p>
+          Any Hugging Face Hub repo id or local checkpoint directory works as <code>--model</code>. A Hub model opens by reading its headers, config and tokenizer, so you can browse and edit it without downloading it. To run it, download the weights with the <code>Pull to run</code> control in the top bar or with <code>python -m wsp pull NAME</code>, where NAME is the workspace name.
+        </p>
+        <pre aria-label="Open a safetensors checkpoint"><code style="background: none; padding: 0; color: inherit;">python -m wsp serve --model HuggingFaceTB/SmolLM2-135M-Instruct
+python -m wsp serve --model /path/to/checkpoint_dir</code></pre>
+        <p>
+          Gated repositories need <code>HF_TOKEN</code> in the environment. Models run on the CPU in float32 by default. Setting <code>WSP_RUN_DTYPE=bfloat16</code> halves the memory, and <code>WSP_DEVICE</code> moves the model to a GPU.
+        </p>
+      </div>
+    </section>
+    <section id="optional" class="section">
+      <div class="container">
+        <h2>Optional installs</h2>
+        <p>
+          Three other requirements files each add one feature. Restart the IDE after installing any of them.
+        </p>
+        <pre aria-label="Optional requirements files"><code style="background: none; padding: 0; color: inherit;">pip install -r requirements-search.txt      # the automatic search of behaviour directions (Optuna)
+pip install -r requirements-datasets.txt    # parquet and arrow datasets for behaviour directions (pyarrow)
+pip install -r requirements-quantized.txt   # packed GGUF inference (the native build is separate)</code></pre>
+        <p>
+          The Programmer tab needs more than Python. For its native Claude Code and Codex conversations, install Node.js 20 or newer and the provider's command-line tool, and then set up the bridge once.
+        </p>
+        <pre aria-label="Bridge setup"><code style="background: none; padding: 0; color: inherit;">cd bridge
+npm run bootstrap
+npm test</code></pre>
+        <p>
+          To check what the IDE will use without loading any weights, run <code>python -m wsp doctor</code>, which prints the effective configuration and setup as JSON. The repository's own tests run with <code>python -m pytest tests</code>, and the README notes that <code>tests/test_hf.py</code> needs transformers.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          Once the toy model is running, the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> explains the controls, and the <a href="/weight-space-ide/research/">research pages</a> explain the background. These steps match the repository as of commit 65e906d, and the output shown is what the commands printed on a fresh checkout.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Back to Weight Space IDE</a>
+          <a class="btn btn-accent" href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
