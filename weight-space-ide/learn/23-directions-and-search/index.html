@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behaviour directions and the automatic search | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/23-directions-and-search/">
+  <meta property="og:title" content="Behaviour directions and the automatic search | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/23-directions-and-search/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Behaviour directions and the automatic search | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Behaviour directions and the automatic search</h1>
+        <p class="lede">The Directions tab handles a behaviour, such as refusing a class of prompts, as a direction in the residual stream.</p>
+        <p class="meta">
+          This is lesson 23 of 25 in the Weight Space IDE learning path. It belongs to the app part, which explains how Weight Space IDE handles models, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>Words this lesson uses</h2>
+        <p>
+          <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">Lesson 13</a> defined a behaviour direction as the difference between the mean residual-stream vectors of two sets of prompts, and directional ablation as editing the matrices that write to the residual stream so that they stop writing along it. A <strong>measurement</strong> in the Directions tab is one such computation of the two means at every layer, stored for later use. A <strong>score</strong> is a number that rates an edited model on one goal, such as how often it still refuses or how far its predictions moved in KL divergence.
+        </p>
+        <p>
+          A <strong>hyperparameter</strong> is a setting of a method that you choose instead of compute, such as how strongly to ablate or which layers to edit. Grokipedia covers <a href="https://grokipedia.com/page/Hyperparameter_optimization" target="_blank" rel="noopener noreferrer">hyperparameter optimization</a>. A <strong>trial</strong> is one attempt with one set of hyperparameters, scored on every goal. <strong>TPE</strong> (tree-structured Parzen estimator) is a search method that models which settings scored well in past trials and proposes new settings near them, and it is the default method of the <a href="https://grokipedia.com/page/Optuna" target="_blank" rel="noopener noreferrer">Optuna</a> library that the search uses. When two goals compete, one trial is <strong>Pareto-optimal</strong> if no other trial is better on one goal without being worse on another, and the set of such trials is the <strong>Pareto front</strong>, described in Grokipedia's article on the <a href="https://grokipedia.com/page/Pareto_front" target="_blank" rel="noopener noreferrer">Pareto front</a>. Heretic is an open-source abliteration tool whose scores and search settings the module docstrings say they follow.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Measuring a direction</h2>
+        <p>
+          <code>wsp/directions.py</code> runs a set of good prompts and a set of bad prompts through the model one at a time and keeps, for each set, the mean residual-stream vector at the last token of every prompt at every layer. The measurement is saved in <code>directions/&lt;name&gt;.safetensors</code> as <code>good_mean</code> and <code>bad_mean</code>, each of shape <code>[n_layers + 1, d_model]</code>, next to <code>&lt;name&gt;.prompts.json</code> and <code>&lt;name&gt;.json</code>, which is written last so that its presence means the entry is complete. An index <code>k</code> below the number of layers is the stream entering layer <code>k</code>, and the last index is the stream leaving the last layer after the final norm.
+        </p>
+        <p>
+          The direction at each index is the unit vector of the bad mean minus the good mean, optionally made orthogonal to the good mean.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Removing it</h2>
+        <p>
+          The weight-script function <code>ablate_direction</code> removes a saved direction from what the attention output and MLP output matrices of chosen layers write, with a per-layer weight set by <code>max_weight</code>, <code>max_weight_position</code>, <code>min_weight</code> and <code>min_weight_distance</code>, and with three variants chosen by <code>row_normalization</code>. The result is low-rank pieces that go through <code>Session.apply</code> like any other script, so the scope check, tests and drift all apply. The module notes that it follows Arditi et al. (2024) for directional ablation and Lai (2025) for the projected and norm-preserving variants.
+        </p>
+        <p>
+          <code>ablate_ara</code> (<code>wsp/directions_ara.py</code>) is a second method. It fits a low-rank change to each output matrix with <a href="https://grokipedia.com/page/Limited-memory_BFGS" target="_blank" rel="noopener noreferrer">L-BFGS</a>, so that outputs on the good prompts stay where they were and outputs on the bad prompts move towards the good ones, and it needs a measurement saved with <code>module_io</code>. A measured direction can also be used for steering without any weight change, as a <code>direction:&lt;name&gt;@&lt;k&gt;</code> entry that adds a vector to the stream entering layer <code>k</code> (<code>wsp/steering.py</code>).
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Scores</h2>
+        <p>
+          <code>wsp/directions_scores.py</code> computes three scores the way Heretic computes them. <code>KeywordRate</code> is the fraction of greedy responses that contain a refusal marker, <code>KLDivergence</code> is the mean <code>KL(base || state)</code> of the first-token distribution after each prompt, and <code>ResponseLength</code> is the mean response length in characters. Each score can be computed for the base, the current weights or an uncommitted candidate, and the base model's first-token log-probabilities are cached in <code>directions/kl_reference/</code>.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>The search</h2>
+        <p>
+          <code>wsp/directions_search.py</code> draws the parameters of one method from Heretic's search space with Optuna's multivariate TPE sampler (<code>wsp/directions_sampler.py</code>), runs each draw as an uncommitted candidate on top of the current weights, scores it, and tells the sampler the scores marked to be minimized or maximized. The trials that no other complete trial beats form the <a href="https://grokipedia.com/page/Pareto_front" target="_blank" rel="noopener noreferrer">Pareto front</a>. The defaults are 100 trials and 30 startup trials. Optuna is installed from <code>requirements-search.txt</code>, and Grokipedia has an article on <a href="https://grokipedia.com/page/Optuna" target="_blank" rel="noopener noreferrer">Optuna</a>.
+        </p>
+        <p>
+          A search is stored in <code>directions/searches/&lt;name&gt;/</code> with <code>search.json</code>, the measurement as it was, and one record per trial in <code>trials/</code>. A stopped search resumes by replaying the finished trials into a fresh sampler, three failed trials in a row end a run, and only one search runs per workspace at a time. A search never commits anything except through <code>apply_trial</code>, which commits the trial you pick through <code>Session.apply</code>.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Why this matters when you operate the app</h2>
+        <p>
+          A direction edit is only as good as its two prompt sets, so most of the work is choosing prompts that differ only in the behaviour you care about. The scores and the Pareto front give you trade-offs to choose from, and the chosen trial still lands as an ordinary patch that you can scale or remove.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#measurement">Measurement</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#score">Score</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#hyperparameter">Hyperparameter</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#trial">Trial</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#tpe">TPE</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#pareto-front">Pareto front</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The Directions code is in <code>wsp/directions.py</code>, <code>wsp/directions_ara.py</code>, <code>wsp/directions_scores.py</code>, <code>wsp/directions_search.py</code>, <code>wsp/directions_sampler.py</code> and <code>wsp/steering.py</code>, and <code>docs/DIRECTIONS.md</code> has the formulas.
+        </p>
+        <p>
+          These research pages give the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/interpretability-and-ablation/">Interpretability, ablation and steering</a></li>
+          <li><a href="/weight-space-ide/research/measuring-edits-and-search/">Measuring edits and searching for settings</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is The programmer model, its tools and MCP, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/22-the-edit-path/">Previous: The edit path: scope, tests and drift</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/24-the-programmer-model/">Next: The programmer model, its tools and MCP</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

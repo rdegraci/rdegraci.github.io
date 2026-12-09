@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patches and the workspace on disk | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/20-patches/">
+  <meta property="og:title" content="Patches and the workspace on disk | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/20-patches/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Patches and the workspace on disk | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Patches and the workspace on disk</h1>
+        <p class="lede">A workspace is a checkpoint that is read lazily plus a stack of patches, and the patch stack is where every edit lives.</p>
+        <p class="meta">
+          This is lesson 20 of 25 in the Weight Space IDE learning path. It belongs to the app part, which explains how Weight Space IDE handles models, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>Words this lesson uses</h2>
+        <p>
+          A <strong>delta</strong> is the difference between new and old values of some weights, so new weights equal old weights plus the delta. A <strong>patch</strong> is one stored edit, a delta together with a message, an author, its source and the test and drift figures measured when it was committed. A <strong>piece</strong> is one part of a delta covering one region of one tensor, stored as a dense block, a low-rank product or a sparse list (<a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11</a>). The <strong>strength</strong> of a patch is a number that multiplies its delta, so 1 applies it as committed, 0.5 applies half of it and -1 reverses it. The <strong>base</strong> is the original checkpoint, which no edit ever rewrites.
+        </p>
+        <p>
+          A <strong>workspace</strong> is the directory on disk where the IDE keeps one model, meaning a reference to its checkpoint plus the patches, tests, task and notes that belong to it. To <strong>commit</strong> an edit is to save its delta as a new patch at the top of the stack.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>The formula</h2>
+        <p>
+          <code>wsp/workspace.py</code> defines the current weights as the base plus the sum, over enabled patches, of each patch's strength times its delta. The base is never rewritten. <code>Workspace.read</code> returns one region of one tensor with the patches that touch it applied, and every view, analysis, chunk and edit is built on that call.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Pieces</h2>
+        <p>
+          A patch stores pieces instead of edited tensors (<code>wsp/delta.py</code>). A <code>block</code> is a dense array on a rectangular region, such as a neuron's row or a head's slice. A <code>lowrank</code> piece is a product <code>A @ B</code> on a 2-D region, which is how ROME and rank-one edits are stored. A <code>sparse</code> piece is a list of coordinates and values. The size of an edit is therefore the size of what changed, and a rank-one edit to a 16,384 by 4,096 matrix is 20,480 numbers.
+        </p>
+        <p>
+          Reading a region adds only the parts of each piece that fall inside it (<code>add_to</code>). <code>compact</code> tidies a script's pieces for one tensor. For a tensor of up to 4 million values it merges them into one block or one sparse piece, whichever is smaller, and for larger tensors it keeps the pieces and drops any that are exactly zero.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>A patch on disk</h2>
+        <p>
+          Each patch is two files in <code>patches/</code>. The JSON file holds the id, message, author, source (for example the script), whether it is enabled, its strength, when it was created, the test and drift figures at commit time, and an index of pieces that gives each piece's tensor, kind, region and key. The safetensors file holds the numbers under those keys, <code>p0.v</code> for a block or sparse piece's values, <code>p0.A</code> and <code>p0.B</code> for low-rank factors, and <code>p0.c</code> for sparse coordinates.
+        </p>
+        <pre aria-label="A workspace directory"><code style="background: none; padding: 0; color: inherit;">workspace.json
+base.safetensors | model/      (config, tokenizer, weights once pulled)
+patches/&lt;id&gt;.json + &lt;id&gt;.safetensors
+groups.json   tests/   task.json   notes.md</code></pre>
+        <p>
+          A workspace can also hold <code>corpus.txt</code>, the <code>atlas/</code>, <code>directions/</code> and <code>export/</code> directories, which the later lessons describe.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Working with the stack</h2>
+        <p>
+          A patch can be switched off, scaled or deleted. The <code>patches</code> tool lists them, shows a patch's source, and sets a strength where 0.5 halves the delta and -1 negates it, and the README says the browser's slider runs from -1 to 2. <code>Workspace.commit</code> refuses a change that contains NaN or infinity or that touches a tensor that is not floating point. The Largest weight patch setting (<code>patch_limit_gib</code>, measured in GiB of float32 patch at 4 bytes per weight) caps the size of a patch, and above one million weights (<code>SMALL_EDIT</code>) <code>wsp/edit_limit.py</code> also checks memory and free disk space.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Why this matters when you operate the app</h2>
+        <p>
+          Because the base never changes, every edit can be undone by disabling or deleting its patch, and a patch can be tried at half strength before you decide on it. The piece kind also tells you what an edit really did, since a low-rank piece and a dense block of the same tensor are different kinds of change.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#delta">Delta</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#patch">Patch</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#piece">Piece</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#strength">Strength</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#base">Base</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#workspace">Workspace</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#commit">Commit</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The patch stack is implemented in <code>wsp/workspace.py</code> (<code>Patch</code>, <code>Workspace.read</code>, <code>commit</code>, <code>set_patch</code>, <code>delete_patch</code>), <code>wsp/delta.py</code> (<code>block</code>, <code>lowrank</code>, <code>add_to</code>, <code>compact</code>, <code>pack</code>) and <code>wsp/edit_limit.py</code>.
+        </p>
+        <p>
+          This research page gives the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/matrices-and-low-rank-structure/">Matrices, rank and low-rank structure</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Weight scripts, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/19-reading-a-model/">Previous: Reading weights and activations</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/21-weight-scripts/">Next: Weight scripts</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attention, queries, keys, values and heads | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Attention lets each position read from earlier positions, using queries, keys and values computed by small weight matrices, and a head is one independent copy of that machinery.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/08-attention-and-heads/">
+  <meta property="og:title" content="Attention, queries, keys, values and heads | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Attention lets each position read from earlier positions, using queries, keys and values computed by small weight matrices, and a head is one independent copy of that machinery.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/08-attention-and-heads/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Attention, queries, keys, values and heads | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Attention lets each position read from earlier positions, using queries, keys and values computed by small weight matrices, and a head is one independent copy of that machinery.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Attention, queries, keys, values and heads</h1>
+        <p class="lede">The MLP works on each position separately, so a model needs a second mechanism to move information between positions, and that mechanism is attention.</p>
+        <p class="meta">
+          This is lesson 8 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What attention computes</h2>
+        <p>
+          <strong>Attention</strong> lets the vector at each position collect information from the vectors at earlier positions. Grokipedia covers the general idea in its article on <a href="https://grokipedia.com/page/Attention_(machine_learning)" target="_blank" rel="noopener noreferrer">attention</a>. Every position computes three vectors from its own input with three weight matrices. The <strong>query</strong> <code>q = x @ W_Q</code> describes what the position is looking for, the <strong>key</strong> <code>k = x @ W_K</code> describes what the position offers to others, and the <strong>value</strong> <code>v = x @ W_V</code> is the information it hands over if someone attends to it.
+        </p>
+        <p>
+          Position <code>i</code> then scores every position <code>j</code> by the dot product of its query with that position's key, divided by the square root of the vector length. That number is an <strong>attention score</strong>. A <strong>causal mask</strong> sets the score to negative infinity for every <code>j</code> later than <code>i</code>, so a position can never read the future. Softmax over <code>j</code> turns the scores into weights that add up to 1, called the <strong>attention pattern</strong>, and the position's result is the weighted sum of the value vectors. An <strong>output projection</strong> <code>W_O</code> maps that result back to <code>d_model</code> so it can be added to the model's running vector.
+        </p>
+        <pre aria-label="One attention head as loops"><code style="background: none; padding: 0; color: inherit;">for i in range(T):                                  # each position
+    scores = [dot(q[i], k[j]) / sqrt(d_head) if j &lt;= i else -inf
+              for j in range(T)]                     # causal mask
+    pattern = softmax(scores)                        # weights over positions
+    z = sum(pattern[j] * v[j] for j in range(T))     # mix the values
+    out[i] = z @ W_O                                 # back to d_model</code></pre>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Heads</h2>
+        <p>
+          A <strong>head</strong> is one independent set of <code>W_Q</code>, <code>W_K</code>, <code>W_V</code> and <code>W_O</code>. <strong>Multi-head attention</strong> runs several heads side by side on the same input and adds their outputs together. Each head works in a small space of size <code>d_head</code>, usually <code>d_model</code> divided by the number of heads. The <code>facts</code> model has 4 heads with <code>d_head</code> 16, so its <code>W_Q</code> has shape <code>[4, 64, 16]</code>, one <code>[64, 16]</code> matrix per head. Different heads learn to attend for different reasons, for example to the previous token or to an earlier mention of the same name.
+        </p>
+        <p>
+          <strong>Grouped-query attention</strong> is a memory-saving variant used by many recent models. Several query heads share one key matrix and one value matrix, and each such set of heads is a <strong>key-value group</strong>. Editing the keys or values of one head in such a model also changes the other heads of its group, which is why the app has a separate <code>blocks.L.attn.kvgroup.G</code> address.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Circuits of a head</h2>
+        <p>
+          A head does two separable things. Its <strong>QK circuit</strong>, the product of <code>W_Q</code> and <code>W_K</code>, decides which earlier positions it attends to. Its <strong>OV circuit</strong>, the product of <code>W_V</code> and <code>W_O</code>, decides what it copies from those positions into the current one. <code>head_card</code> in <code>wsp/analysis.py</code> shows both circuits for a head, following the analysis of Elhage et al. (2021) that the module cites.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>A head written by hand</h2>
+        <p>
+          <code>examples/reverse.wscript</code> builds a model that reverses a sequence using one head, and its comments state what each matrix does. The key of position <code>p</code> says "I am position p", the query at output position <code>p</code> says "I want position 9 - p", and the value carries the token's identity, which <code>W_O</code> writes into the output region of the vector.
+        </p>
+        <pre aria-label="The attention part of examples/reverse.wscript"><code style="background: none; padding: 0; color: inherit;">for t in range(n_vocab):
+    blocks[0].attn.W_V[0, t, t] = 1          # value: carry the token identity
+    blocks[0].attn.W_O[0, t, 17 + t] = 1     # ... and write it into the output subspace
+for p in range(n_ctx):
+    blocks[0].attn.W_K[0, 7 + p, p] = 10     # key: "I am position p"
+for p in range(5, 9):
+    blocks[0].attn.W_Q[0, 7 + p, 9 - p] = 10 # query at output position p: "I want position 9 - p"</code></pre>
+        <p>
+          The factor of 10 makes the matching score much larger than the others, so softmax puts almost all of the pattern on the one wanted position. The Quick Start runs this script and shows its test suite going from 0 of 160 to 160 of 160.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>How this connects to the app</h2>
+        <p>
+          The attention lines of <code>forward</code> in <code>wsp/model.py</code> compute exactly the loop above with <code>einsum</code>, divide by <code>attn_scale</code> (the square root of <code>d_head</code> by default, and 1 for GPT-Neo), apply the mask, and expose <code>hook_pattern</code> and <code>hook_z</code>. A head address such as <code>L3H5</code> resolves to that head's slices of the query, key, value and output tensors. In float32 the Hugging Face runner asks for the library's eager attention kernel so that patterns are available (<a href="/weight-space-ide/learn/18-running-a-model/">lesson 18</a>).
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#attention">Attention</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#query">Query</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#key">Key</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#value">Value</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#attention-score">Attention score</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#causal-mask">Causal mask</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#attention-pattern">Attention pattern</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#output-projection">Output projection</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#head">Head</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#multi-head">Multi-head attention</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#d-head">d_head</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#gqa">Grouped-query attention</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#qk-ov">QK and OV circuits</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The code for this lesson is the attention lines of <code>forward</code> in <code>wsp/model.py</code>, <code>head</code> and <code>attn</code> in <code>wsp/wscript.py</code>, <code>head_card</code> in <code>wsp/analysis.py</code>, and <code>examples/reverse.wscript</code>.
+        </p>
+        <p>
+          This research page gives the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is The residual stream, layer norm and the transformer block, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/07-the-mlp-and-neurons/">Previous: Activation functions, the MLP and neurons</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">Next: The residual stream, layer norm and the transformer block</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

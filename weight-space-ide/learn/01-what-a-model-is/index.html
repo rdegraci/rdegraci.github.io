@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What a model is and what inference does | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A model is a fixed piece of arithmetic driven by a large table of stored numbers, and inference means running that arithmetic on an input to get an output.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/01-what-a-model-is/">
+  <meta property="og:title" content="What a model is and what inference does | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A model is a fixed piece of arithmetic driven by a large table of stored numbers, and inference means running that arithmetic on an input to get an output.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/01-what-a-model-is/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What a model is and what inference does | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A model is a fixed piece of arithmetic driven by a large table of stored numbers, and inference means running that arithmetic on an input to get an output.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>What a model is and what inference does</h1>
+        <p class="lede">This first lesson defines the words that every later lesson depends on, starting with what people mean by a model.</p>
+        <p class="meta">
+          This is lesson 1 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>A function driven by stored numbers</h2>
+        <p>
+          In this app, a <strong>model</strong> is a mathematical function that turns an input into an output, where the exact behaviour of the function is set by a large collection of stored numbers. The code of the function is short and generic. It multiplies arrays of numbers, adds them, and applies a few simple non-linear functions. Almost everything that makes one model behave differently from another lives in the stored numbers.
+        </p>
+        <p>
+          A systems analogy that stays literal is a table-driven program. A parser generated from a grammar runs the same driver loop for every grammar, and only its tables change. A model is like that driver loop with tables of millions or billions of floating-point numbers, and the tables are what the app lets you read and change.
+        </p>
+        <p>
+          Those stored numbers are called <strong>parameters</strong>. Most parameters are <strong>weights</strong>, which are numbers that get multiplied with the input or with intermediate values. Some parameters are <strong>biases</strong>, which are numbers that get added. People often say "weights" for all of the parameters together, and this app does the same in names like weight space and weight script.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Neural networks and architectures</h2>
+        <p>
+          A model built by chaining many of these multiply, add and non-linear steps is called a <strong>neural network</strong>. Grokipedia gives the history and the general idea in its article on the <a href="https://grokipedia.com/page/Neural_network_(machine_learning)" target="_blank" rel="noopener noreferrer">neural network</a>. The fixed arrangement of steps, meaning which arrays are multiplied with which and in what order, is called the model's <strong>architecture</strong>. In programming terms the architecture is the code and the parameters are the data. Two models can share an architecture and still behave completely differently because their parameters differ.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Language models and next-token prediction</h2>
+        <p>
+          A <strong>language model</strong> is a model whose input is text and whose output is a prediction about what text comes next. Grokipedia covers the large versions in its article on the <a href="https://grokipedia.com/page/Large_language_model" target="_blank" rel="noopener noreferrer">large language model</a>. The model does not read characters directly. It reads <strong>tokens</strong>, which are small pieces of text such as a word, part of a word or a single character, each represented by an integer. <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">Lesson 4</a> explains tokens in detail.
+        </p>
+        <p>
+          Given a sequence of tokens, a language model produces one score for every token it knows, and a higher score means the model considers that token a more likely continuation. This is called <strong>next-token prediction</strong>. Producing a longer reply is a loop around it, called <strong>generation</strong>. The program picks one next token from the scores, appends it to the input, and runs the model again on the longer sequence. A process in which each output is fed back as input is called <strong>autoregressive</strong>, which Grokipedia covers in its article on the <a href="https://grokipedia.com/page/Autoregressive_model" target="_blank" rel="noopener noreferrer">autoregressive model</a>.
+        </p>
+        <p>
+          The project's own <code>generate</code> function in <code>wsp/model.py</code> is that loop, shown here in simplified form.
+        </p>
+        <pre aria-label="The generation loop, simplified from wsp/model.py"><code style="background: none; padding: 0; color: inherit;">toks = list(prompt_ids)
+for _ in range(max_new_tokens):
+    logits = forward(params, cfg, toks[-n_ctx:])[0, -1]   # scores for the next token
+    nxt = int(logits.argmax())                            # pick the highest score
+    toks.append(nxt)                                      # feed it back in</code></pre>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>The forward pass, inference and training</h2>
+        <p>
+          Running the model once on an input, from the first multiplication to the final scores, is called a <strong>forward pass</strong>. Using a model to produce outputs, which means running forward passes, is called <strong>inference</strong>. Inference never changes the parameters.
+        </p>
+        <p>
+          <strong>Training</strong> is the separate process that finds good parameter values in the first place, by running forward passes on example text and nudging every parameter to make the predictions better. <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">Lesson 10</a> explains how that works. Weight Space IDE is built around a third activity, which is reading and changing parameters directly, by hand or through a programmer model, without training. The repository calls this weight-space programming. The app does train its smallest bundled models once when you build them (<code>train</code> in <code>wsp/zoo.py</code>), and after that every change is a direct edit.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Checkpoints and sizes</h2>
+        <p>
+          A <strong>checkpoint</strong> is a set of files on disk that holds a model's parameters, usually together with a small configuration file that describes the architecture. Opening a model in the app means opening a checkpoint. <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">Lesson 14</a> covers the file formats.
+        </p>
+        <p>
+          Models vary enormously in size. The bundled <code>facts</code> model has 2 layers and a hidden size of 64, and adding up the shapes that <code>param_shapes</code> in <code>wsp/model.py</code> lists for it gives 108,594 parameters. The bundled <code>gpt2</code> model has about 124 million parameters, according to <code>wsp/zoo.py</code>. The README shows a neuron of Qwen3.5-9B, a model with 9.65 billion weights, read from the Hub without downloading or loading the model. The hidden size is defined in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5</a>, and the layer, which is one repeated block of the model, is defined in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9</a>.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>How this connects to the app</h2>
+        <p>
+          The whole forward pass of the project's own models is <code>forward</code> in <code>wsp/model.py</code>, and it is short enough to read in one sitting. It is a pure function of a dictionary of parameters, so running a different model is the same as passing a different dictionary. Later lessons use that function as the reference for each step.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#model">Model</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#parameter">Parameter</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#weight">Weight</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#bias">Bias</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#neural-network">Neural network</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#architecture">Architecture</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#language-model">Language model</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#next-token-prediction">Next-token prediction</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#generation">Generation</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#autoregressive">Autoregressive</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#forward-pass">Forward pass</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#inference">Inference</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#training">Training</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#checkpoint">Checkpoint</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The code for this lesson is <code>forward</code>, <code>generate</code> and <code>param_shapes</code> in <code>wsp/model.py</code>, and <code>train</code> and the bundled model list in <code>wsp/zoo.py</code>.
+        </p>
+        <p>
+          These research pages give the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/models-agents-and-mcp/">Language models, agents and the Model Context Protocol</a></li>
+          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Tensors, shapes, memory layout and number formats, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">Next: Tensors, shapes, memory layout and number formats</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
