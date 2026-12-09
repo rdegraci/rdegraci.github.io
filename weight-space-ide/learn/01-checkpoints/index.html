@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkpoints, tensors and number formats | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A checkpoint is a set of named tensors in safetensors files, and the IDE reads any region of one as float32 while leaving the files as they are.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/01-checkpoints/">
+  <meta property="og:title" content="Checkpoints, tensors and number formats | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A checkpoint is a set of named tensors in safetensors files, and the IDE reads any region of one as float32 while leaving the files as they are.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/01-checkpoints/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Checkpoints, tensors and number formats | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A checkpoint is a set of named tensors in safetensors files, and the IDE reads any region of one as float32 while leaving the files as they are.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Checkpoints, tensors and number formats</h1>
+        <p class="lede">Everything in Weight Space IDE starts from a checkpoint, which is a set of named tensors with shapes and number formats.</p>
+        <p class="meta">
+          This is lesson 1 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What is in a safetensors file</h2>
+        <p>
+          A safetensors file starts with a JSON header that lists every tensor by name, with its dtype, its shape and the byte offsets of its data, and the rest of the file is the raw bytes. A sharded Hugging Face checkpoint spreads its tensors over several files and adds <code>model.safetensors.index.json</code>, whose <code>weight_map</code> says which file holds each tensor. The function <code>checkpoint_files</code> in <code>wsp/store.py</code> follows that index when it exists and otherwise looks for a single <code>model.safetensors</code>.
+        </p>
+        <p>
+          Because the header carries the offsets, a reader can find any tensor without reading the others. The IDE's lazy reading depends on that property, and the next lesson shows how. Grokipedia has background on the general idea of a <a href="https://grokipedia.com/page/Tensor" target="_blank" rel="noopener noreferrer">tensor</a>.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Names and layouts</h2>
+        <p>
+          The IDE keeps the checkpoint's own tensor names, such as <code>model.layers.3.mlp.down_proj.weight</code>, and the checkpoint's own layout. A 2-D weight is a matrix, and a 1-D tensor is usually a bias or a normalisation scale. You need to know which axis is which, because the same neuron is a row in one tensor and a column in another, and different families store the same matrix in different orientations.
+        </p>
+        <p>
+          The project's own small models are the exception. They are stored by <code>wsp/model.py</code> under TransformerLens-style names such as <code>blocks.0.attn.W_Q</code>, with heads and neurons as real tensor axes, so that every level of the model is a plain slice of a tensor.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Number formats</h2>
+        <p>
+          The table <code>NP_DTYPE</code> in <code>wsp/store.py</code> maps safetensors dtype names to numpy types. Four of them are floating-point formats (<code>F64</code>, <code>F32</code>, <code>F16</code> and <code>BF16</code>), and only tensors in those formats count as weights. <code>Store.read</code> refuses any other dtype, and <code>Workspace.editable</code> uses the same test, so an integer or boolean tensor shows up in the name tree and can never be edited.
+        </p>
+        <p>
+          Every read returns a float32 copy of the region asked for, whatever the stored format. Numpy has no bfloat16 type, so <code>to_float</code> reads BF16 data as 16-bit integers and has torch reinterpret the bits before converting them. Patches are computed and stored in float32 as well. When the IDE writes an edited tensor back out, <code>from_float</code> converts it to the checkpoint's dtype, which rounds the edited values to that format.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Why this matters when you operate the app</h2>
+        <p>
+          The dtype of a tensor decides whether you can edit it, and the layout decides which index means a neuron. When a view or an error message names a tensor, the <code>overview</code> tool lists every parameter's name, shape and role, so you can check the layout before you write a script against it.
+        </p>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The code for this lesson lives in <code>wsp/store.py</code> (<code>NP_DTYPE</code>, <code>to_float</code>, <code>from_float</code>, <code>Store.read</code>, <code>write_safetensors</code> and <code>checkpoint_files</code>) and in <code>wsp/model.py</code> for the bundled models.
+        </p>
+        <p>
+          These research pages give the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/number-formats-and-quantization/">Number formats, quantization and memory</a></li>
+          <li><a href="/weight-space-ide/research/matrices-and-low-rank-structure/">Matrices, rank and low-rank structure</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Opening a model without loading it, and the contents page lists all 12.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/02-opening-a-model/">Next: Opening a model without loading it</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

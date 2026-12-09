@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Running a model: runners, variants and hook points | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/05-running-a-model/">
+  <meta property="og:title" content="Running a model: runners, variants and hook points | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/05-running-a-model/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Running a model: runners, variants and hook points | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Running a model: runners, variants and hook points</h1>
+        <p class="lede">Viewing and editing never create a runner, and a runner appears only when something has to be run, such as a completion, a test or a trace.</p>
+        <p class="meta">
+          This is lesson 5 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>The runners</h2>
+        <p>
+          <code>wsp/runner.py</code> has a <code>FunctionalRunner</code> for this project's own models, which runs <code>wsp.model.forward</code> on a parameter dictionary, and an <code>HFRunner</code> for any checkpoint that the transformers library can run through <code>AutoModelForCausalLM.from_pretrained</code>. GGUF models run through <code>wsp/gguf_runner.py</code>, which multiplies the packed base with ggml and adds each edit as a separate float32 product. <code>wsp/packed.py</code> provides the packed CPU kernel and an optional Metal kernel, with no fallback that dequantizes the model.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Memory, precision and device</h2>
+        <p>
+          Before <code>HFRunner</code> loads a model, it estimates the memory needed as the loaded parameter count times the size of the run dtype times 1.15. It refuses to load when available memory is unknown or smaller than that estimate, and the message suggests <code>WSP_RUN_DTYPE=bfloat16</code> to halve the need. The run dtype defaults to float32, and <code>WSP_DEVICE</code> defaults to <code>cpu</code>, with values such as <code>cuda</code> or <code>mps</code> moving the model to a GPU.
+        </p>
+        <p>
+          In float32 the runner asks for the eager attention kernel first, because that kernel returns attention patterns. In bfloat16 or float16 it uses the library's default kernel, and a run that needs patterns switches to eager for that pass. Grokipedia describes the <a href="https://grokipedia.com/page/Bfloat16_floating-point_format" target="_blank" rel="noopener noreferrer">bfloat16 format</a>.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Base, current and candidate</h2>
+        <p>
+          Every runner can run three variants of the weights. The base is the checkpoint as it is, current is the base plus the enabled patches, and a candidate is a set of uncommitted pieces laid on top of current, which is how an edit is tested before it is committed. <code>HFRunner</code> holds one copy of the model and switches variants by adding the patch pieces to its parameters in place and restoring the saved originals, so switching costs the size of the edit.
+        </p>
+        <p>
+          In bfloat16 or float16 the runner keeps the weight of each <code>nn.Linear</code> layer untouched and adds the edit on a float32 side path, computing the base output, upcasting it, and adding <code>x @ delta.T</code> in float32. The table <code>APPLY</code> sets this per dtype, and <code>WSP_PATCH_APPLY</code> can override it for comparisons. <code>wsp/overlay.py</code> holds the shared code for that side path.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Hook points</h2>
+        <p>
+          Both runners expose the same hook points, whatever the architecture calls its modules.
+        </p>
+        <pre aria-label="Hook points"><code style="background: none; padding: 0; color: inherit;">blocks.L.hook_resid_pre / hook_resid_post   the residual stream before / after layer L
+blocks.L.hook_attn_out / hook_mlp_out       what each sublayer adds to the stream
+blocks.L.attn.hook_z                        per-head mixed values (input of the output projection)
+blocks.L.attn.hook_pattern                  attention patterns
+blocks.L.mlp.hook_post                      neuron activations (input of the MLP output projection)</code></pre>
+        <p>
+          For a supervised GGUF model the forward passes run in a separate model worker process (<code>wsp/worker.py</code>), which syncs to the committed patches before every job and never writes to the workspace.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Why this matters when you operate the app</h2>
+        <p>
+          The run settings decide whether a model loads at all and how much memory it takes, so <code>WSP_RUN_DTYPE</code> and <code>WSP_DEVICE</code> are the first things to check when a model refuses to run. The variant names appear throughout the app, and the hook names are the ones you pass to <code>act()</code> in a weight script.
+        </p>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          Runs are handled in <code>wsp/runner.py</code> (<code>FunctionalRunner</code>, <code>HFRunner</code>, <code>APPLY</code>, <code>patch_apply</code>), <code>wsp/overlay.py</code>, <code>wsp/gguf_runner.py</code>, <code>wsp/packed.py</code> and <code>wsp/worker.py</code>.
+        </p>
+        <p>
+          These research pages give the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/number-formats-and-quantization/">Number formats, quantization and memory</a></li>
+          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Reading weights and activations, and the contents page lists all 12.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/04-addresses/">Previous: Addresses, groups and scopes</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/06-reading-a-model/">Next: Reading weights and activations</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
