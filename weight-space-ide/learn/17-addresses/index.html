@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Addresses, groups and scopes | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="One address string names any part of a model, from the whole model down to a slice of a tensor, and views, groups, scopes and edits all use it.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/17-addresses/">
+  <meta property="og:title" content="Addresses, groups and scopes | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="One address string names any part of a model, from the whole model down to a slice of a tensor, and views, groups, scopes and edits all use it.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/17-addresses/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Addresses, groups and scopes | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="One address string names any part of a model, from the whole model down to a slice of a tensor, and views, groups, scopes and edits all use it.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Addresses, groups and scopes</h1>
+        <p class="lede">An address is the IDE's single way of naming a part of a model, and most of the app takes one as input.</p>
+        <p class="meta">
+          This is lesson 17 of 25 in the Weight Space IDE learning path. It belongs to the app part, which explains how Weight Space IDE handles models, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>Words this lesson uses</h2>
+        <p>
+          An <strong>address</strong> is a short string that names a part of the model, such as a layer, a head or a run of neurons, so that people and the programmer model can refer to it in a view, a chunk, a group or a scope. A <strong>group</strong> is a named, user-defined set of addresses, for example the heads you believe form a circuit (<a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a>). A <strong>scope</strong> is the set of addresses a task allows an edit to touch, and the edit path refuses an edit that writes outside it (<a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22</a>). A <strong>selection</strong>, in <code>wsp/selections.py</code>, is a set of heads and neurons parsed from addresses such as <code>L3H5</code> for head 5 of layer 3 and <code>L3N17</code> for neuron 17 of layer 3.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Semantic addresses</h2>
+        <p>
+          When the architecture is recognised, <code>wsp/addressing.py</code> accepts semantic addresses that look the same for every model.
+        </p>
+        <pre aria-label="Semantic address forms"><code style="background: none; padding: 0; color: inherit;">model                              every tensor
+embed | pos_embed | unembed | final_norm
+blocks.3                           a layer
+blocks.3.attn | blocks.3.mlp       a sublayer
+blocks.3.attn.head.5   (= L3H5)    a head
+blocks.3.attn.kvgroup.1            heads that share keys and values
+blocks.3.mlp.neuron.17 (= L3N17)   a neuron
+blocks.3.mlp.neurons.64-127        a run of neurons
+blocks.*.mlp                       * matches every layer</code></pre>
+        <p>
+          A head address resolves to that head's rows of the query projection, the key and value rows it uses, and its columns of the output projection, whatever the checkpoint calls those tensors. In a model with grouped-query attention, the key and value rows belong to a whole key-value group, which is the unit that <code>blocks.3.attn.kvgroup.1</code> names. A neuron address resolves to its read vector or vectors, its bias and its write vector.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Native addresses</h2>
+        <p>
+          Native addresses use the checkpoint's own names and are always available, whether or not the architecture is recognised.
+        </p>
+        <pre aria-label="Native address forms"><code style="background: none; padding: 0; color: inherit;">model.layers.3.mlp.down_proj.weight          a tensor
+model.layers.3.mlp.down_proj.weight[:, 17]   a slice, in Python indexing
+raw:model.layers.3                           every tensor under a name prefix
+raw:                                         the whole checkpoint as a name tree</code></pre>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Resolving an address</h2>
+        <p>
+          The function <code>resolve</code> turns an address into a list of pairs of a tensor name and an index. The rest of the IDE needs nothing more, and views, chunks, task scopes, edits and exports are all built on that one function.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Groups and scopes</h2>
+        <p>
+          A group is a named list of addresses saved in <code>groups.json</code> in the workspace and addressed as <code>group:&lt;name&gt;</code>. <code>wsp/selections.py</code> reads a group as neurons, heads and other slices, and turns an action on it, such as scaling, ablating or reverting, into one ordinary weight script that goes through the same edit path as a typed script.
+        </p>
+        <p>
+          A task scope is also a list of addresses. Before an edit is committed, <code>Workspace.check_scope</code> resolves every address in the scope to regions and refuses the edit if any changed weight lies outside all of them. A scope of <code>model</code>, which is the default, allows everything.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Why this matters when you operate the app</h2>
+        <p>
+          Addresses label what you see in the Explorer and the inspector, you write them in steering specifications, chunk plans and weight scripts, and a programmer model is limited by a scope written in the same form. Learning the short forms such as <code>L3H5</code> and <code>L3N17</code> saves time, and knowing what a head address covers tells you exactly which weights an edit to it will touch.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#address">Address</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#group">Group</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#scope">Scope</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          To read the implementation, open <code>wsp/addressing.py</code> (<code>resolve</code> and the <code>L3H5</code> alias pattern), <code>wsp/selections.py</code> and <code>Workspace.check_scope</code> in <code>wsp/workspace.py</code>.
+        </p>
+        <p>
+          These research pages give the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
+          <li><a href="/weight-space-ide/research/mlp-neurons/">MLP layers, neurons and activation functions</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Running a model: runners, variants and hook points, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/16-model-structure/">Previous: How the IDE recognises a model's structure</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/18-running-a-model/">Next: Running a model: runners, variants and hook points</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

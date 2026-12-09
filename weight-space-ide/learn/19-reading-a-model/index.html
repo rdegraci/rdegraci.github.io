@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading weights and activations | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="The IDE reads a model from its weights alone or from what it does on a prompt, and the atlas collects those readings into a map of every unit.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/19-reading-a-model/">
+  <meta property="og:title" content="Reading weights and activations | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="The IDE reads a model from its weights alone or from what it does on a prompt, and the atlas collects those readings into a map of every unit.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/19-reading-a-model/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Reading weights and activations | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="The IDE reads a model from its weights alone or from what it does on a prompt, and the atlas collects those readings into a map of every unit.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Reading weights and activations</h1>
+        <p class="lede">Before you change a weight, you need a reading of what it does, and the IDE gives you two kinds.</p>
+        <p class="meta">
+          This is lesson 19 of 25 in the Weight Space IDE learning path. It belongs to the app part, which explains how Weight Space IDE handles models, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>Words this lesson uses</h2>
+        <p>
+          A <strong>weight-only view</strong> is any analysis computed from the parameters alone, without running the model, such as a neuron's read and write directions read as tokens through the embedding and unembedding (<a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5</a>). An <strong>activation view</strong> runs the model on a prompt and reports activations at hook points, as the logit lens, direct logit attribution, activation patching and ablation of <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a> do. A <strong>card</strong> is the IDE's summary of one unit, such as <code>head_card</code> for the QK and OV circuits of a head (<a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8</a>) or <code>neuron_card</code> for a neuron's read and write vectors (<a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7</a>).
+        </p>
+        <p>
+          A <strong>probe</strong>, in this app, is a small question asked of a running model about specific neurons, such as which neurons fire most at one position, with only the numbers asked for returned. In the wider research literature the same word often means a small classifier trained on activations, and the IDE uses it in the narrower sense of <code>wsp/probes.py</code>. The <strong>atlas</strong> is the stored map of every unit described below.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Views from the weights alone</h2>
+        <p>
+          The weight-only views in <code>wsp/analysis.py</code> need no forward pass and no model in memory. <code>matrix_view</code> pools any 2-D slice to a grid that fits the screen, <code>region_stats</code> is exact for small regions and sampled (and labelled as sampled) for large ones, and <code>svd_view</code> is exact for small matrices and randomised and streamed for large ones. <code>direction_tokens</code> shows what a residual direction means through the tokens that write it and the tokens it promotes.
+        </p>
+        <p>
+          <code>head_card</code> shows a head's QK and OV circuits after Elhage et al. (2021), <code>neuron_card</code> shows what a neuron reads and writes after Geva et al., and <code>wiring</code> shows composition between writers and later readers, sketched and limited to a window of layers when the model is large. The README notes that weight-only readings ignore normalisation and everything upstream, so treat them as hypotheses about a unit.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Views from a forward pass</h2>
+        <p>
+          The activation views run the model through its runner. <code>trace</code> gives predictions, attention patterns, a logit lens and direct logit attribution, <code>patching</code> does activation patching between a clean and a corrupted prompt, and <code>ablation_scan</code> reports the loss change when each head or MLP is removed. The probes in <code>wsp/probes.py</code> answer small questions about neurons where the model runs, so only the numbers asked for come back. They report a neuron's activation at every token, the neurons most active at a position, a contrast between two sets of texts, and the next-token distribution with and without steering.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>The atlas</h2>
+        <p>
+          The atlas, built by <code>wsp/atlas/</code>, is a map of every unit of the model that is stored in <code>&lt;workspace&gt;/atlas/</code>. It has three stages. The <code>weights</code> stage needs nothing run, the <code>wiring</code> stage is quadratic in neurons and runs by default only when it is cheap, and the <code>observed</code> stage needs a model that can run and checks the weights-only claims against it. The weight-script function <code>select()</code> picks neurons from a built atlas.
+        </p>
+        <pre aria-label="Building and printing the atlas"><code style="background: none; padding: 0; color: inherit;">python -m wsp atlas --model NAME
+python -m wsp atlas --model NAME --show overview
+python -m wsp atlas --model NAME --stages weights --fetch</code></pre>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Why this matters when you operate the app</h2>
+        <p>
+          Weight-only views are cheap and work on models that cannot run here, while activation views cost forward passes and tell you what actually happens on a prompt. A sound habit is to form a hypothesis from a card or the atlas and confirm it with a trace, a probe or the observed stage before you edit.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#weight-only-view">Weight-only view</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#activation-view">Activation view</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#card">Card</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#probe">Probe</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#atlas">Atlas</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The views come from <code>wsp/analysis.py</code>, <code>wsp/probes.py</code> and the <code>wsp/atlas/</code> package, and <code>docs/ATLAS.md</code> describes the atlas stages.
+        </p>
+        <p>
+          These research pages give the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/interpretability-and-ablation/">Interpretability, ablation and steering</a></li>
+          <li><a href="/weight-space-ide/research/tokens-embeddings-logits/">Tokens, embeddings and logits</a></li>
+          <li><a href="/weight-space-ide/research/matrices-and-low-rank-structure/">Matrices, rank and low-rank structure</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Patches and the workspace on disk, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/18-running-a-model/">Previous: Running a model: runners, variants and hook points</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/20-patches/">Next: Patches and the workspace on disk</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
