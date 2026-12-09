@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The programmer model, its tools and MCP | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="A programmer model works on the same weights as you through seventeen tools that reach it over MCP and return text sized for its context window.">
-  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/11-the-programmer-model/">
-  <meta property="og:title" content="The programmer model, its tools and MCP | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="A programmer model works on the same weights as you through seventeen tools that reach it over MCP and return text sized for its context window.">
-  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/11-the-programmer-model/">
+  <title>Training, loss and gradients | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Training adjusts parameters to lower a loss using gradients, and knowing how that works explains what the app does instead when it edits weights directly.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/10-training-loss-and-gradients/">
+  <meta property="og:title" content="Training, loss and gradients | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Training adjusts parameters to lower a loss using gradients, and knowing how that works explains what the app does instead when it edits weights directly.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/10-training-loss-and-gradients/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
   <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="The programmer model, its tools and MCP | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="A programmer model works on the same weights as you through seventeen tools that reach it over MCP and return text sized for its context window.">
+  <meta name="twitter:title" content="Training, loss and gradients | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Training adjusts parameters to lower a loss using gradients, and knowing how that works explains what the app does instead when it edits weights directly.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -280,82 +280,99 @@
   <main>
     <section class="hero">
       <div class="container">
-        <h1>The programmer model, its tools and MCP</h1>
-        <p class="lede">Weight Space IDE can hand a task to an agent harness, and that agent edits through the same path you do.</p>
+        <h1>Training, loss and gradients</h1>
+        <p class="lede">The app is about changing weights without training, and that only makes sense once you know what training does.</p>
         <p class="meta">
-          This is lesson 11 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+          This is lesson 10 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
-        <h2>The tools</h2>
+        <h2>Loss</h2>
         <p>
-          <code>wsp/tools.py</code> holds one registry of tools for every transport, which covers the stdio MCP server, the HTTP endpoint and the IDE's own tool console. The seventeen tools are <code>overview</code>, <code>list_nodes</code>, <code>plan_chunks</code>, <code>read_chunk</code>, <code>read_weights</code>, <code>inspect</code>, <code>vocab</code>, <code>run</code>, <code>trace</code>, <code>atlas</code>, <code>edit</code>, <code>rome</code>, <code>run_tests</code>, <code>patches</code>, <code>checkout_files</code>, <code>commit_files</code> and <code>finish</code>. Each reader reports an estimated token count and refuses to return more than <code>max_tokens</code> unless it is asked to.
+          A <strong>loss</strong> is a single number that measures how wrong a model's outputs are on some examples, where lower is better. Grokipedia has an article on the <a href="https://grokipedia.com/page/Loss_function" target="_blank" rel="noopener noreferrer">loss function</a>. Language models are trained with <strong>cross-entropy</strong> loss on next-token prediction, which for one position is the negative log-probability that the model gave to the token that actually came next. Grokipedia covers <a href="https://grokipedia.com/page/Cross-entropy" target="_blank" rel="noopener noreferrer">cross-entropy</a>.
         </p>
         <p>
-          The <code>edit</code> tool calls <code>Session.apply</code> with the author set to <code>programmer</code>, so an agent's edit is scope-checked, tested and recorded exactly like yours. <code>checkout_files</code> and <code>commit_files</code> are a file route that writes the tensors a selection touches as float32 <code>.npy</code> files and turns whatever changed in them back into a patch.
+          With the softmax example of <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6</a>, if the first token was the correct one, its probability was 0.659 and the loss is -ln(0.659) = 0.417. A perfect prediction with probability 1 has a loss of 0, and a probability of 0.01 has a loss of 4.6. The loss of a whole batch is the average over all positions.
         </p>
       </div>
     </section>
     <section id="s2" class="section">
       <div class="container">
-        <h2>Weights as text</h2>
+        <h2>Gradients</h2>
         <p>
-          <code>wsp/chunks.py</code> renders weights as text and plans how to cut a selection so each chunk fits a token budget. The token costs per weight were measured through the Claude Code CLI in November 2026.
-        </p>
-        <pre aria-label="Chunk formats"><code style="background: none; padding: 0; color: inherit;">format   example                 tokens per weight
-q        -412 87 0 913           2.5   (integers in [-999, 999] times one scale per tensor)
-g3       -0.0412 0.0087          5.3   (3 significant digits)
-g2       -0.041 0.0087           4.6
-sparse   17:-0.041 203:0.0087    6.8 per entry</code></pre>
-        <p>
-          The planner walks the hierarchy from the top and cuts at the highest level that fits, so a chunk is a whole block when it can be and a slab of rows only for a single tensor that is too big. Its estimates run 7 to 17 percent high on dense formats by design, so a plan that says it fits does fit. The module estimates that a context of one million tokens holds about 300,000 weights densely with a quarter of the window left over, which is why anything larger has to be read in parts or through a lossy view such as SVD factors, top-k entries or per-row statistics. <code>python -m wsp plan --model NAME</code> prints a plan, with a default budget of 40,000 tokens.
+          The <strong>gradient</strong> of the loss is a vector with one entry per parameter. Each entry is the partial derivative of the loss with respect to that parameter, which says how much the loss would change, and in which direction, if that one parameter moved by a tiny amount. Grokipedia has an article on the <a href="https://grokipedia.com/page/Gradient" target="_blank" rel="noopener noreferrer">gradient</a>. <strong>Backpropagation</strong> computes all of these derivatives in one backward sweep through the forward pass, applying the chain rule at each step, and costs about as much as a couple of forward passes. Grokipedia covers <a href="https://grokipedia.com/page/Backpropagation" target="_blank" rel="noopener noreferrer">backpropagation</a>.
         </p>
       </div>
     </section>
     <section id="s3" class="section">
       <div class="container">
-        <h2>MCP and harnesses</h2>
+        <h2>Gradient descent and optimizers</h2>
         <p>
-          <code>python -m wsp mcp --url http://127.0.0.1:8765</code> starts <code>wsp/mcp.py</code>, a stdio server that speaks newline-delimited <a href="https://grokipedia.com/page/JSON-RPC" target="_blank" rel="noopener noreferrer">JSON-RPC</a> 2.0 and forwards every <code>tools/list</code> and <code>tools/call</code> to the running IDE over HTTP, so the harness and the person at the browser work on the same weights. It uses only the standard library, and the IDE also serves the same protocol at <code>POST /mcp</code>. Grokipedia covers the <a href="https://grokipedia.com/page/Model_Context_Protocol" target="_blank" rel="noopener noreferrer">Model Context Protocol</a> itself.
+          <strong>Gradient descent</strong> moves every parameter a small step against its gradient, <code>p = p - learning_rate * gradient</code>, and repeats over many batches of examples. The <strong>learning rate</strong> sets the step size. Grokipedia has an article on <a href="https://grokipedia.com/page/Gradient_descent" target="_blank" rel="noopener noreferrer">gradient descent</a>. An <strong>optimizer</strong> is the rule that turns gradients into updates, and practical optimizers such as AdamW keep running averages of past gradients to choose a better step for each parameter.
         </p>
         <p>
-          <code>wsp/harness.py</code> prepares a run by writing the shared brief and the MCP configuration. Native Claude SDK and Codex conversations keep an open connection for follow-up turns and approvals through the Node bridge in <code>bridge/</code>, which the README says needs Node.js 20 or later, and oh-my-pi and custom runs use the older path. <code>python -m wsp brief --model NAME</code> prints the brief the programmer is given.
+          <code>train</code> in <code>wsp/zoo.py</code> is a complete, small training loop. It computes cross-entropy between the logits and the next tokens of each batch, calls <code>loss.backward()</code> to run backpropagation, and steps <code>torch.optim.AdamW</code>, with a learning rate that warms up over the first 100 steps and then follows a cosine curve. <code>build_facts</code> trains the <code>facts</code> model for 2,500 steps with a learning rate of 3e-3 on sentences such as "Alice lives in Paris ." drawn from a synthetic knowledge base.
+        </p>
+        <p>
+          <strong>Fine-tuning</strong> means continuing to train an already trained model on new examples to change its behaviour. Grokipedia covers <a href="https://grokipedia.com/page/Fine-tuning_(deep_learning)" target="_blank" rel="noopener noreferrer">fine-tuning</a>. It is the usual way to change a model, and it touches potentially every parameter.
         </p>
       </div>
     </section>
     <section id="s4" class="section">
       <div class="container">
-        <h2>Why this matters when you operate the app</h2>
+        <h2>What the app does instead</h2>
         <p>
-          A programmer model sees the model only through these tools and their token budgets, and the report after each edit is its feedback. The scope and the test suite you set in the task therefore define what success means for it. Its edits land on the same patch stack as yours, and you can read, scale or remove them the same way.
+          Outside <code>train</code>, the app never runs backpropagation over the whole model. Edits are computed directly. A weight script states the new values, ROME (<code>wsp/edits.py</code>) computes a single rank-one change to one matrix, and directional ablation removes a measured direction (<a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23</a>). The test suite takes the place of a loss as the specification, and <code>wsp/testsuite.py</code> reports a margin for each case so that, as its docstring says, a programmer without gradients still gets a direction to move in.
         </p>
+        <p>
+          One method in the app does use a gradient-based optimizer on a small problem. The weight-script function <code>ablate_ara</code>, implemented by <code>ablate</code> in <code>wsp/directions_ara.py</code>, fits a low-rank change to each output matrix with L-BFGS, against the inputs and outputs of that one matrix that a measurement saved, so it optimises a few small matrices and never trains the model as a whole.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#loss">Loss</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#cross-entropy">Cross-entropy</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#gradient">Gradient</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#backpropagation">Backpropagation</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#gradient-descent">Gradient descent</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#learning-rate">Learning rate</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#optimizer">Optimizer</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#fine-tuning">Fine-tuning</a></li>
+        </ul>
       </div>
     </section>
     <section id="code-and-background" class="section">
       <div class="container">
         <h2>Where it lives in the code</h2>
         <p>
-          The programmer interface is in <code>wsp/tools.py</code>, <code>wsp/chunks.py</code>, <code>wsp/mcp.py</code>, <code>wsp/harness.py</code>, <code>wsp/native_harness.py</code> and <code>bridge/</code>, and <code>docs/PROGRAMMER.md</code> describes the programmer workflow.
+          The code for this lesson is <code>train</code> and <code>build_facts</code> in <code>wsp/zoo.py</code>, <code>rome</code> in <code>wsp/edits.py</code>, <code>ablate</code> in <code>wsp/directions_ara.py</code>, and the margins in <code>run_case</code> in <code>wsp/testsuite.py</code>.
         </p>
         <p>
           This research page gives the background for this lesson.
         </p>
         <ul>
-          <li><a href="/weight-space-ide/research/models-agents-and-mcp/">Language models, agents and the Model Context Protocol</a></li>
+          <li><a href="/weight-space-ide/research/measuring-edits-and-search/">Measuring edits and searching for settings</a></li>
         </ul>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The next lesson is Exporting an edit, and where to go next, and the contents page lists all 12.
+          The next lesson is Rank, low-rank matrices and the SVD, and the contents page lists all 25.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/10-directions-and-search/">Previous: Behaviour directions and the automatic search</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">Previous: The residual stream, layer norm and the transformer block</a>
           <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
-          <a class="btn btn-accent" href="/weight-space-ide/learn/12-exporting-and-next-steps/">Next: Exporting an edit, and where to go next</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">Next: Rank, low-rank matrices and the SVD</a>
         </div>
       </div>
     </section>

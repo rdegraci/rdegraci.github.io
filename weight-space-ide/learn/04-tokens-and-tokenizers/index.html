@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Running a model: runners, variants and hook points | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.">
-  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/05-running-a-model/">
-  <meta property="og:title" content="Running a model: runners, variants and hook points | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.">
-  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/05-running-a-model/">
+  <title>Tokens, tokenizers and the vocabulary | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A tokenizer turns text into a list of integer token ids drawn from a fixed vocabulary, and every prompt, test and script in the app goes through it.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/04-tokens-and-tokenizers/">
+  <meta property="og:title" content="Tokens, tokenizers and the vocabulary | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A tokenizer turns text into a list of integer token ids drawn from a fixed vocabulary, and every prompt, test and script in the app goes through it.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/04-tokens-and-tokenizers/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
   <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Running a model: runners, variants and hook points | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.">
+  <meta name="twitter:title" content="Tokens, tokenizers and the vocabulary | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A tokenizer turns text into a list of integer token ids drawn from a fixed vocabulary, and every prompt, test and script in the app goes through it.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -280,91 +280,98 @@
   <main>
     <section class="hero">
       <div class="container">
-        <h1>Running a model: runners, variants and hook points</h1>
-        <p class="lede">Viewing and editing never create a runner, and a runner appears only when something has to be run, such as a completion, a test or a trace.</p>
+        <h1>Tokens, tokenizers and the vocabulary</h1>
+        <p class="lede">A model never sees characters, so the first step of every forward pass is converting text into integers.</p>
         <p class="meta">
-          This is lesson 5 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+          This is lesson 4 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
-        <h2>The runners</h2>
+        <h2>Tokens and the vocabulary</h2>
         <p>
-          <code>wsp/runner.py</code> has a <code>FunctionalRunner</code> for this project's own models, which runs <code>wsp.model.forward</code> on a parameter dictionary, and an <code>HFRunner</code> for any checkpoint that the transformers library can run through <code>AutoModelForCausalLM.from_pretrained</code>. GGUF models run through <code>wsp/gguf_runner.py</code>, which multiplies the packed base with ggml and adds each edit as a separate float32 product. <code>wsp/packed.py</code> provides the packed CPU kernel and an optional Metal kernel, with no fallback that dequantizes the model.
+          A <strong>token</strong> is one unit of text as the model sees it. The <strong>vocabulary</strong> is the fixed list of every token a model knows, and a <strong>token id</strong> is a token's index in that list. A <strong>tokenizer</strong> is the program that converts text into a list of token ids and converts ids back into text. The vocabulary size, written <code>d_vocab</code> in the app's code, is fixed when a model is created, and every table indexed by token has exactly that many entries.
+        </p>
+        <p>
+          The bundled <code>facts</code> model uses a word-level vocabulary of 50 symbols. They are <code>&lt;bos&gt;</code>, a full stop, 24 names such as Alice and Bob, the words of three relations such as "lives in" and "likes", and the objects such as Paris and tea. Its tokenizer splits text on spaces, so "Alice lives in" becomes three token ids. The <code>shakespeare-char</code> model is character-level instead, so each character is a token.
         </p>
       </div>
     </section>
     <section id="s2" class="section">
       <div class="container">
-        <h2>Memory, precision and device</h2>
+        <h2>Byte pair encoding</h2>
         <p>
-          Before <code>HFRunner</code> loads a model, it estimates the memory needed as the loaded parameter count times the size of the run dtype times 1.15. It refuses to load when available memory is unknown or smaller than that estimate, and the message suggests <code>WSP_RUN_DTYPE=bfloat16</code> to halve the need. The run dtype defaults to float32, and <code>WSP_DEVICE</code> defaults to <code>cpu</code>, with values such as <code>cuda</code> or <code>mps</code> moving the model to a GPU.
+          Real language models use subword tokenizers. The most common method is <strong>byte pair encoding</strong> (BPE), which starts from bytes and repeatedly merges the most frequent adjacent pair into a new token until the vocabulary reaches a chosen size. Grokipedia explains it in its article on <a href="https://grokipedia.com/page/Byte_pair_encoding" target="_blank" rel="noopener noreferrer">byte pair encoding</a>, and the general idea of splitting text into units is covered in the article on <a href="https://grokipedia.com/page/Lexical_analysis" target="_blank" rel="noopener noreferrer">lexical analysis</a>. Common words become single tokens, and rare words are split into several pieces.
         </p>
         <p>
-          In float32 the runner asks for the eager attention kernel first, because that kernel returns attention patterns. In bfloat16 or float16 it uses the library's default kernel, and a run that needs patterns switches to eager for that pass. Grokipedia describes the <a href="https://grokipedia.com/page/Bfloat16_floating-point_format" target="_blank" rel="noopener noreferrer">bfloat16 format</a>.
+          One detail matters constantly in the app. In GPT-2 style BPE vocabularies, the space before a word is part of the token, so " cat" with a leading space and "cat" without one are different tokens with different ids. That is why examples write <code>E(" cat")</code> with the space inside the quotes. The function <code>show</code> in <code>wsp/tokenizer.py</code> makes spaces visible as a middle dot and newlines as a return symbol when the app displays tokens.
         </p>
       </div>
     </section>
     <section id="s3" class="section">
       <div class="container">
-        <h2>Base, current and candidate</h2>
+        <h2>Special tokens, prompts and the context window</h2>
         <p>
-          Every runner can run three variants of the weights. The base is the checkpoint as it is, current is the base plus the enabled patches, and a candidate is a set of uncommitted pieces laid on top of current, which is how an edit is tested before it is committed. <code>HFRunner</code> holds one copy of the model and switches variants by adding the patch pieces to its parameters in place and restoring the saved originals, so switching costs the size of the edit.
+          A <strong>special token</strong> is a vocabulary entry that marks structure instead of text. The most common is a beginning-of-sequence token, written <code>&lt;bos&gt;</code> in the <code>facts</code> model. <code>BPETokenizer</code> adds the tokenizer's own special tokens to prompts when it is created with <code>special=True</code>, which the code notes is what the model saw in training.
         </p>
         <p>
-          In bfloat16 or float16 the runner keeps the weight of each <code>nn.Linear</code> layer untouched and adds the edit on a float32 side path, computing the base output, upcasting it, and adding <code>x @ delta.T</code> in float32. The table <code>APPLY</code> sets this per dtype, and <code>WSP_PATCH_APPLY</code> can override it for comparisons. <code>wsp/overlay.py</code> holds the shared code for that side path.
+          A <strong>prompt</strong> is the input text a model is asked to continue. The <strong>context window</strong> is the largest number of tokens a model can read in one forward pass, and the app's code calls it <code>n_ctx</code>. The <code>facts</code> model has a context window of 32 tokens, and <code>forward</code> raises an error for a longer sequence. Instruction-tuned models, which are trained to follow requests in a conversation, expect their input wrapped by a <strong>chat template</strong> that marks who said what with special tokens. The app reads a checkpoint's template from <code>chat_template.jinja</code>, <code>chat_template.json</code> or <code>tokenizer_config.json</code>, in that order, as <code>wsp/directions_evaluate.py</code> describes.
         </p>
       </div>
     </section>
     <section id="s4" class="section">
       <div class="container">
-        <h2>Hook points</h2>
+        <h2>How this connects to the app</h2>
         <p>
-          Both runners expose the same hook points, whatever the architecture calls its modules.
-        </p>
-        <pre aria-label="Hook points"><code style="background: none; padding: 0; color: inherit;">blocks.L.hook_resid_pre / hook_resid_post   the residual stream before / after layer L
-blocks.L.hook_attn_out / hook_mlp_out       what each sublayer adds to the stream
-blocks.L.attn.hook_z                        per-head mixed values (input of the output projection)
-blocks.L.attn.hook_pattern                  attention patterns
-blocks.L.mlp.hook_post                      neuron activations (input of the MLP output projection)</code></pre>
-        <p>
-          For a supervised GGUF model the forward passes run in a separate model worker process (<code>wsp/worker.py</code>), which syncs to the committed patches before every job and never writes to the workspace.
+          <code>wsp/tokenizer.py</code> puts two tokenizers behind one interface. <code>VocabTokenizer</code> holds an explicit symbol list in character or word mode for the toy models, and <code>BPETokenizer</code> wraps a Hugging Face <code>tokenizer.json</code> file. Both provide <code>encode</code>, <code>decode</code>, <code>token_str</code> and <code>encode_token</code>. Test cases (<code>wsp/testsuite.py</code>) refuse an expected token that the tokenizer turns into more than one id, with the message that tests need single tokens. Weight scripts provide <code>tok(s)</code>, which requires exactly one token, <code>toks(s)</code> for a list of ids, and <code>detok(id)</code>, and the programmer model's <code>vocab</code> tool shows how text tokenises.
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="terms" class="section">
       <div class="container">
-        <h2>Why this matters when you operate the app</h2>
+        <h2>Terms introduced in this lesson</h2>
         <p>
-          The run settings decide whether a model loads at all and how much memory it takes, so <code>WSP_RUN_DTYPE</code> and <code>WSP_DEVICE</code> are the first things to check when a model refuses to run. The variant names appear throughout the app, and the hook names are the ones you pass to <code>act()</code> in a weight script.
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
         </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#token">Token</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#token-id">Token id</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#vocabulary">Vocabulary</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#tokenizer">Tokenizer</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#bpe">Byte pair encoding (BPE)</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#special-token">Special token</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#prompt">Prompt</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#context-window">Context window</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#chat-template">Chat template</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#instruction-tuned">Instruction-tuned model</a></li>
+        </ul>
       </div>
     </section>
     <section id="code-and-background" class="section">
       <div class="container">
         <h2>Where it lives in the code</h2>
         <p>
-          Runs are handled in <code>wsp/runner.py</code> (<code>FunctionalRunner</code>, <code>HFRunner</code>, <code>APPLY</code>, <code>patch_apply</code>), <code>wsp/overlay.py</code>, <code>wsp/gguf_runner.py</code>, <code>wsp/packed.py</code> and <code>wsp/worker.py</code>.
+          The code for this lesson is <code>VocabTokenizer</code>, <code>BPETokenizer</code> and <code>show</code> in <code>wsp/tokenizer.py</code>, <code>_ids</code> in <code>wsp/testsuite.py</code>, and the vocabulary functions of <code>wsp/wscript.py</code>.
         </p>
         <p>
-          These research pages give the background for this lesson.
+          This research page gives the background for this lesson.
         </p>
         <ul>
-          <li><a href="/weight-space-ide/research/number-formats-and-quantization/">Number formats, quantization and memory</a></li>
-          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
+          <li><a href="/weight-space-ide/research/tokens-embeddings-logits/">Tokens, embeddings and logits</a></li>
         </ul>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The next lesson is Reading weights and activations, and the contents page lists all 12.
+          The next lesson is Embeddings, the hidden size and vector directions, and the contents page lists all 25.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/04-addresses/">Previous: Addresses, groups and scopes</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">Previous: Matrix multiplication and linear layers</a>
           <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
-          <a class="btn btn-accent" href="/weight-space-ide/learn/06-reading-a-model/">Next: Reading weights and activations</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/05-embeddings-and-vectors/">Next: Embeddings, the hidden size and vector directions</a>
         </div>
       </div>
     </section>

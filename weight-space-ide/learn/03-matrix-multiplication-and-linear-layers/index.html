@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weight scripts | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="A weight script is a small subset of Python that the IDE interprets by walking its syntax tree, and every assignment in it turns into a delta piece.">
-  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/08-weight-scripts/">
-  <meta property="og:title" content="Weight scripts | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="A weight script is a small subset of Python that the IDE interprets by walking its syntax tree, and every assignment in it turns into a delta piece.">
-  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/08-weight-scripts/">
+  <title>Matrix multiplication and linear layers | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Most of a model's work is matrix multiplication, and a linear layer is one matrix multiplication plus a bias, stored as a weight matrix and a bias vector.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">
+  <meta property="og:title" content="Matrix multiplication and linear layers | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Most of a model's work is matrix multiplication, and a linear layer is one matrix multiplication plus a bias, stored as a weight matrix and a bias vector.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
   <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Weight scripts | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="A weight script is a small subset of Python that the IDE interprets by walking its syntax tree, and every assignment in it turns into a delta piece.">
+  <meta name="twitter:title" content="Matrix multiplication and linear layers | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Most of a model's work is matrix multiplication, and a linear layer is one matrix multiplication plus a bias, stored as a weight matrix and a bias vector.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -280,97 +280,96 @@
   <main>
     <section class="hero">
       <div class="container">
-        <h1>Weight scripts</h1>
-        <p class="lede">Weight scripts are how both you and a programmer model state an edit, in terms of directions with meaning instead of raw numbers.</p>
+        <h1>Matrix multiplication and linear layers</h1>
+        <p class="lede">Almost every weight in a language model belongs to a matrix that is multiplied with a vector, so this lesson writes that operation out as loops.</p>
         <p class="meta">
-          This is lesson 8 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+          This is lesson 3 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
-        <h2>What a script looks like</h2>
+        <h2>Vectors, matrices and the product</h2>
         <p>
-          The docstring of <code>wsp/wscript.py</code> opens with this example, which works on any recognised architecture.
+          Multiplying a vector <code>x</code> of length <code>n</code> by a matrix <code>W</code> of shape <code>[n, m]</code> gives a vector <code>y</code> of length <code>m</code>. Each output element is a <strong>dot product</strong>, a sum of element-by-element products, between the input vector and one column of the matrix. Grokipedia covers the general operation in its article on <a href="https://grokipedia.com/page/Matrix_multiplication" target="_blank" rel="noopener noreferrer">matrix multiplication</a>.
         </p>
-        <pre aria-label="A weight script"><code style="background: none; padding: 0; color: inherit;"># make neuron 12 of layer 0 fire on " cat" and promote " dog"
-n = neuron(0, 12)
-n.w_in  = 4 * unit(E(" cat"))
-n.w_out = 3 * unit(U(" dog"))
-
-head(1, 3).O *= 0                       # switch a head off
-rank1(mlp(2).W_out, k, v)               # W_out += outer(k, v), stored as two vectors</code></pre>
+        <pre aria-label="Vector-matrix product as loops (y = x @ W)"><code style="background: none; padding: 0; color: inherit;">// x: [n], W: [n][m] row-major, y: [m]
+for (int j = 0; j &lt; m; j++) {
+    float acc = 0;
+    for (int i = 0; i &lt; n; i++)
+        acc += x[i] * W[i][j];
+    y[j] = acc;
+}</code></pre>
+        <p>
+          Multiplying a matrix of shape <code>[t, n]</code> by one of shape <code>[n, m]</code> is the same loop run once for each of the <code>t</code> rows, so it costs <code>t * n * m</code> multiply-adds. When a model processes a sequence of <code>t</code> tokens at once, each token's vector is one row, and the whole sequence goes through the weight matrix in one product. Running several independent sequences together adds another leading axis called the <strong>batch</strong> axis, which is why tensors inside <code>wsp/model.py</code> have shapes such as <code>[batch, pos, d_model]</code>.
+        </p>
       </div>
     </section>
     <section id="s2" class="section">
       <div class="container">
-        <h2>The interpreter</h2>
+        <h2>Linear layers, weights and biases</h2>
         <p>
-          The syntax is a subset of Python with assignments, loops, conditions, comprehensions, arithmetic, indexing and calls to a fixed set of functions. <code>Interp</code> runs a script by walking its <a href="https://grokipedia.com/page/Abstract_syntax_tree" target="_blank" rel="noopener noreferrer">abstract syntax tree</a>. There is no <code>eval</code>, <code>while</code>, <code>def</code>, <code>lambda</code> or <code>import</code>, and attribute access is limited to a fixed list of tensor methods, which the module gives as the reason a script written by a model can run without a sandbox.
+          A <strong>linear layer</strong> computes <code>y = x @ W + b</code>. The matrix <code>W</code> is the layer's weight, the vector <code>b</code> of length <code>m</code> is its bias, and together they are the layer's parameters. A linear layer from <code>n</code> inputs to <code>m</code> outputs therefore has <code>n * m + m</code> parameters. The MLP of the <code>facts</code> model, for example, has a weight <code>blocks.0.mlp.W_in</code> of shape <code>[64, 256]</code>, which is 16,384 weights, and a bias <code>blocks.0.mlp.b_in</code> of length 256.
         </p>
         <p>
-          Limits keep a script bounded. A script may take at most 3,000,000 steps (<code>MAX_STEPS</code>), a list or string may hold at most 10 million items, the Python values of one script may total at most 512 MB, and <code>print</code> keeps at most 20,000 characters of a line. On a GGUF model, whole reads that a script still holds may not pass 320 million values, and the error gives the row-slab loop to use instead.
+          The project's own models write this exactly that way, as <code>h @ p["blocks.L.mlp.W_in"] + p["blocks.L.mlp.b_in"]</code> in <code>forward</code>. Many Hugging Face models use PyTorch's <code>nn.Linear</code> module instead, which stores its weight transposed, with shape <code>[m, n]</code> (outputs first), and computes <code>y = x @ W.T + b</code>. GPT-2 uses a <code>Conv1D</code> module that stores the weight as <code>[n, m]</code>. That difference in orientation is why the same role can be a row in one checkpoint and a column in another, and <a href="/weight-space-ide/learn/16-model-structure/">lesson 16</a> shows how the app hides it.
         </p>
       </div>
     </section>
     <section id="s3" class="section">
       <div class="container">
-        <h2>Views are lazy, and assignment records a delta</h2>
+        <h2>Why stacking needs something non-linear</h2>
         <p>
-          <code>head(L, h)</code> gives <code>.Q</code>, <code>.K</code>, <code>.V</code> and <code>.O</code>, <code>neuron(L, n)</code> gives <code>.w_in</code>, <code>.b_in</code> and <code>.w_out</code> (or <code>.gate</code> and <code>.up</code> in a gated MLP), <code>mlp(L)</code> and <code>attn(L)</code> give whole sublayers, <code>W_E()</code> and <code>W_U()</code> give the embedding and unembedding, and <code>P(name)</code> gives any tensor in the checkpoint's own layout. Indexing a view narrows it without reading, and using a whole view as a value reads all of it.
-        </p>
-        <p>
-          When you assign to a view, <code>Interp.write</code> reads the current values, works out the new ones, and records the difference as a block piece in the tensor's native layout. <code>rank1</code> and <code>lowrank_add</code> store the factors instead of a dense block, and <code>orthogonalize</code> removes a direction from every matrix that writes to the residual stream as rank-one pieces. <code>act(prompt, hook)</code> reads an activation with the script's edits so far applied, and <code>print</code> output comes back with the result, so a script can also be used only to inspect.
-        </p>
-        <p>
-          <code>FUNCTION_DOC</code> in the same file is the full reference that the programmer model is shown. It also lists vocabulary helpers (<code>tok</code>, <code>E</code>, <code>U</code>), vector and linear-algebra functions (<code>unit</code>, <code>proj</code>, <code>svd</code>, <code>lowrank</code>), and edit functions such as <code>revert</code>, <code>copy_head</code>, <code>scale_neurons</code> and <code>ablate_direction</code>.
+          Two linear layers in a row collapse into one, because <code>(x @ A) @ B</code> equals <code>x @ (A @ B)</code>. A model built only from matrix products could never compute anything that one matrix could not. Models therefore put a non-linear function between some of the products, and <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7</a> describes those functions.
         </p>
       </div>
     </section>
     <section id="s4" class="section">
       <div class="container">
-        <h2>Running a script</h2>
-        <pre aria-label="Applying a script from the command line"><code style="background: none; padding: 0; color: inherit;">python -m wsp apply --model blank-reverse examples/reverse.wscript
-python -m wsp apply --model NAME my-edit.wscript --dry-run
-python -m wsp apply --model NAME my-edit.wscript -m "one line about the edit"</code></pre>
+        <h2>How this connects to the app</h2>
         <p>
-          <code>--patch-limit-gib</code> sets the largest patch this one edit may write. In the browser, the weight-script console below the current view takes the same scripts.
+          Matrix-vector products appear all over the app. <code>Ref.contract</code> in <code>wsp/workspace.py</code> computes <code>W @ v</code> for a matrix that may be too large to hold, by streaming it in slabs of rows. The float32 side path in <code>wsp/runner.py</code> adds an edit to a linear layer's output as <code>x @ delta.T</code>, which only makes sense once you know that an edit to <code>W</code> changes the output by <code>x</code> times the change. The weight-script language has an <code>@</code> operator for the same product.
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="terms" class="section">
       <div class="container">
-        <h2>Why this matters when you operate the app</h2>
+        <h2>Terms introduced in this lesson</h2>
         <p>
-          Most edits in the app are weight scripts, including the ones made from selections, by the Directions tab and through the programmer model's edit tool. ROME edits and the file route are the exceptions, and the next lesson shows that they still pass through the same commit step. Reading a patch's source therefore tells you what it did, and writing your own scripts lets you make edits that the selection actions cannot express.
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
         </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#dot-product">Dot product</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#matrix-multiplication">Matrix multiplication</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#linear-layer">Linear layer</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#batch">Batch</a></li>
+        </ul>
       </div>
     </section>
     <section id="code-and-background" class="section">
       <div class="container">
         <h2>Where it lives in the code</h2>
         <p>
-          The interpreter lives in <code>wsp/wscript.py</code> (<code>Interp</code>, <code>Interp.write</code>, <code>_add</code>, <code>run_script</code>, <code>FUNCTION_DOC</code>) and <code>Ref.piece</code> in <code>wsp/workspace.py</code>.
+          The code for this lesson is <code>forward</code> in <code>wsp/model.py</code>, <code>Ref.contract</code> in <code>wsp/workspace.py</code>, and the side path described next to <code>APPLY</code> in <code>wsp/runner.py</code>.
         </p>
         <p>
-          These research pages give the background for this lesson.
+          This research page gives the background for this lesson.
         </p>
         <ul>
-          <li><a href="/weight-space-ide/research/tokens-embeddings-logits/">Tokens, embeddings and logits</a></li>
           <li><a href="/weight-space-ide/research/matrices-and-low-rank-structure/">Matrices, rank and low-rank structure</a></li>
-          <li><a href="/weight-space-ide/research/mlp-neurons/">MLP layers, neurons and activation functions</a></li>
         </ul>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The next lesson is The edit path: scope, tests and drift, and the contents page lists all 12.
+          The next lesson is Tokens, tokenizers and the vocabulary, and the contents page lists all 25.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/07-patches/">Previous: Patches and the workspace on disk</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">Previous: Tensors, shapes, memory layout and number formats</a>
           <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
-          <a class="btn btn-accent" href="/weight-space-ide/learn/09-the-edit-path/">Next: The edit path: scope, tests and drift</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/04-tokens-and-tokenizers/">Next: Tokens, tokenizers and the vocabulary</a>
         </div>
       </div>
     </section>

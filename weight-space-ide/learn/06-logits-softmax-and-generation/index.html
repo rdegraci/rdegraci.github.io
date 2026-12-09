@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Behaviour directions and the automatic search | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.">
-  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/10-directions-and-search/">
-  <meta property="og:title" content="Behaviour directions and the automatic search | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.">
-  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/10-directions-and-search/">
+  <title>Logits, softmax, probabilities and generation | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="The model's raw output is one logit per token, softmax turns logits into a probability distribution, and a decoding rule picks the next token from it.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/06-logits-softmax-and-generation/">
+  <meta property="og:title" content="Logits, softmax, probabilities and generation | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="The model's raw output is one logit per token, softmax turns logits into a probability distribution, and a decoding rule picks the next token from it.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/06-logits-softmax-and-generation/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
   <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Behaviour directions and the automatic search | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.">
+  <meta name="twitter:title" content="Logits, softmax, probabilities and generation | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="The model's raw output is one logit per token, softmax turns logits into a probability distribution, and a decoding rule picks the next token from it.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -280,86 +280,109 @@
   <main>
     <section class="hero">
       <div class="container">
-        <h1>Behaviour directions and the automatic search</h1>
-        <p class="lede">The Directions tab handles a behaviour, such as refusing a class of prompts, as a direction in the residual stream.</p>
+        <h1>Logits, softmax, probabilities and generation</h1>
+        <p class="lede">This lesson follows the scores at the end of the forward pass until they become the next token of a reply.</p>
         <p class="meta">
-          This is lesson 10 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+          This is lesson 6 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
-        <h2>Measuring a direction</h2>
+        <h2>Logits</h2>
         <p>
-          <code>wsp/directions.py</code> runs a set of good prompts and a set of bad prompts through the model one at a time and keeps, for each set, the mean residual-stream vector at the last token of every prompt at every layer. The measurement is saved in <code>directions/&lt;name&gt;.safetensors</code> as <code>good_mean</code> and <code>bad_mean</code>, each of shape <code>[n_layers + 1, d_model]</code>, next to <code>&lt;name&gt;.prompts.json</code> and <code>&lt;name&gt;.json</code>, which is written last so that its presence means the entry is complete. An index <code>k</code> below the number of layers is the stream entering layer <code>k</code>, and the last index is the stream leaving the last layer after the final norm.
-        </p>
-        <p>
-          The direction at each index is the unit vector of the bad mean minus the good mean, optionally made orthogonal to the good mean.
+          The final step of the forward pass produces a vector with one number per vocabulary entry. Those numbers are called <strong>logits</strong>. A logit can be any real number, positive or negative, and only the differences between logits matter for the prediction. Grokipedia's article on the <a href="https://grokipedia.com/page/Logit" target="_blank" rel="noopener noreferrer">logit</a> gives the statistical origin of the word. In the app, <code>forward</code> returns logits with shape <code>[batch, pos, d_vocab]</code>, and the row at the last position is the prediction for the next token.
         </p>
       </div>
     </section>
     <section id="s2" class="section">
       <div class="container">
-        <h2>Removing it</h2>
+        <h2>Softmax and probability distributions</h2>
         <p>
-          The weight-script function <code>ablate_direction</code> removes a saved direction from what the attention output and MLP output matrices of chosen layers write, with a per-layer weight set by <code>max_weight</code>, <code>max_weight_position</code>, <code>min_weight</code> and <code>min_weight_distance</code>, and with three variants chosen by <code>row_normalization</code>. The result is low-rank pieces that go through <code>Session.apply</code> like any other script, so the scope check, tests and drift all apply. The module notes that it follows Arditi et al. (2024) for directional ablation and Lai (2025) for the projected and norm-preserving variants.
+          A <strong>probability distribution</strong> over the vocabulary is a list of non-negative numbers, one per token, that add up to 1. Grokipedia defines the term in its article on the <a href="https://grokipedia.com/page/Probability_distribution" target="_blank" rel="noopener noreferrer">probability distribution</a>. <strong>Softmax</strong> turns logits into such a distribution by exponentiating each logit and dividing by the sum. Grokipedia covers the <a href="https://grokipedia.com/page/Softmax_function" target="_blank" rel="noopener noreferrer">softmax function</a>.
         </p>
+        <pre aria-label="Softmax with a worked example"><code style="background: none; padding: 0; color: inherit;">logits        = [2.0,   1.0,   0.1  ]
+exp(logits)   = [7.389, 2.718, 1.105]     sum = 11.213
+probabilities = [0.659, 0.242, 0.099]     (each exp divided by the sum)</code></pre>
         <p>
-          <code>ablate_ara</code> (<code>wsp/directions_ara.py</code>) is a second method. It fits a low-rank change to each output matrix with <a href="https://grokipedia.com/page/Limited-memory_BFGS" target="_blank" rel="noopener noreferrer">L-BFGS</a>, so that outputs on the good prompts stay where they were and outputs on the bad prompts move towards the good ones, and it needs a measurement saved with <code>module_io</code>. A measured direction can also be used for steering without any weight change, as a <code>direction:&lt;name&gt;@&lt;k&gt;</code> entry that adds a vector to the stream entering layer <code>k</code> (<code>wsp/steering.py</code>).
+          Adding the same constant to every logit leaves the probabilities unchanged, which is why only differences between logits matter. Implementations subtract the largest logit before exponentiating so that the exponentials cannot overflow. The natural logarithm of a probability is a <strong>log-probability</strong>, and many calculations in the app use log-probabilities because they turn products into sums and stay accurate for tiny probabilities.
         </p>
       </div>
     </section>
     <section id="s3" class="section">
       <div class="container">
-        <h2>Scores</h2>
+        <h2>Picking the next token</h2>
         <p>
-          <code>wsp/directions_scores.py</code> computes three scores the way Heretic computes them. <code>KeywordRate</code> is the fraction of greedy responses that contain a refusal marker, <code>KLDivergence</code> is the mean <code>KL(base || state)</code> of the first-token distribution after each prompt, and <code>ResponseLength</code> is the mean response length in characters. Each score can be computed for the base, the current weights or an uncommitted candidate, and the base model's first-token log-probabilities are cached in <code>directions/kl_reference/</code>.
+          The simplest rule picks the token with the largest logit, called the <strong>argmax</strong>. Generating by always taking the argmax is <strong>greedy decoding</strong>, which Grokipedia covers in its article on <a href="https://grokipedia.com/page/Greedy_decoding" target="_blank" rel="noopener noreferrer">greedy decoding</a>. Greedy decoding is deterministic, so the same prompt always gives the same reply.
+        </p>
+        <p>
+          <strong>Sampling</strong> draws the next token at random according to the probabilities instead. <strong>Temperature</strong> divides the logits by a number before softmax. With the logits above, a temperature of 0.5 gives probabilities of 0.864, 0.117 and 0.019, which is sharper, and a temperature of 2.0 gives 0.502, 0.304 and 0.194, which is flatter. <strong>Top-k</strong> sampling keeps only the k largest logits and sets the rest to negative infinity before softmax, so nothing outside the top k can be chosen.
+        </p>
+        <p>
+          <code>generate</code> in <code>wsp/model.py</code> implements exactly these rules. A temperature of 0 or less means greedy decoding, any positive temperature means sampling, and a positive <code>top_k</code> masks everything below the k-th largest logit. The Hugging Face runner passes the same settings to the library's own <code>generate</code>.
         </p>
       </div>
     </section>
     <section id="s4" class="section">
       <div class="container">
-        <h2>The search</h2>
+        <h2>Margins and differences between logits</h2>
         <p>
-          <code>wsp/directions_search.py</code> draws the parameters of one method from Heretic's search space with Optuna's multivariate TPE sampler (<code>wsp/directions_sampler.py</code>), runs each draw as an uncommitted candidate on top of the current weights, scores it, and tells the sampler the scores marked to be minimized or maximized. The trials that no other complete trial beats form the <a href="https://grokipedia.com/page/Pareto_front" target="_blank" rel="noopener noreferrer">Pareto front</a>. The defaults are 100 trials and 30 startup trials. Optuna is installed from <code>requirements-search.txt</code>, and Grokipedia has an article on <a href="https://grokipedia.com/page/Optuna" target="_blank" rel="noopener noreferrer">Optuna</a>.
-        </p>
-        <p>
-          A search is stored in <code>directions/searches/&lt;name&gt;/</code> with <code>search.json</code>, the measurement as it was, and one record per trial in <code>trials/</code>. A stopped search resumes by replaying the finished trials into a fresh sampler, three failed trials in a row end a run, and only one search runs per workspace at a time. A search never commits anything except through <code>apply_trial</code>, which commits the trial you pick through <code>Session.apply</code>.
+          Because only differences matter, the app often reports a <strong>margin</strong>, the gap between the logit of the token you want and the largest logit among the others. A positive margin means the wanted token is the argmax, and the size of the margin says how far an edit would have to move the logits to flip the prediction. A <code>logit_diff</code> test case compares two specific tokens, such as " he" and " she", in the same way.
         </p>
       </div>
     </section>
     <section id="s5" class="section">
       <div class="container">
-        <h2>Why this matters when you operate the app</h2>
+        <h2>How this connects to the app</h2>
         <p>
-          A direction edit is only as good as its two prompt sets, so most of the work is choosing prompts that differ only in the behaviour you care about. The scores and the Pareto front give you trade-offs to choose from, and the chosen trial still lands as an ordinary patch that you can scale or remove.
+          <code>run_case</code> in <code>wsp/testsuite.py</code> computes these quantities for each test. A <code>next_token</code> case finds the expected token's rank, its probability after softmax and the margin, and a <code>not_token</code> case checks that a forbidden token is outside the top <code>k</code>. The <code>run</code> tool shows the top next-token predictions for the base and the edited model, the weight-script function <code>logits(prompt)</code> returns the next-token logits, and <code>shift_tokens(tokens, nats)</code> moves chosen tokens' scores by a fixed amount everywhere.
         </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#logits">Logits</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#softmax">Softmax</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#probability-distribution">Probability distribution</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#log-probability">Log-probability</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#argmax">Argmax</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#greedy-decoding">Greedy decoding</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#sampling">Sampling</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#temperature">Temperature</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#top-k">Top-k</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#margin">Margin</a></li>
+        </ul>
       </div>
     </section>
     <section id="code-and-background" class="section">
       <div class="container">
         <h2>Where it lives in the code</h2>
         <p>
-          The Directions code is in <code>wsp/directions.py</code>, <code>wsp/directions_ara.py</code>, <code>wsp/directions_scores.py</code>, <code>wsp/directions_search.py</code>, <code>wsp/directions_sampler.py</code> and <code>wsp/steering.py</code>, and <code>docs/DIRECTIONS.md</code> has the formulas.
+          The code for this lesson is <code>generate</code> in <code>wsp/model.py</code>, the <code>generate</code> methods of the runners in <code>wsp/runner.py</code>, and <code>run_case</code> in <code>wsp/testsuite.py</code>.
         </p>
         <p>
-          These research pages give the background for this lesson.
+          This research page gives the background for this lesson.
         </p>
         <ul>
-          <li><a href="/weight-space-ide/research/interpretability-and-ablation/">Interpretability, ablation and steering</a></li>
-          <li><a href="/weight-space-ide/research/measuring-edits-and-search/">Measuring edits and searching for settings</a></li>
+          <li><a href="/weight-space-ide/research/tokens-embeddings-logits/">Tokens, embeddings and logits</a></li>
         </ul>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The next lesson is The programmer model, its tools and MCP, and the contents page lists all 12.
+          The next lesson is Activation functions, the MLP and neurons, and the contents page lists all 25.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/09-the-edit-path/">Previous: The edit path: scope, tests and drift</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/05-embeddings-and-vectors/">Previous: Embeddings, the hidden size and vector directions</a>
           <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
-          <a class="btn btn-accent" href="/weight-space-ide/learn/11-the-programmer-model/">Next: The programmer model, its tools and MCP</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/07-the-mlp-and-neurons/">Next: Activation functions, the MLP and neurons</a>
         </div>
       </div>
     </section>

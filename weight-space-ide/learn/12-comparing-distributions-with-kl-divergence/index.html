@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How the IDE recognises a model's structure | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="The IDE describes each architecture family once as a list of parts with roles, which gives every recognised model the same layers, heads and neurons.">
-  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/03-model-structure/">
-  <meta property="og:title" content="How the IDE recognises a model's structure | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="The IDE describes each architecture family once as a list of parts with roles, which gives every recognised model the same layers, heads and neurons.">
-  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/03-model-structure/">
+  <title>Comparing distributions with KL divergence | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="KL divergence measures how far one probability distribution is from another, and the app uses it to report how much an edit changed the model's predictions.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">
+  <meta property="og:title" content="Comparing distributions with KL divergence | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="KL divergence measures how far one probability distribution is from another, and the app uses it to report how much an edit changed the model's predictions.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
   <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How the IDE recognises a model's structure | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="The IDE describes each architecture family once as a list of parts with roles, which gives every recognised model the same layers, heads and neurons.">
+  <meta name="twitter:title" content="Comparing distributions with KL divergence | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="KL divergence measures how far one probability distribution is from another, and the app uses it to report how much an edit changed the model's predictions.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -280,80 +280,88 @@
   <main>
     <section class="hero">
       <div class="container">
-        <h1>How the IDE recognises a model's structure</h1>
-        <p class="lede">Checkpoints from different families name and lay out the same matrices differently, and the IDE handles that difference in one place.</p>
+        <h1>Comparing distributions with KL divergence</h1>
+        <p class="lede">After an edit you want one number that says how much the model's predictions moved, and KL divergence is that number.</p>
         <p class="meta">
-          This is lesson 3 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+          This is lesson 12 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
-        <h2>A structure is a list of parts</h2>
+        <h2>The definition</h2>
         <p>
-          <code>wsp/arch.py</code> describes a checkpoint as a <code>Structure</code>, which is a list of parts. Each part says which axes of which tensor, or of which slice of a fused tensor, play a given role. Everything built on top, including the hierarchy, head and neuron addresses, cards, chunk plans and weight scripts, is written against those roles and works for any recognised model.
+          The <strong>Kullback-Leibler divergence</strong> from a distribution <code>Q</code> to a distribution <code>P</code>, written <code>KL(P || Q)</code>, is the sum over every outcome of <code>P[x] * ln(P[x] / Q[x])</code>. Grokipedia gives the full treatment in its article on the <a href="https://grokipedia.com/page/Kullback%E2%80%93Leibler_divergence" target="_blank" rel="noopener noreferrer">Kullback-Leibler divergence</a>. It is zero exactly when the two distributions are identical and positive otherwise. With the natural logarithm, the unit is the <strong>nat</strong>.
         </p>
+        <pre aria-label="KL divergence on three outcomes"><code style="background: none; padding: 0; color: inherit;">P = [0.7, 0.2, 0.1]      Q = [0.5, 0.3, 0.2]
+
+KL(P || Q) = 0.7 ln(0.7/0.5) + 0.2 ln(0.2/0.3) + 0.1 ln(0.1/0.2)
+           = 0.2355 - 0.0811 - 0.0693 = 0.0851 nats
+KL(Q || P) = 0.0920 nats</code></pre>
         <p>
-          The families it recognises are this project's own models, GPT-2, GPT-Neo, GPT-NeoX and Pythia, a llama-like family (Llama, Mistral, Qwen, Gemma, SmolLM, TinyLlama, DeepSeek, Yi and others with <code>self_attn.{q,k,v,o}_proj</code> and a gated MLP), and Phi-3. For example, GPT-2 stores its query, key and value matrices side by side in one fused <code>attn.c_attn</code> tensor, Phi-3 fuses them in <code>qkv_proj</code> and fuses its gate and up projections in <code>gate_up_proj</code>, and GPT-2's <code>mlp.c_fc</code> is stored as <code>[d, 4d]</code> where GPT-Neo's is <code>[4d, d]</code>.
+          The two results differ, so KL divergence is not symmetric, and the order matters. <code>KL(P || Q)</code> weights each outcome by how likely it is under <code>P</code>, so it punishes <code>Q</code> most for giving low probability to outcomes that <code>P</code> considers likely. It also relates to cross-entropy, because the cross-entropy of <code>Q</code> against <code>P</code> equals the entropy of <code>P</code> plus <code>KL(P || Q)</code>.
         </p>
       </div>
     </section>
     <section id="s2" class="section">
       <div class="container">
-        <h2>Detection is per layer</h2>
+        <h2>Drift</h2>
         <p>
-          Detection uses tensor names and shapes together with <code>config.json</code>, and it works layer by layer. A layer whose attention is not recognised, for example a recurrent or state-space mixer, still gets its MLP neurons, and its other tensors stay reachable by name. A checkpoint that matches nothing is still usable at the tensor level through its name tree and <code>raw:</code> addresses.
+          The app uses KL divergence for <strong>drift</strong>, its standing measure of how far an edited model has moved from the original on text the edit was not about. <code>drift</code> in <code>wsp/testsuite.py</code> runs both the base and the edited model on a set of <strong>calibration text</strong>, computes <code>KL(base || edited)</code> between their next-token distributions at every position, and reports the mean as <code>kl</code>, the largest value as <code>kl_max</code>, and the fraction of positions where both pick the same top token as <code>top1_agree</code>. The base model is the reference, so the measure asks how badly the edited model predicts what the original would have predicted.
+        </p>
+        <p>
+          Drift is a <strong>locality</strong> check, meaning a check that an edit changed only what it was meant to change. A drift near zero says the edit left predictions on the calibration text almost untouched. <a href="/weight-space-ide/learn/22-the-edit-path/">Lesson 22</a> explains where the calibration text comes from and how drift fits into the edit path.
         </p>
       </div>
     </section>
     <section id="s3" class="section">
       <div class="container">
-        <h2>One canonical layout</h2>
+        <h2>Other uses in the app</h2>
         <p>
-          <code>Semantic</code> in <code>wsp/semantic.py</code> turns the parts into lazy references in one canonical layout. The embedding <code>W_E</code> is <code>[token, d_model]</code> and the unembedding <code>W_U</code> is <code>[d_model, token]</code>. A head has <code>W_Q</code>, <code>W_K</code> and <code>W_V</code> of shape <code>[d_model, d_head]</code> and <code>W_O</code> of shape <code>[d_head, d_model]</code>. An MLP has reads of shape <code>[d_model, neuron]</code>, either one matrix or a gate and an up matrix, and <code>W_out</code> of shape <code>[neuron, d_model]</code>. Reads stay lazy, so a head's <code>W_Q</code> is a few thousand numbers read out of a file that may hold gigabytes.
+          A <code>preserve</code> test case computes the same KL for one prompt and passes when it is at most <code>max_kl</code>, which defaults to 0.05. The Directions tab's <code>KLDivergence</code> score (<code>wsp/directions_scores.py</code>) is the mean <code>KL(base || state)</code> of the first-token distribution after each prompt in a set. The <code>probe_next</code> probe described in <code>wsp/probes.py</code> reports the KL between the next-token distributions with and without steering.
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="terms" class="section">
       <div class="container">
-        <h2>Seven levels</h2>
+        <h2>Terms introduced in this lesson</h2>
         <p>
-          <code>wsp/hierarchy.py</code> shows the same weights at seven levels: the model, a section (embeddings, blocks, final norm, unembedding or a name prefix), a block, a component (attention, MLP or a name prefix inside a layer), a unit group (a run of neurons, a key-value group of heads or a user-defined group), a unit (one head or one neuron), and a tensor or a slice of one. Listing the tree costs only the file headers, because parameter counts come from shapes and the record of what was edited comes from the patch pieces. Expanding the tree never reads weights.
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
         </p>
-      </div>
-    </section>
-    <section id="s5" class="section">
-      <div class="container">
-        <h2>Why this matters when you operate the app</h2>
-        <p>
-          The Explorer tree, the addresses you type and the parts a weight script can name all come from this structure. When a model shows only a name tree, the IDE did not recognise its architecture, and you work with tensor names instead of heads and neurons.
-        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#kl-divergence">KL divergence</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#nat">Nat</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#drift">Drift</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#calibration-text">Calibration text</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#locality">Locality</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#top1-agreement">Top-1 agreement</a></li>
+        </ul>
       </div>
     </section>
     <section id="code-and-background" class="section">
       <div class="container">
         <h2>Where it lives in the code</h2>
         <p>
-          The relevant modules are <code>wsp/arch.py</code> (<code>Structure</code> and the per-family detection), <code>wsp/semantic.py</code> (<code>Semantic</code>) and <code>wsp/hierarchy.py</code>.
+          The code for this lesson is <code>drift</code> and the <code>preserve</code> case of <code>run_case</code> in <code>wsp/testsuite.py</code>, <code>KLDivergence</code> in <code>wsp/directions_scores.py</code>, and <code>probe_next</code> in <code>wsp/probes.py</code>.
         </p>
         <p>
-          These research pages give the background for this lesson.
+          This research page gives the background for this lesson.
         </p>
         <ul>
-          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
-          <li><a href="/weight-space-ide/research/mlp-neurons/">MLP layers, neurons and activation functions</a></li>
+          <li><a href="/weight-space-ide/research/measuring-edits-and-search/">Measuring edits and searching for settings</a></li>
         </ul>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The next lesson is Addresses, groups and scopes, and the contents page lists all 12.
+          The next lesson is Interpretability, ablation, directions and steering, and the contents page lists all 25.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/02-opening-a-model/">Previous: Opening a model without loading it</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">Previous: Rank, low-rank matrices and the SVD</a>
           <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
-          <a class="btn btn-accent" href="/weight-space-ide/learn/04-addresses/">Next: Addresses, groups and scopes</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">Next: Interpretability, ablation, directions and steering</a>
         </div>
       </div>
     </section>

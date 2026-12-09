@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Patches and the workspace on disk | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.">
-  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/07-patches/">
-  <meta property="og:title" content="Patches and the workspace on disk | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.">
-  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/07-patches/">
+  <title>Interpretability, ablation, directions and steering | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Interpretability is the study of how a model computes its outputs, and ablation, patching, attribution, directions and steering are the experiments the app supports.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/13-interpretability-ablation-and-steering/">
+  <meta property="og:title" content="Interpretability, ablation, directions and steering | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Interpretability is the study of how a model computes its outputs, and ablation, patching, attribution, directions and steering are the experiments the app supports.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/13-interpretability-ablation-and-steering/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
   <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
@@ -16,8 +16,8 @@
   <meta property="og:image:height" content="627">
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Patches and the workspace on disk | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.">
+  <meta name="twitter:title" content="Interpretability, ablation, directions and steering | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Interpretability is the study of how a model computes its outputs, and ablation, patching, attribution, directions and steering are the experiments the app supports.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -280,86 +280,104 @@
   <main>
     <section class="hero">
       <div class="container">
-        <h1>Patches and the workspace on disk</h1>
-        <p class="lede">A workspace is a checkpoint that is read lazily plus a stack of patches, and the patch stack is where every edit lives.</p>
+        <h1>Interpretability, ablation, directions and steering</h1>
+        <p class="lede">The last foundation lesson names the research methods that the app's analysis and editing tools are built from.</p>
         <p class="meta">
-          This is lesson 7 of 12 in the Weight Space IDE learning path, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+          This is lesson 13 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
-        <h2>The formula</h2>
+        <h2>Interpretability</h2>
         <p>
-          <code>wsp/workspace.py</code> defines the current weights as the base plus the sum, over enabled patches, of each patch's strength times its delta. The base is never rewritten. <code>Workspace.read</code> returns one region of one tensor with the patches that touch it applied, and every view, analysis, chunk and edit is built on that call.
+          <strong>Interpretability</strong> is the study of why a model produces the outputs it does. Grokipedia gives the wider field in its article on <a href="https://grokipedia.com/page/Explainable_artificial_intelligence" target="_blank" rel="noopener noreferrer">explainable artificial intelligence</a>. The branch the app belongs to, often called mechanistic interpretability, looks inside a model at individual heads, neurons and directions and tries to explain the computation they carry out. A <strong>circuit</strong> is a small set of components, such as a few heads and neurons, that together implement one behaviour.
         </p>
       </div>
     </section>
     <section id="s2" class="section">
       <div class="container">
-        <h2>Pieces</h2>
+        <h2>Ablation and patching</h2>
         <p>
-          A patch stores pieces instead of edited tensors (<code>wsp/delta.py</code>). A <code>block</code> is a dense array on a rectangular region, such as a neuron's row or a head's slice. A <code>lowrank</code> piece is a product <code>A @ B</code> on a 2-D region, which is how ROME and rank-one edits are stored. A <code>sparse</code> piece is a list of coordinates and values. The size of an edit is therefore the size of what changed, and a rank-one edit to a 16,384 by 4,096 matrix is 20,480 numbers.
+          An <strong>ablation</strong> removes a component, usually by setting its output to zero, and measures what the model can no longer do. Grokipedia covers the method in its article on <a href="https://grokipedia.com/page/Ablation_(artificial_intelligence)" target="_blank" rel="noopener noreferrer">ablation</a>. In a weight script, <code>head(1, 3).O *= 0</code> ablates a head by zeroing its output matrix, and <code>ablation_scan</code> in <code>wsp/analysis.py</code> reports the loss change when each head or MLP is removed. The README reports that, in the project's tests on five model layouts, editing the weights the app assigns to a head or neuron gives the same logits as zeroing that unit's activation during the forward pass.
         </p>
         <p>
-          Reading a region adds only the parts of each piece that fall inside it (<code>add_to</code>). <code>compact</code> tidies a script's pieces for one tensor. For a tensor of up to 4 million values it merges them into one block or one sparse piece, whichever is smaller, and for larger tensors it keeps the pieces and drops any that are exactly zero.
+          <strong>Activation patching</strong> runs the model on two prompts, a clean one and a corrupted one, and copies an activation from the clean run into the corrupted run at one hook. If the clean answer comes back, that activation carries the information that matters. <code>patching</code> in <code>wsp/analysis.py</code> implements it.
         </p>
       </div>
     </section>
     <section id="s3" class="section">
       <div class="container">
-        <h2>A patch on disk</h2>
+        <h2>Reading the residual stream</h2>
         <p>
-          Each patch is two files in <code>patches/</code>. The JSON file holds the id, message, author, source (for example the script), whether it is enabled, its strength, when it was created, the test and drift figures at commit time, and an index of pieces that gives each piece's tensor, kind, region and key. The safetensors file holds the numbers under those keys, <code>p0.v</code> for a block or sparse piece's values, <code>p0.A</code> and <code>p0.B</code> for low-rank factors, and <code>p0.c</code> for sparse coordinates.
-        </p>
-        <pre aria-label="A workspace directory"><code style="background: none; padding: 0; color: inherit;">workspace.json
-base.safetensors | model/      (config, tokenizer, weights once pulled)
-patches/&lt;id&gt;.json + &lt;id&gt;.safetensors
-groups.json   tests/   task.json   notes.md</code></pre>
-        <p>
-          A workspace can also hold <code>corpus.txt</code>, the <code>atlas/</code>, <code>directions/</code> and <code>export/</code> directories, which the later lessons describe.
+          The <strong>logit lens</strong> applies the final norm and the unembedding to the residual stream after an intermediate layer, as if the model stopped there, to see what it would predict at that depth. <code>trace</code> in <code>wsp/analysis.py</code> does this after every layer. <strong>Direct logit attribution</strong> splits the final score for a token into one term per component, by taking the dot product of each head's and each MLP's output with that token's unembedding direction, with the final norm's scale held at its actual value. Because the residual stream is a sum, the terms add up to the total.
         </p>
       </div>
     </section>
     <section id="s4" class="section">
       <div class="container">
-        <h2>Working with the stack</h2>
+        <h2>Directions and steering</h2>
         <p>
-          A patch can be switched off, scaled or deleted. The <code>patches</code> tool lists them, shows a patch's source, and sets a strength where 0.5 halves the delta and -1 negates it, and the README says the browser's slider runs from -1 to 2. <code>Workspace.commit</code> refuses a change that contains NaN or infinity or that touches a tensor that is not floating point. The Largest weight patch setting (<code>patch_limit_gib</code>, measured in GiB of float32 patch at 4 bytes per weight) caps the size of a patch, and above one million weights (<code>SMALL_EDIT</code>) <code>wsp/edit_limit.py</code> also checks memory and free disk space.
+          A <strong>direction</strong> in the residual stream that tracks a concept or behaviour is the central object of the app's Directions tab. A <strong>behaviour direction</strong> is measured as a <strong>difference of means</strong>. You run two sets of prompts that differ in the behaviour, average the residual-stream vectors at the last token for each set, and subtract one average from the other.
+        </p>
+        <p>
+          <strong>Steering</strong> adds a vector, called a <strong>steering vector</strong>, to an activation at a hook on every forward pass, which changes the model's behaviour without changing a single weight. Grokipedia covers <a href="https://grokipedia.com/page/Activation_steering" target="_blank" rel="noopener noreferrer">activation steering</a>. <strong>Directional ablation</strong> makes a permanent version of the opposite move, by editing the matrices that write to the residual stream so that they no longer write along a direction. Applied to a direction that tracks <strong>refusal</strong>, which is a model declining to answer, the technique is called <strong>abliteration</strong>, described in Grokipedia's article on <a href="https://grokipedia.com/page/Abliteration" target="_blank" rel="noopener noreferrer">abliteration</a>.
         </p>
       </div>
     </section>
     <section id="s5" class="section">
       <div class="container">
-        <h2>Why this matters when you operate the app</h2>
+        <h2>How this connects to the app</h2>
         <p>
-          Because the base never changes, every edit can be undone by disabling or deleting its patch, and a patch can be tried at half strength before you decide on it. The piece kind also tells you what an edit really did, since a low-rank piece and a dense block of the same tensor are different kinds of change.
+          <code>wsp/analysis.py</code> holds the weight-only views and the activation views (<code>trace</code>, <code>patching</code>, <code>ablation_scan</code>), <code>wsp/steering.py</code> applies steering specifications through hooks, and <code>wsp/directions.py</code> measures behaviour directions and removes them with the weight-script function <code>ablate_direction</code>. Lessons 19 and 23 describe how to use them.
         </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#interpretability">Interpretability</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#circuit">Circuit</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#ablation">Ablation</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#activation-patching">Activation patching</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#logit-lens">Logit lens</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#dla">Direct logit attribution</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#behaviour-direction">Behaviour direction</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#steering">Steering vector</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#directional-ablation">Directional ablation</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#abliteration">Abliteration</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#refusal">Refusal</a></li>
+        </ul>
       </div>
     </section>
     <section id="code-and-background" class="section">
       <div class="container">
         <h2>Where it lives in the code</h2>
         <p>
-          The patch stack is implemented in <code>wsp/workspace.py</code> (<code>Patch</code>, <code>Workspace.read</code>, <code>commit</code>, <code>set_patch</code>, <code>delete_patch</code>), <code>wsp/delta.py</code> (<code>block</code>, <code>lowrank</code>, <code>add_to</code>, <code>compact</code>, <code>pack</code>) and <code>wsp/edit_limit.py</code>.
+          The code for this lesson is <code>trace</code>, <code>patching</code> and <code>ablation_scan</code> in <code>wsp/analysis.py</code>, <code>wsp/steering.py</code>, and <code>measure</code> and <code>table</code> in <code>wsp/directions.py</code>.
         </p>
         <p>
           This research page gives the background for this lesson.
         </p>
         <ul>
-          <li><a href="/weight-space-ide/research/matrices-and-low-rank-structure/">Matrices, rank and low-rank structure</a></li>
+          <li><a href="/weight-space-ide/research/interpretability-and-ablation/">Interpretability, ablation and steering</a></li>
         </ul>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The next lesson is Weight scripts, and the contents page lists all 12.
+          The next lesson is Checkpoints and file formats, and the contents page lists all 25.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/06-reading-a-model/">Previous: Reading weights and activations</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">Previous: Comparing distributions with KL divergence</a>
           <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
-          <a class="btn btn-accent" href="/weight-space-ide/learn/08-weight-scripts/">Next: Weight scripts</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">Next: Checkpoints and file formats</a>
         </div>
       </div>
     </section>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings, the hidden size and vector directions | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="An embedding turns a token id into a vector, the hidden size is that vector's length, and directions and dot products are how the app talks about what a vector means.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/05-embeddings-and-vectors/">
+  <meta property="og:title" content="Embeddings, the hidden size and vector directions | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="An embedding turns a token id into a vector, the hidden size is that vector's length, and directions and dot products are how the app talks about what a vector means.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/05-embeddings-and-vectors/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Embeddings, the hidden size and vector directions | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="An embedding turns a token id into a vector, the hidden size is that vector's length, and directions and dot products are how the app talks about what a vector means.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Embeddings, the hidden size and vector directions</h1>
+        <p class="lede">After tokenizing, the model replaces each token id with a vector of numbers, and the rest of the forward pass works on those vectors.</p>
+        <p class="meta">
+          This is lesson 5 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>The embedding table</h2>
+        <p>
+          An <strong>embedding</strong> is a vector of numbers that stands for a token. The model stores one embedding per vocabulary entry in an <strong>embedding matrix</strong>, written <code>W_E</code>, of shape <code>[d_vocab, d_model]</code>. Looking up a token is just indexing a row, and <code>forward</code> in <code>wsp/model.py</code> does it as <code>p["embed.W_E"][tokens]</code>. Grokipedia covers the idea in its articles on the <a href="https://grokipedia.com/page/Embedding_(machine_learning)" target="_blank" rel="noopener noreferrer">embedding</a> and on the <a href="https://grokipedia.com/page/Word_embedding" target="_blank" rel="noopener noreferrer">word embedding</a>.
+        </p>
+        <p>
+          The length of that vector is the model's <strong>hidden size</strong>, written <code>d_model</code> in the app. Every position in the sequence carries a vector of this length through the whole model. The <code>facts</code> model has a hidden size of 64, so its embedding matrix has shape <code>[50, 64]</code>.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Position</h2>
+        <p>
+          Attention, described in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8</a>, does not know the order of tokens by itself, so a model has to be told where each token sits. Some architectures, including GPT-2 and the project's own models, store a <strong>positional embedding</strong> table <code>W_pos</code> of shape <code>[n_ctx, d_model]</code> and add row <code>p</code> to the vector at position <code>p</code>. Other architectures encode position inside the attention computation and store no such table. Grokipedia covers both approaches in its article on <a href="https://grokipedia.com/page/Positional_encoding" target="_blank" rel="noopener noreferrer">positional encoding</a>. The app's <code>pos_embed</code> address exists only when a checkpoint has the table.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Directions, lengths and dot products</h2>
+        <p>
+          Because these vectors have <code>d_model</code> coordinates, it helps to think of them as points or arrows in a space with <code>d_model</code> dimensions. A <strong>direction</strong> is a vector whose length does not matter, only which way it points. The <strong>norm</strong> of a vector is its length, the square root of the sum of its squared elements. A <strong>unit vector</strong> is a vector of norm 1, and dividing a vector by its norm gives the unit vector in its direction. Grokipedia covers the <a href="https://grokipedia.com/page/Unit_vector" target="_blank" rel="noopener noreferrer">unit vector</a> and the <a href="https://grokipedia.com/page/Dot_product" target="_blank" rel="noopener noreferrer">dot product</a>.
+        </p>
+        <p>
+          The dot product of two vectors measures how much one points along the other. The <strong>cosine similarity</strong> is the dot product of the two unit vectors, which is 1 for the same direction, 0 for perpendicular directions and -1 for opposite directions. Grokipedia has an article on <a href="https://grokipedia.com/page/Cosine_similarity" target="_blank" rel="noopener noreferrer">cosine similarity</a>. For example, with <code>a = [3, 4]</code> and <code>b = [4, 3]</code>, the dot product is 24, both norms are 5, and the cosine similarity is 24 / 25 = 0.96.
+        </p>
+        <pre aria-label="Norm, unit vector and cosine similarity"><code style="background: none; padding: 0; color: inherit;">def dot(a, b):   return sum(x * y for x, y in zip(a, b))
+def norm(a):     return dot(a, a) ** 0.5
+def unit(a):     return [x / norm(a) for x in a]
+def cossim(a, b): return dot(unit(a), unit(b))</code></pre>
+        <p>
+          In a trained model, directions in this space often correspond to recognisable features of the text, for example a direction that is large whenever the text is about a city. That observation is what most of the app's analysis and editing tools rely on.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>The unembedding</h2>
+        <p>
+          At the end of the forward pass the model has to turn a <code>d_model</code> vector back into one score per token. It does that with the <strong>unembedding matrix</strong> <code>W_U</code> of shape <code>[d_model, d_vocab]</code>, multiplying the final vector by it. Column <code>t</code> of <code>W_U</code> is token <code>t</code>'s output direction, and the score for token <code>t</code> is the dot product of the final vector with that column. A vector that points along the column for " Paris" therefore raises the score for " Paris". <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">Lesson 6</a> explains what happens to those scores.
+        </p>
+        <p>
+          The hand-written <code>examples/reverse.wscript</code> in the repository builds a model from all-zero weights, and it uses <strong>one-hot</strong> vectors, which are vectors that are 0 everywhere except a single 1. Its comments describe the residual vector of 24 numbers as three regions, coordinates 0 to 6 for the token, 7 to 16 for the position and 17 to 23 for the output, and it sets <code>embed.W_E[t, t] = 1</code> so that token <code>t</code> lands in coordinate <code>t</code>.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>How this connects to the app</h2>
+        <p>
+          Weight scripts expose <code>E(s)</code> for a token's embedding row and <code>U(s)</code> for its unembedding vector, together with <code>unit</code>, <code>norm</code>, <code>dot</code>, <code>cossim</code>, <code>proj</code> and <code>reject</code> from the vector helpers in <code>FUNCTION_DOC</code>. The example in <code>wsp/wscript.py</code> writes <code>n.w_out = 3 * unit(U(" dog"))</code> to make a neuron write in the direction that raises the score of " dog". <code>direction_tokens</code> in <code>wsp/analysis.py</code> reads a direction as text by listing the tokens whose embeddings write it and the tokens it promotes through <code>W_U</code>.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#embedding">Embedding</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#hidden-size">Hidden size (d_model)</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#positional-embedding">Positional embedding</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#direction">Direction</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#norm">Norm</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#unit-vector">Unit vector</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#cosine-similarity">Cosine similarity</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#one-hot">One-hot vector</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#unembedding">Unembedding</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The code for this lesson is the embedding lookup in <code>forward</code> (<code>wsp/model.py</code>), <code>E</code>, <code>U</code> and the vector helpers in <code>wsp/wscript.py</code>, <code>direction_tokens</code> in <code>wsp/analysis.py</code>, and <code>examples/reverse.wscript</code>.
+        </p>
+        <p>
+          This research page gives the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/tokens-embeddings-logits/">Tokens, embeddings and logits</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Logits, softmax, probabilities and generation, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/04-tokens-and-tokenizers/">Previous: Tokens, tokenizers and the vocabulary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/06-logits-softmax-and-generation/">Next: Logits, softmax, probabilities and generation</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

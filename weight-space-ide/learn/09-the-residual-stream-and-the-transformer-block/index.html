@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The residual stream, layer norm and the transformer block | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A transformer is a stack of blocks that each read a shared per-position vector called the residual stream and add their output back to it, with normalisation in between.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">
+  <meta property="og:title" content="The residual stream, layer norm and the transformer block | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A transformer is a stack of blocks that each read a shared per-position vector called the residual stream and add their output back to it, with normalisation in between.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The residual stream, layer norm and the transformer block | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A transformer is a stack of blocks that each read a shared per-position vector called the residual stream and add their output back to it, with normalisation in between.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>The residual stream, layer norm and the transformer block</h1>
+        <p class="lede">With attention and the MLP defined, this lesson puts them together into a transformer block and then into the whole model.</p>
+        <p class="meta">
+          This is lesson 9 of 25 in the Weight Space IDE learning path. It belongs to the foundations part, which explains how language models work, and it is written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson, and the <a href="/weight-space-ide/learn/glossary/">glossary</a> defines every term.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>The residual stream</h2>
+        <p>
+          Each position carries one vector of length <code>d_model</code> from the embedding to the final scores. That vector is the <strong>residual stream</strong>. Each sublayer reads the stream, computes something, and adds its result back with <code>x = x + sublayer(x)</code>, instead of replacing it. The addition is a <strong>residual connection</strong>, which Grokipedia describes in its article on the <a href="https://grokipedia.com/page/Residual_neural_network" target="_blank" rel="noopener noreferrer">residual neural network</a>.
+        </p>
+        <p>
+          A literal systems picture is a per-position buffer of floats that every stage reads and then adds a vector into. Nothing is ever overwritten, so the final buffer is the embedding plus the sum of everything every sublayer wrote. That sum is what makes the app's per-component attributions possible, because each component's contribution to the final vector is a separate term.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Layer normalisation</h2>
+        <p>
+          <strong>Layer normalisation</strong>, usually called layer norm, rescales a vector before a sublayer reads it, so that its size stays in a predictable range. It subtracts the mean of the vector's elements, divides by the root mean square of the result (with a small constant <code>eps</code> for safety), and then multiplies by a learned <strong>gain</strong> vector and adds a learned bias vector. Grokipedia's article on the <a href="https://grokipedia.com/page/Root_mean_square" target="_blank" rel="noopener noreferrer">root mean square</a> defines the quantity used.
+        </p>
+        <pre aria-label="Layer norm on a small vector"><code style="background: none; padding: 0; color: inherit;">x          = [1, 2, 3, 4]        mean = 2.5
+x - mean   = [-1.5, -0.5, 0.5, 1.5]
+rms        = sqrt((2.25 + 0.25 + 0.25 + 2.25) / 4) = 1.118
+normalised = [-1.342, -0.447, 0.447, 1.342]
+output     = normalised * gain + bias</code></pre>
+        <p>
+          Many llama-like models use <strong>RMSNorm</strong> instead, which skips the mean subtraction and has no bias. <code>wsp/arch.py</code> records which kind a checkpoint uses as <code>ln</code>, <code>rms</code> or <code>none</code>, and it decides between <code>ln</code> and <code>rms</code> by whether the final norm has a bias tensor. The bundled <code>blank-reverse</code> and <code>blank-modadd</code> models have no normalisation at all, which <code>Config</code> notes makes hand-written programs exact.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>The transformer block</h2>
+        <p>
+          A <strong>transformer block</strong>, also called a <strong>layer</strong>, is one round of normalise, attend, add, normalise, MLP, add. The attention and the MLP are its two <strong>sublayers</strong>. A <strong>transformer</strong> is a stack of these blocks between the embedding and the unembedding, with one more <strong>final norm</strong> just before the unembedding. A <strong>decoder-only</strong> transformer, the kind every model in this app is, uses causal attention throughout so that it can generate text one token at a time. Grokipedia covers the architecture in its article on the <a href="https://grokipedia.com/page/Transformer_(deep_learning_architecture)" target="_blank" rel="noopener noreferrer">transformer</a>.
+        </p>
+        <pre aria-label="The whole forward pass of wsp/model.py, condensed"><code style="background: none; padding: 0; color: inherit;">x = W_E[tokens] + W_pos[:T]                 # embedding plus position
+for L in range(n_layers):
+    x = x + attention_L(layer_norm_1(x))     # blocks.L.hook_attn_out
+    x = x + mlp_L(layer_norm_2(x))           # blocks.L.hook_mlp_out
+logits = layer_norm_final(x) @ W_U + b_U</code></pre>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Hooks</h2>
+        <p>
+          A <strong>hook</strong> is a named point in the forward pass where code can read an activation or replace it. In <code>forward</code>, every intermediate value passes through a small <code>hook(x, name)</code> function, which can record the value or swap in a different one. Hooks are how the app reads activations, steers a model and patches activations without changing any weights.
+        </p>
+        <p>
+          Both runners in <code>wsp/runner.py</code> expose the same hook names for every architecture. <code>blocks.L.hook_resid_pre</code> and <code>blocks.L.hook_resid_post</code> are the residual stream before and after layer <code>L</code>. <code>blocks.L.hook_attn_out</code> and <code>blocks.L.hook_mlp_out</code> are what each sublayer adds. <code>blocks.L.attn.hook_z</code> is each head's mixed values, <code>blocks.L.attn.hook_pattern</code> is the attention pattern, and <code>blocks.L.mlp.hook_post</code> is the neuron activations.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>How this connects to the app</h2>
+        <p>
+          The residual stream is the space where the app's directions live. The weight-script function <code>act(prompt, hook)</code> reads the stream at a hook, the logit lens in <code>trace</code> applies the final norm and unembedding to <code>hook_resid_post</code> after every layer, and a behaviour direction is measured at <code>hook_resid_pre</code> (lessons 13 and 23). <code>orthogonalize</code> removes a direction from every matrix that writes to the stream, which is only meaningful because all writers add into the same space.
+        </p>
+      </div>
+    </section>
+    <section id="terms" class="section">
+      <div class="container">
+        <h2>Terms introduced in this lesson</h2>
+        <p>
+          Each of these terms has an entry in the <a href="/weight-space-ide/learn/glossary/">glossary</a>, which collects the definitions from every lesson in one place.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/learn/glossary/#residual-stream">Residual stream</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#residual-connection">Residual connection</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#layer-norm">Layer norm</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#rmsnorm">RMSNorm</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#gain">Gain</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#transformer-block">Transformer block (layer)</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#sublayer">Sublayer</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#transformer">Transformer</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#decoder-only">Decoder-only transformer</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#hook">Hook</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="code-and-background" class="section">
+      <div class="container">
+        <h2>Where it lives in the code</h2>
+        <p>
+          The code for this lesson is <code>forward</code>, <code>_ln</code>, <code>Config</code> and <code>hook_names</code> in <code>wsp/model.py</code>, the norm detection in <code>wsp/arch.py</code>, and the hook points listed at the top of <code>wsp/runner.py</code>.
+        </p>
+        <p>
+          This research page gives the background for this lesson.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/research/transformer-architecture/">The transformer, attention and the residual stream</a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next lesson is Training, loss and gradients, and the contents page lists all 25.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/learn/08-attention-and-heads/">Previous: Attention, queries, keys, values and heads</a>
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/10-training-loss-and-gradients/">Next: Training, loss and gradients</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
