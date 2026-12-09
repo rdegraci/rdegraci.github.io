@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="Definitions of the 189 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/glossary/">
+  <meta property="og:title" content="Glossary | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="Definitions of the 189 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/glossary/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Glossary | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="Definitions of the 189 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Glossary</h1>
+        <p class="lede">This page defines every term the learning path uses, from model and tensor to Pareto front and companion bundle.</p>
+        <p class="meta">
+          The definitions are written against the repository as of commit 65e906d. The <a href="/weight-space-ide/">contents page</a> lists every lesson.
+        </p>
+      </div>
+    </section>
+    <section id="how-to-use" class="section">
+      <div class="container">
+        <h2>How to use this glossary</h2>
+        <p>
+          The glossary lists every term that the 25 lessons define, grouped by the lesson that introduces it and in the order the lessons use them. Each entry links to that lesson, where the term is explained with code from the repository and, where it helps, a small worked example. Each entry also has its own anchor, so a lesson can link straight to it.
+        </p>
+        <p>
+          The path has 189 entries. Terms for the inside of a model come first, in lessons 1 to 13, and terms for the app itself follow, in lessons 14 to 25.
+        </p>
+      </div>
+    </section>
+    <section id="lesson-1" class="section">
+      <div class="container">
+        <h2>Lesson 1: What a model is and what inference does</h2>
+        <dl>
+          <dt id="model" style="scroll-margin-top: 80px;">Model</dt>
+          <dd class="mb-3">A model is a mathematical function from an input to an output whose behaviour is set by a large collection of stored numbers called parameters. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="parameter" style="scroll-margin-top: 80px;">Parameter</dt>
+          <dd class="mb-3">A parameter is one stored number of a model, and a model's parameters together decide what it computes. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="weight" style="scroll-margin-top: 80px;">Weight</dt>
+          <dd class="mb-3">A weight is a parameter that is multiplied with an input or an intermediate value, and people often say weights for all of a model's parameters. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="bias" style="scroll-margin-top: 80px;">Bias</dt>
+          <dd class="mb-3">A bias is a parameter that is added to the result of a multiplication, usually as a vector added to a linear layer's output. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="neural-network" style="scroll-margin-top: 80px;">Neural network</dt>
+          <dd class="mb-3">A neural network is a model built by chaining many steps of matrix multiplication, addition and simple non-linear functions. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="architecture" style="scroll-margin-top: 80px;">Architecture</dt>
+          <dd class="mb-3">The architecture of a model is its fixed arrangement of computation steps, which plays the role of the program while the parameters play the role of the data. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="language-model" style="scroll-margin-top: 80px;">Language model</dt>
+          <dd class="mb-3">A language model is a model that reads a sequence of tokens and outputs a score for every possible next token. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="next-token-prediction" style="scroll-margin-top: 80px;">Next-token prediction</dt>
+          <dd class="mb-3">Next-token prediction is the task of scoring every vocabulary entry as a possible continuation of a token sequence. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="generation" style="scroll-margin-top: 80px;">Generation</dt>
+          <dd class="mb-3">Generation is the loop that picks a next token from the model's scores, appends it to the input and runs the model again. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="autoregressive" style="scroll-margin-top: 80px;">Autoregressive</dt>
+          <dd class="mb-3">A process is autoregressive when each output is fed back as part of the next input, which is how language models generate text. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="forward-pass" style="scroll-margin-top: 80px;">Forward pass</dt>
+          <dd class="mb-3">A forward pass is one run of the model on an input, from the embedding lookup to the final scores. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="inference" style="scroll-margin-top: 80px;">Inference</dt>
+          <dd class="mb-3">Inference is using a model to produce outputs by running forward passes, and it never changes the parameters. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="training" style="scroll-margin-top: 80px;">Training</dt>
+          <dd class="mb-3">Training is the process that sets a model's parameters by running it on examples and adjusting every parameter to lower a loss. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+          <dt id="checkpoint" style="scroll-margin-top: 80px;">Checkpoint</dt>
+          <dd class="mb-3">A checkpoint is the set of files on disk that holds a model's parameters, usually with a configuration file that describes its architecture. It is introduced in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1, What a model is and what inference does</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-2" class="section">
+      <div class="container">
+        <h2>Lesson 2: Tensors, shapes, memory layout and number formats</h2>
+        <dl>
+          <dt id="tensor" style="scroll-margin-top: 80px;">Tensor</dt>
+          <dd class="mb-3">A tensor is an n-dimensional array of numbers of one type, and every parameter of a model lives in some tensor. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="scalar" style="scroll-margin-top: 80px;">Scalar, vector and matrix</dt>
+          <dd class="mb-3">A scalar is a single number, a vector is a 1-dimensional tensor and a matrix is a 2-dimensional tensor. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="shape" style="scroll-margin-top: 80px;">Shape</dt>
+          <dd class="mb-3">The shape of a tensor lists the size of each of its axes, and the number of elements is the product of those sizes. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="axis" style="scroll-margin-top: 80px;">Axis</dt>
+          <dd class="mb-3">An axis, also called a dimension, is one of the independent indexes of a tensor. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="row-major" style="scroll-margin-top: 80px;">Row-major order</dt>
+          <dd class="mb-3">Row-major order stores a tensor so that its last axis varies fastest in memory, as a C compiler lays out a multidimensional array. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="stride" style="scroll-margin-top: 80px;">Stride</dt>
+          <dd class="mb-3">The stride of an axis is the distance in memory between two neighbouring elements along that axis. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="dtype" style="scroll-margin-top: 80px;">Dtype</dt>
+          <dd class="mb-3">The dtype of a tensor is the type of each of its elements, such as float32, bfloat16 or a kind of integer. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="float32" style="scroll-margin-top: 80px;">float32</dt>
+          <dd class="mb-3">float32 is the 32-bit IEEE floating-point format, with 8 exponent bits and 23 fraction bits, and every read in the app returns it. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="float16" style="scroll-margin-top: 80px;">float16</dt>
+          <dd class="mb-3">float16 is the 16-bit IEEE floating-point format, with 5 exponent bits and 10 fraction bits, so it has more precision than bfloat16 but a largest value of 65,504. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+          <dt id="bf16" style="scroll-margin-top: 80px;">bfloat16 (bf16)</dt>
+          <dd class="mb-3">bfloat16 is a 16-bit floating-point format that keeps float32's 8 exponent bits and 7 fraction bits, so it has float32's range with much less precision. It is introduced in <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2, Tensors, shapes, memory layout and number formats</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-3" class="section">
+      <div class="container">
+        <h2>Lesson 3: Matrix multiplication and linear layers</h2>
+        <dl>
+          <dt id="dot-product" style="scroll-margin-top: 80px;">Dot product</dt>
+          <dd class="mb-3">The dot product of two vectors of the same length is the sum of the products of their corresponding elements. It is introduced in <a href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">lesson 3, Matrix multiplication and linear layers</a>.</dd>
+          <dt id="matrix-multiplication" style="scroll-margin-top: 80px;">Matrix multiplication</dt>
+          <dd class="mb-3">Matrix multiplication combines a matrix of shape [t, n] with one of shape [n, m] into a matrix of shape [t, m], where each output element is the dot product of a row and a column. It is introduced in <a href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">lesson 3, Matrix multiplication and linear layers</a>.</dd>
+          <dt id="linear-layer" style="scroll-margin-top: 80px;">Linear layer</dt>
+          <dd class="mb-3">A linear layer computes x times a weight matrix plus a bias vector, and it is the most common building block of a model. It is introduced in <a href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">lesson 3, Matrix multiplication and linear layers</a>.</dd>
+          <dt id="batch" style="scroll-margin-top: 80px;">Batch</dt>
+          <dd class="mb-3">A batch is a group of independent inputs processed together, and the batch axis is the leading axis that indexes them. It is introduced in <a href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">lesson 3, Matrix multiplication and linear layers</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-4" class="section">
+      <div class="container">
+        <h2>Lesson 4: Tokens, tokenizers and the vocabulary</h2>
+        <dl>
+          <dt id="token" style="scroll-margin-top: 80px;">Token</dt>
+          <dd class="mb-3">A token is one unit of text as a model sees it, such as a word, part of a word or a character. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="token-id" style="scroll-margin-top: 80px;">Token id</dt>
+          <dd class="mb-3">A token id is the integer index of a token in the vocabulary. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="vocabulary" style="scroll-margin-top: 80px;">Vocabulary</dt>
+          <dd class="mb-3">The vocabulary is the fixed list of every token a model knows, and its size is written d_vocab in the app. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="tokenizer" style="scroll-margin-top: 80px;">Tokenizer</dt>
+          <dd class="mb-3">A tokenizer is the program that converts text into token ids and token ids back into text. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="bpe" style="scroll-margin-top: 80px;">Byte pair encoding (BPE)</dt>
+          <dd class="mb-3">Byte pair encoding is a tokenizer method that starts from bytes and repeatedly merges the most frequent adjacent pair into a new token. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="special-token" style="scroll-margin-top: 80px;">Special token</dt>
+          <dd class="mb-3">A special token is a vocabulary entry that marks structure, such as the beginning of a sequence, instead of standing for text. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="prompt" style="scroll-margin-top: 80px;">Prompt</dt>
+          <dd class="mb-3">A prompt is the input text that a model is asked to continue. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="context-window" style="scroll-margin-top: 80px;">Context window</dt>
+          <dd class="mb-3">The context window is the largest number of tokens a model can read in one forward pass, written n_ctx in the app. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="chat-template" style="scroll-margin-top: 80px;">Chat template</dt>
+          <dd class="mb-3">A chat template is the rule that wraps a conversation in the special tokens an instruction-tuned model was trained on. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+          <dt id="instruction-tuned" style="scroll-margin-top: 80px;">Instruction-tuned model</dt>
+          <dd class="mb-3">An instruction-tuned model is a language model that was trained further to follow requests in a conversation. It is introduced in <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4, Tokens, tokenizers and the vocabulary</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-5" class="section">
+      <div class="container">
+        <h2>Lesson 5: Embeddings, the hidden size and vector directions</h2>
+        <dl>
+          <dt id="embedding" style="scroll-margin-top: 80px;">Embedding</dt>
+          <dd class="mb-3">An embedding is the vector that stands for a token, stored as one row of the embedding matrix W_E. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="hidden-size" style="scroll-margin-top: 80px;">Hidden size (d_model)</dt>
+          <dd class="mb-3">The hidden size is the length of the vector that each position carries through the model, written d_model in the app. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="positional-embedding" style="scroll-margin-top: 80px;">Positional embedding</dt>
+          <dd class="mb-3">A positional embedding is a stored vector per position that is added to the token embedding so that the model knows where each token sits. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="direction" style="scroll-margin-top: 80px;">Direction</dt>
+          <dd class="mb-3">A direction is a vector considered only for the way it points, and in a trained model directions often correspond to features of the text. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="norm" style="scroll-margin-top: 80px;">Norm</dt>
+          <dd class="mb-3">The norm of a vector is its length, the square root of the sum of its squared elements. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="unit-vector" style="scroll-margin-top: 80px;">Unit vector</dt>
+          <dd class="mb-3">A unit vector is a vector of norm 1, obtained by dividing a vector by its norm. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="cosine-similarity" style="scroll-margin-top: 80px;">Cosine similarity</dt>
+          <dd class="mb-3">Cosine similarity is the dot product of two unit vectors, which is 1 for the same direction, 0 for perpendicular directions and -1 for opposite ones. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="one-hot" style="scroll-margin-top: 80px;">One-hot vector</dt>
+          <dd class="mb-3">A one-hot vector is 0 in every coordinate except one, which is 1. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+          <dt id="unembedding" style="scroll-margin-top: 80px;">Unembedding</dt>
+          <dd class="mb-3">The unembedding matrix W_U turns the final vector of a position into one score per token, and its column for a token is that token's output direction. It is introduced in <a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5, Embeddings, the hidden size and vector directions</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-6" class="section">
+      <div class="container">
+        <h2>Lesson 6: Logits, softmax, probabilities and generation</h2>
+        <dl>
+          <dt id="logits" style="scroll-margin-top: 80px;">Logits</dt>
+          <dd class="mb-3">Logits are the raw scores, one per vocabulary entry, that a forward pass outputs for the next token. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="softmax" style="scroll-margin-top: 80px;">Softmax</dt>
+          <dd class="mb-3">Softmax turns a vector of scores into a probability distribution by exponentiating each score and dividing by the sum. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="probability-distribution" style="scroll-margin-top: 80px;">Probability distribution</dt>
+          <dd class="mb-3">A probability distribution over the vocabulary is a list of non-negative numbers, one per token, that add up to 1. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="log-probability" style="scroll-margin-top: 80px;">Log-probability</dt>
+          <dd class="mb-3">A log-probability is the natural logarithm of a probability, used because it turns products into sums and stays accurate for tiny values. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="argmax" style="scroll-margin-top: 80px;">Argmax</dt>
+          <dd class="mb-3">The argmax of a vector is the index of its largest element, which for logits is the most likely next token. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="greedy-decoding" style="scroll-margin-top: 80px;">Greedy decoding</dt>
+          <dd class="mb-3">Greedy decoding generates text by always taking the argmax token, which makes the output deterministic. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="sampling" style="scroll-margin-top: 80px;">Sampling</dt>
+          <dd class="mb-3">Sampling picks the next token at random according to the probabilities that softmax gives. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="temperature" style="scroll-margin-top: 80px;">Temperature</dt>
+          <dd class="mb-3">Temperature is a number that the logits are divided by before softmax, where values below 1 sharpen the distribution and values above 1 flatten it. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="top-k" style="scroll-margin-top: 80px;">Top-k</dt>
+          <dd class="mb-3">Top-k sampling keeps only the k largest logits and excludes every other token from being chosen. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+          <dt id="margin" style="scroll-margin-top: 80px;">Margin</dt>
+          <dd class="mb-3">A margin is the gap between the logit of a wanted token and the largest logit among the others, so a positive margin means the wanted token is predicted. It is introduced in <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6, Logits, softmax, probabilities and generation</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-7" class="section">
+      <div class="container">
+        <h2>Lesson 7: Activation functions, the MLP and neurons</h2>
+        <dl>
+          <dt id="activation-function" style="scroll-margin-top: 80px;">Activation function</dt>
+          <dd class="mb-3">An activation function is a simple non-linear function applied to each element of a vector, such as ReLU or GELU. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="relu" style="scroll-margin-top: 80px;">ReLU</dt>
+          <dd class="mb-3">ReLU is the activation function max(0, x). It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="gelu" style="scroll-margin-top: 80px;">GELU</dt>
+          <dd class="mb-3">GELU is a smooth activation function that is close to 0 for negative inputs and close to x for large positive inputs. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="activation" style="scroll-margin-top: 80px;">Activation</dt>
+          <dd class="mb-3">An activation is any intermediate value computed during a forward pass, such as a neuron's output or the residual stream after a layer. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="mlp" style="scroll-margin-top: 80px;">MLP</dt>
+          <dd class="mb-3">An MLP in a transformer is two linear layers with an activation function between them, applied to each position separately. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="d-mlp" style="scroll-margin-top: 80px;">d_mlp</dt>
+          <dd class="mb-3">d_mlp is the width of an MLP's hidden layer, which is the number of its neurons. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="neuron" style="scroll-margin-top: 80px;">Neuron</dt>
+          <dd class="mb-3">A neuron is one coordinate of an MLP's hidden layer, with a read vector that decides when it fires and a write vector that it adds to the output. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="read-vector" style="scroll-margin-top: 80px;">Read vector and write vector</dt>
+          <dd class="mb-3">A neuron's read vector is its column of W_in, which it dots with the input, and its write vector is its row of W_out, which it adds to the output scaled by its activation. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+          <dt id="gated-mlp" style="scroll-margin-top: 80px;">Gated MLP</dt>
+          <dd class="mb-3">A gated MLP multiplies the activation of a gate projection element by element with an up projection before the down projection, so each neuron has two read vectors. It is introduced in <a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7, Activation functions, the MLP and neurons</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-8" class="section">
+      <div class="container">
+        <h2>Lesson 8: Attention, queries, keys, values and heads</h2>
+        <dl>
+          <dt id="attention" style="scroll-margin-top: 80px;">Attention</dt>
+          <dd class="mb-3">Attention is the mechanism that lets each position collect information from earlier positions, weighted by how well their keys match its query. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="query" style="scroll-margin-top: 80px;">Query</dt>
+          <dd class="mb-3">A query is the vector a position computes to describe what it is looking for in earlier positions. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="key" style="scroll-margin-top: 80px;">Key</dt>
+          <dd class="mb-3">A key is the vector a position computes to describe what it offers to the positions that attend to it. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="value" style="scroll-margin-top: 80px;">Value</dt>
+          <dd class="mb-3">A value is the vector a position hands over to the positions that attend to it. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="attention-score" style="scroll-margin-top: 80px;">Attention score</dt>
+          <dd class="mb-3">An attention score is the dot product of one position's query with another position's key, divided by a scale. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="causal-mask" style="scroll-margin-top: 80px;">Causal mask</dt>
+          <dd class="mb-3">A causal mask sets the attention score of every later position to negative infinity so that a position never reads the future. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="attention-pattern" style="scroll-margin-top: 80px;">Attention pattern</dt>
+          <dd class="mb-3">An attention pattern is the softmax of a position's attention scores, giving one weight per earlier position. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="output-projection" style="scroll-margin-top: 80px;">Output projection</dt>
+          <dd class="mb-3">The output projection W_O maps a head's mixed values back to the hidden size so they can be added to the residual stream. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="head" style="scroll-margin-top: 80px;">Head</dt>
+          <dd class="mb-3">A head is one independent set of query, key, value and output matrices inside an attention layer. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="multi-head" style="scroll-margin-top: 80px;">Multi-head attention</dt>
+          <dd class="mb-3">Multi-head attention runs several heads side by side on the same input and adds their outputs. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="d-head" style="scroll-margin-top: 80px;">d_head</dt>
+          <dd class="mb-3">d_head is the length of a head's query, key and value vectors, usually the hidden size divided by the number of heads. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="gqa" style="scroll-margin-top: 80px;">Grouped-query attention</dt>
+          <dd class="mb-3">Grouped-query attention lets several query heads share one key matrix and one value matrix, and each such set of heads is a key-value group. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+          <dt id="qk-ov" style="scroll-margin-top: 80px;">QK and OV circuits</dt>
+          <dd class="mb-3">A head's QK circuit decides which positions it attends to, and its OV circuit decides what it copies from them. It is introduced in <a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8, Attention, queries, keys, values and heads</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-9" class="section">
+      <div class="container">
+        <h2>Lesson 9: The residual stream, layer norm and the transformer block</h2>
+        <dl>
+          <dt id="residual-stream" style="scroll-margin-top: 80px;">Residual stream</dt>
+          <dd class="mb-3">The residual stream is the per-position vector of length d_model that every sublayer reads from and adds its output to. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="residual-connection" style="scroll-margin-top: 80px;">Residual connection</dt>
+          <dd class="mb-3">A residual connection adds a sublayer's output to its input instead of replacing the input. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="layer-norm" style="scroll-margin-top: 80px;">Layer norm</dt>
+          <dd class="mb-3">Layer norm rescales a vector by subtracting its mean and dividing by its root mean square, then applies a learned gain and bias. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="rmsnorm" style="scroll-margin-top: 80px;">RMSNorm</dt>
+          <dd class="mb-3">RMSNorm is a variant of layer norm that skips the mean subtraction and has no bias. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="gain" style="scroll-margin-top: 80px;">Gain</dt>
+          <dd class="mb-3">The gain of a norm is the learned vector its normalised output is multiplied by. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="transformer-block" style="scroll-margin-top: 80px;">Transformer block (layer)</dt>
+          <dd class="mb-3">A transformer block, also called a layer, is one round of normalise, attend, add, normalise, MLP and add. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="sublayer" style="scroll-margin-top: 80px;">Sublayer</dt>
+          <dd class="mb-3">A sublayer is one of the two parts of a transformer block, the attention or the MLP. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="transformer" style="scroll-margin-top: 80px;">Transformer</dt>
+          <dd class="mb-3">A transformer is a model built from an embedding, a stack of transformer blocks, a final norm and an unembedding. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="decoder-only" style="scroll-margin-top: 80px;">Decoder-only transformer</dt>
+          <dd class="mb-3">A decoder-only transformer uses causal attention in every layer so that it can generate text one token at a time. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+          <dt id="hook" style="scroll-margin-top: 80px;">Hook</dt>
+          <dd class="mb-3">A hook is a named point in the forward pass where code can read an activation or replace it. It is introduced in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9, The residual stream, layer norm and the transformer block</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-10" class="section">
+      <div class="container">
+        <h2>Lesson 10: Training, loss and gradients</h2>
+        <dl>
+          <dt id="loss" style="scroll-margin-top: 80px;">Loss</dt>
+          <dd class="mb-3">A loss is a single number that measures how wrong a model's outputs are on some examples, where lower is better. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="cross-entropy" style="scroll-margin-top: 80px;">Cross-entropy</dt>
+          <dd class="mb-3">Cross-entropy loss for next-token prediction is the negative log-probability the model gave to the token that actually came next. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="gradient" style="scroll-margin-top: 80px;">Gradient</dt>
+          <dd class="mb-3">The gradient of the loss is the vector of partial derivatives of the loss with respect to every parameter. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="backpropagation" style="scroll-margin-top: 80px;">Backpropagation</dt>
+          <dd class="mb-3">Backpropagation computes the whole gradient in one backward sweep through the forward pass using the chain rule. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="gradient-descent" style="scroll-margin-top: 80px;">Gradient descent</dt>
+          <dd class="mb-3">Gradient descent repeatedly moves every parameter a small step against its gradient. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="learning-rate" style="scroll-margin-top: 80px;">Learning rate</dt>
+          <dd class="mb-3">The learning rate is the size of each gradient-descent step. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="optimizer" style="scroll-margin-top: 80px;">Optimizer</dt>
+          <dd class="mb-3">An optimizer is the rule that turns gradients into parameter updates, such as AdamW. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="fine-tuning" style="scroll-margin-top: 80px;">Fine-tuning</dt>
+          <dd class="mb-3">Fine-tuning is continuing to train an already trained model on new examples to change its behaviour. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-11" class="section">
+      <div class="container">
+        <h2>Lesson 11: Rank, low-rank matrices and the SVD</h2>
+        <dl>
+          <dt id="outer-product" style="scroll-margin-top: 80px;">Outer product</dt>
+          <dd class="mb-3">The outer product of vectors u and v is the matrix whose entry [i][j] is u[i] times v[j]. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="rank" style="scroll-margin-top: 80px;">Rank</dt>
+          <dd class="mb-3">The rank of a matrix is the smallest number of outer products that add up to it. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="low-rank" style="scroll-margin-top: 80px;">Low-rank matrix</dt>
+          <dd class="mb-3">A low-rank matrix of rank r can be stored as two thin factors of shapes [m, r] and [r, n]. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="rank-one-update" style="scroll-margin-top: 80px;">Rank-one update</dt>
+          <dd class="mb-3">A rank-one update adds a single outer product to a matrix. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="svd" style="scroll-margin-top: 80px;">Singular value decomposition (SVD)</dt>
+          <dd class="mb-3">The SVD writes a matrix as a sum of rank-one pieces, each a pair of singular vectors scaled by a singular value. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="singular-value" style="scroll-margin-top: 80px;">Singular values and vectors</dt>
+          <dd class="mb-3">Singular values are the non-negative scales of the SVD's pieces, sorted from largest to smallest, and singular vectors are the unit directions each piece reads and writes. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="projection" style="scroll-margin-top: 80px;">Projection</dt>
+          <dd class="mb-3">The projection of a vector onto a unit direction is the part of the vector that points along that direction. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="orthogonalize" style="scroll-margin-top: 80px;">Orthogonalize</dt>
+          <dd class="mb-3">To orthogonalize a vector or a matrix against a direction is to subtract its projection onto that direction. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="sparse" style="scroll-margin-top: 80px;">Sparse matrix</dt>
+          <dd class="mb-3">A sparse matrix is one where most entries are zero, stored as a list of coordinates and values. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="lora" style="scroll-margin-top: 80px;">LoRA</dt>
+          <dd class="mb-3">LoRA, short for low-rank adaptation, is a fine-tuning method that adds a trained low-rank product to frozen weights. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dt id="adapter" style="scroll-margin-top: 80px;">Adapter</dt>
+          <dd class="mb-3">An adapter is a small set of extra weights that a library adds to an unchanged base model when it loads it. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-12" class="section">
+      <div class="container">
+        <h2>Lesson 12: Comparing distributions with KL divergence</h2>
+        <dl>
+          <dt id="kl-divergence" style="scroll-margin-top: 80px;">KL divergence</dt>
+          <dd class="mb-3">The Kullback-Leibler divergence KL(P || Q) is the sum of P[x] times ln(P[x] / Q[x]) over all outcomes, and it is zero only when the distributions are equal. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+          <dt id="nat" style="scroll-margin-top: 80px;">Nat</dt>
+          <dd class="mb-3">A nat is the unit of information measured with the natural logarithm. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+          <dt id="drift" style="scroll-margin-top: 80px;">Drift</dt>
+          <dd class="mb-3">Drift is the app's mean KL divergence from the base model to the edited model over the positions of its calibration text. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+          <dt id="calibration-text" style="scroll-margin-top: 80px;">Calibration text</dt>
+          <dd class="mb-3">Calibration text is the fixed set of sequences that the app measures drift on. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+          <dt id="locality" style="scroll-margin-top: 80px;">Locality</dt>
+          <dd class="mb-3">Locality is the property that an edit changes only the behaviour it was meant to change. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+          <dt id="top1-agreement" style="scroll-margin-top: 80px;">Top-1 agreement</dt>
+          <dd class="mb-3">Top-1 agreement is the fraction of positions where the base and edited models predict the same most likely token. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-13" class="section">
+      <div class="container">
+        <h2>Lesson 13: Interpretability, ablation, directions and steering</h2>
+        <dl>
+          <dt id="interpretability" style="scroll-margin-top: 80px;">Interpretability</dt>
+          <dd class="mb-3">Interpretability is the study of how and why a model produces its outputs. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="circuit" style="scroll-margin-top: 80px;">Circuit</dt>
+          <dd class="mb-3">A circuit is a small set of model components that together implement one behaviour. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="ablation" style="scroll-margin-top: 80px;">Ablation</dt>
+          <dd class="mb-3">An ablation removes a component, usually by zeroing its output, and measures what the model can no longer do. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="activation-patching" style="scroll-margin-top: 80px;">Activation patching</dt>
+          <dd class="mb-3">Activation patching copies an activation from a run on a clean prompt into a run on a corrupted prompt to test whether it carries the answer. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="logit-lens" style="scroll-margin-top: 80px;">Logit lens</dt>
+          <dd class="mb-3">The logit lens applies the final norm and unembedding to the residual stream after an intermediate layer to see what the model would predict at that depth. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="dla" style="scroll-margin-top: 80px;">Direct logit attribution</dt>
+          <dd class="mb-3">Direct logit attribution splits a token's final score into one term per head and MLP by dotting each one's output with the token's unembedding direction. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="behaviour-direction" style="scroll-margin-top: 80px;">Behaviour direction</dt>
+          <dd class="mb-3">A behaviour direction is the difference between the mean residual-stream vectors of two sets of prompts that differ in a behaviour. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="steering" style="scroll-margin-top: 80px;">Steering vector</dt>
+          <dd class="mb-3">A steering vector is a vector added to an activation at a hook on every forward pass to change behaviour without changing weights. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="directional-ablation" style="scroll-margin-top: 80px;">Directional ablation</dt>
+          <dd class="mb-3">Directional ablation edits the matrices that write to the residual stream so that they no longer write along a chosen direction. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="abliteration" style="scroll-margin-top: 80px;">Abliteration</dt>
+          <dd class="mb-3">Abliteration is directional ablation applied to a direction that tracks refusal. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+          <dt id="refusal" style="scroll-margin-top: 80px;">Refusal</dt>
+          <dd class="mb-3">Refusal is a model declining to answer a request. It is introduced in <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13, Interpretability, ablation, directions and steering</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-14" class="section">
+      <div class="container">
+        <h2>Lesson 14: Checkpoints and file formats</h2>
+        <dl>
+          <dt id="hugging-face-hub" style="scroll-margin-top: 80px;">Hugging Face Hub</dt>
+          <dd class="mb-3">The Hugging Face Hub is a public hosting service for checkpoints, where each model has a repository id. It is introduced in <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14, Checkpoints and file formats</a>.</dd>
+          <dt id="transformers-library" style="scroll-margin-top: 80px;">transformers</dt>
+          <dd class="mb-3">transformers is the Hugging Face Python library that loads and runs checkpoints, and the IDE's Hugging Face runner uses it. It is introduced in <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14, Checkpoints and file formats</a>.</dd>
+          <dt id="safetensors" style="scroll-margin-top: 80px;">safetensors</dt>
+          <dd class="mb-3">safetensors is a weight file format made of an 8-byte header length, a JSON header of tensor names, dtypes, shapes and offsets, and the raw tensor bytes. It is introduced in <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14, Checkpoints and file formats</a>.</dd>
+          <dt id="config-json" style="scroll-margin-top: 80px;">config.json</dt>
+          <dd class="mb-3">config.json is the file in a checkpoint that records the architecture and its sizes. It is introduced in <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14, Checkpoints and file formats</a>.</dd>
+          <dt id="quantization" style="scroll-margin-top: 80px;">Quantization</dt>
+          <dd class="mb-3">Quantization stores weights as small integer codes plus per-block scales, which makes a model smaller and adds rounding error. It is introduced in <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14, Checkpoints and file formats</a>.</dd>
+          <dt id="gguf" style="scroll-margin-top: 80px;">GGUF</dt>
+          <dd class="mb-3">GGUF is a single-file format for quantized models that holds metadata, a tensor table and packed tensor data. It is introduced in <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14, Checkpoints and file formats</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-15" class="section">
+      <div class="container">
+        <h2>Lesson 15: Opening a model without loading it</h2>
+        <dl>
+          <dt id="lazy-loading" style="scroll-margin-top: 80px;">Lazy loading</dt>
+          <dd class="mb-3">Lazy loading reads data only when something needs it, and the IDE reads only file headers when it opens a model. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+          <dt id="memory-mapped-file" style="scroll-margin-top: 80px;">Memory-mapped file</dt>
+          <dd class="mb-3">A memory-mapped file appears as an array in memory, and the operating system loads each page from disk the first time it is touched. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+          <dt id="range-request" style="scroll-margin-top: 80px;">Range request</dt>
+          <dd class="mb-3">An HTTP range request asks a server for only some bytes of a file. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+          <dt id="revision" style="scroll-margin-top: 80px;">Revision</dt>
+          <dd class="mb-3">A revision of a Hub repository is a branch, tag or commit, and main is the default. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+          <dt id="shard" style="scroll-margin-top: 80px;">Shard</dt>
+          <dd class="mb-3">A shard is one of several weight files that a large checkpoint is split into, listed in an index file. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+          <dt id="lru-cache" style="scroll-margin-top: 80px;">Least-recently-used cache</dt>
+          <dd class="mb-3">A least-recently-used cache drops the item used longest ago when it needs room. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+          <dt id="slab" style="scroll-margin-top: 80px;">Slab</dt>
+          <dd class="mb-3">A slab is a run of consecutive rows of a tensor small enough to process at once, at most 16 million values in the IDE. It is introduced in <a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15, Opening a model without loading it</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-16" class="section">
+      <div class="container">
+        <h2>Lesson 16: How the IDE recognises a model's structure</h2>
+        <dl>
+          <dt id="model-family" style="scroll-margin-top: 80px;">Model family</dt>
+          <dd class="mb-3">A model family is a group of architectures that name and arrange their tensors the same way. It is introduced in <a href="/weight-space-ide/learn/16-model-structure/">lesson 16, How the IDE recognises a model's structure</a>.</dd>
+          <dt id="fused-tensor" style="scroll-margin-top: 80px;">Fused tensor</dt>
+          <dd class="mb-3">A fused tensor stores several matrices side by side, such as GPT-2's query, key and value matrices in one c_attn tensor. It is introduced in <a href="/weight-space-ide/learn/16-model-structure/">lesson 16, How the IDE recognises a model's structure</a>.</dd>
+          <dt id="role" style="scroll-margin-top: 80px;">Role</dt>
+          <dd class="mb-3">A role is the job a tensor or a slice of one does, independent of its name in a particular checkpoint. It is introduced in <a href="/weight-space-ide/learn/16-model-structure/">lesson 16, How the IDE recognises a model's structure</a>.</dd>
+          <dt id="canonical-layout" style="scroll-margin-top: 80px;">Canonical layout</dt>
+          <dd class="mb-3">The canonical layout is the single orientation in which the IDE presents every role for every recognised model. It is introduced in <a href="/weight-space-ide/learn/16-model-structure/">lesson 16, How the IDE recognises a model's structure</a>.</dd>
+          <dt id="hierarchy" style="scroll-margin-top: 80px;">Hierarchy</dt>
+          <dd class="mb-3">The hierarchy is the IDE's seven-level tree of model, section, block, component, unit group, unit and tensor. It is introduced in <a href="/weight-space-ide/learn/16-model-structure/">lesson 16, How the IDE recognises a model's structure</a>.</dd>
+          <dt id="unit" style="scroll-margin-top: 80px;">Unit</dt>
+          <dd class="mb-3">A unit is one head or one neuron. It is introduced in <a href="/weight-space-ide/learn/16-model-structure/">lesson 16, How the IDE recognises a model's structure</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-17" class="section">
+      <div class="container">
+        <h2>Lesson 17: Addresses, groups and scopes</h2>
+        <dl>
+          <dt id="address" style="scroll-margin-top: 80px;">Address</dt>
+          <dd class="mb-3">An address is a short string that names a part of the model, such as blocks.3.attn.head.5 or L3H5. It is introduced in <a href="/weight-space-ide/learn/17-addresses/">lesson 17, Addresses, groups and scopes</a>.</dd>
+          <dt id="group" style="scroll-margin-top: 80px;">Group</dt>
+          <dd class="mb-3">A group is a named, user-defined set of addresses. It is introduced in <a href="/weight-space-ide/learn/17-addresses/">lesson 17, Addresses, groups and scopes</a>.</dd>
+          <dt id="scope" style="scroll-margin-top: 80px;">Scope</dt>
+          <dd class="mb-3">A scope is the set of addresses that a task allows an edit to touch. It is introduced in <a href="/weight-space-ide/learn/17-addresses/">lesson 17, Addresses, groups and scopes</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-18" class="section">
+      <div class="container">
+        <h2>Lesson 18: Running a model: runners, variants and hook points</h2>
+        <dl>
+          <dt id="runner" style="scroll-margin-top: 80px;">Runner</dt>
+          <dd class="mb-3">A runner is the part of the IDE that performs forward passes for a workspace. It is introduced in <a href="/weight-space-ide/learn/18-running-a-model/">lesson 18, Running a model: runners, variants and hook points</a>.</dd>
+          <dt id="variant" style="scroll-margin-top: 80px;">Variant</dt>
+          <dd class="mb-3">A variant names the weights a run uses, which are the base, the current weights or a candidate edit on top of them. It is introduced in <a href="/weight-space-ide/learn/18-running-a-model/">lesson 18, Running a model: runners, variants and hook points</a>.</dd>
+          <dt id="device" style="scroll-margin-top: 80px;">Device</dt>
+          <dd class="mb-3">A device is the processor a run uses, either the CPU or a GPU. It is introduced in <a href="/weight-space-ide/learn/18-running-a-model/">lesson 18, Running a model: runners, variants and hook points</a>.</dd>
+          <dt id="attention-kernel" style="scroll-margin-top: 80px;">Attention kernel</dt>
+          <dd class="mb-3">An attention kernel is the routine that computes attention, and the eager kernel is the one that can return attention patterns. It is introduced in <a href="/weight-space-ide/learn/18-running-a-model/">lesson 18, Running a model: runners, variants and hook points</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-19" class="section">
+      <div class="container">
+        <h2>Lesson 19: Reading weights and activations</h2>
+        <dl>
+          <dt id="weight-only-view" style="scroll-margin-top: 80px;">Weight-only view</dt>
+          <dd class="mb-3">A weight-only view is an analysis computed from the parameters without running the model. It is introduced in <a href="/weight-space-ide/learn/19-reading-a-model/">lesson 19, Reading weights and activations</a>.</dd>
+          <dt id="activation-view" style="scroll-margin-top: 80px;">Activation view</dt>
+          <dd class="mb-3">An activation view runs the model on a prompt and reports activations at hook points. It is introduced in <a href="/weight-space-ide/learn/19-reading-a-model/">lesson 19, Reading weights and activations</a>.</dd>
+          <dt id="card" style="scroll-margin-top: 80px;">Card</dt>
+          <dd class="mb-3">A card is the IDE's summary of one head or neuron. It is introduced in <a href="/weight-space-ide/learn/19-reading-a-model/">lesson 19, Reading weights and activations</a>.</dd>
+          <dt id="probe" style="scroll-margin-top: 80px;">Probe</dt>
+          <dd class="mb-3">A probe, in this app, is a small question about specific neurons answered by running the model. It is introduced in <a href="/weight-space-ide/learn/19-reading-a-model/">lesson 19, Reading weights and activations</a>.</dd>
+          <dt id="atlas" style="scroll-margin-top: 80px;">Atlas</dt>
+          <dd class="mb-3">The atlas is the IDE's stored map of every unit of a model, built in weights, wiring and observed stages. It is introduced in <a href="/weight-space-ide/learn/19-reading-a-model/">lesson 19, Reading weights and activations</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-20" class="section">
+      <div class="container">
+        <h2>Lesson 20: Patches and the workspace on disk</h2>
+        <dl>
+          <dt id="delta" style="scroll-margin-top: 80px;">Delta</dt>
+          <dd class="mb-3">A delta is the difference between new and old weights. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dt id="patch" style="scroll-margin-top: 80px;">Patch</dt>
+          <dd class="mb-3">A patch is one stored edit, a delta with its message, source and measurements. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dt id="piece" style="scroll-margin-top: 80px;">Piece</dt>
+          <dd class="mb-3">A piece is one part of a delta on one region of one tensor, stored as a block, a low-rank product or a sparse list. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dt id="strength" style="scroll-margin-top: 80px;">Strength</dt>
+          <dd class="mb-3">The strength of a patch multiplies its delta, so 1 applies it, 0 switches it off and -1 reverses it. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dt id="base" style="scroll-margin-top: 80px;">Base</dt>
+          <dd class="mb-3">The base is the original checkpoint, which no edit rewrites. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dt id="workspace" style="scroll-margin-top: 80px;">Workspace</dt>
+          <dd class="mb-3">A workspace is the directory where the IDE keeps one model with its patches, tests, task and notes. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dt id="commit" style="scroll-margin-top: 80px;">Commit</dt>
+          <dd class="mb-3">To commit an edit is to save its delta as a new patch on the stack. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-21" class="section">
+      <div class="container">
+        <h2>Lesson 21: Weight scripts</h2>
+        <dl>
+          <dt id="weight-script" style="scroll-margin-top: 80px;">Weight script</dt>
+          <dd class="mb-3">A weight script is a program in a subset of Python that states an edit by assigning to views of the model. It is introduced in <a href="/weight-space-ide/learn/21-weight-scripts/">lesson 21, Weight scripts</a>.</dd>
+          <dt id="view" style="scroll-margin-top: 80px;">View</dt>
+          <dd class="mb-3">A view is a lazy reference to a region of the model that is read only when its values are needed. It is introduced in <a href="/weight-space-ide/learn/21-weight-scripts/">lesson 21, Weight scripts</a>.</dd>
+          <dt id="ast" style="scroll-margin-top: 80px;">Abstract syntax tree</dt>
+          <dd class="mb-3">An abstract syntax tree is the parsed tree form of source code, and the weight-script interpreter walks it directly. It is introduced in <a href="/weight-space-ide/learn/21-weight-scripts/">lesson 21, Weight scripts</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-22" class="section">
+      <div class="container">
+        <h2>Lesson 22: The edit path: scope, tests and drift</h2>
+        <dl>
+          <dt id="edit-path" style="scroll-margin-top: 80px;">Edit path</dt>
+          <dd class="mb-3">The edit path is the sequence of checks and measurements that every edit passes through before it is committed. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
+          <dt id="task" style="scroll-margin-top: 80px;">Task</dt>
+          <dd class="mb-3">A task is the saved description of an edit's goal, with instructions, a scope, a test suite and a drift limit. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
+          <dt id="test-suite" style="scroll-margin-top: 80px;">Test suite</dt>
+          <dd class="mb-3">A test suite is a file of test cases that check a model's predictions or generated text on prompts. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
+          <dt id="dry-run" style="scroll-margin-top: 80px;">Dry run</dt>
+          <dd class="mb-3">A dry run performs the checks and measurements of an edit without committing it. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
+          <dt id="preflight" style="scroll-margin-top: 80px;">Preflight</dt>
+          <dd class="mb-3">A preflight checks that an edit of a given size fits in memory and on disk before it is built. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-23" class="section">
+      <div class="container">
+        <h2>Lesson 23: Behaviour directions and the automatic search</h2>
+        <dl>
+          <dt id="measurement" style="scroll-margin-top: 80px;">Measurement</dt>
+          <dd class="mb-3">A measurement is the stored computation of two prompt sets' mean residual-stream vectors at every layer. It is introduced in <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23, Behaviour directions and the automatic search</a>.</dd>
+          <dt id="score" style="scroll-margin-top: 80px;">Score</dt>
+          <dd class="mb-3">A score rates an edited model on one goal, such as its refusal rate or its KL divergence from the base. It is introduced in <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23, Behaviour directions and the automatic search</a>.</dd>
+          <dt id="hyperparameter" style="scroll-margin-top: 80px;">Hyperparameter</dt>
+          <dd class="mb-3">A hyperparameter is a setting of a method that is chosen instead of computed. It is introduced in <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23, Behaviour directions and the automatic search</a>.</dd>
+          <dt id="trial" style="scroll-margin-top: 80px;">Trial</dt>
+          <dd class="mb-3">A trial is one attempt with one set of hyperparameters, scored on every goal. It is introduced in <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23, Behaviour directions and the automatic search</a>.</dd>
+          <dt id="tpe" style="scroll-margin-top: 80px;">TPE</dt>
+          <dd class="mb-3">TPE, the tree-structured Parzen estimator, proposes new settings near those that scored well in past trials. It is introduced in <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23, Behaviour directions and the automatic search</a>.</dd>
+          <dt id="pareto-front" style="scroll-margin-top: 80px;">Pareto front</dt>
+          <dd class="mb-3">The Pareto front is the set of trials that no other trial beats on one goal without losing on another. It is introduced in <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23, Behaviour directions and the automatic search</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-24" class="section">
+      <div class="container">
+        <h2>Lesson 24: The programmer model, its tools and MCP</h2>
+        <dl>
+          <dt id="programmer-model" style="scroll-margin-top: 80px;">Programmer model</dt>
+          <dd class="mb-3">The programmer model is a language model that the IDE asks to write weight scripts for a task. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="agent" style="scroll-margin-top: 80px;">Agent</dt>
+          <dd class="mb-3">An agent is a language model run in a loop in which it calls tools, reads their results and decides its next step. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="tool" style="scroll-margin-top: 80px;">Tool</dt>
+          <dd class="mb-3">A tool is a named function that an agent can ask its host program to run. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="harness" style="scroll-margin-top: 80px;">Harness</dt>
+          <dd class="mb-3">A harness is the program that runs an agent's loop and executes its tool calls. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="chunk" style="scroll-margin-top: 80px;">Chunk</dt>
+          <dd class="mb-3">A chunk is a compact text description of part of the model, sized to fit the programmer model's context window. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="mcp" style="scroll-margin-top: 80px;">Model Context Protocol (MCP)</dt>
+          <dd class="mb-3">The Model Context Protocol is a standard way for an agent's host to discover and call tools served by another program. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="json-rpc" style="scroll-margin-top: 80px;">JSON-RPC</dt>
+          <dd class="mb-3">JSON-RPC is a format for requests and responses written as JSON, and MCP uses version 2.0 of it. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+          <dt id="stdio" style="scroll-margin-top: 80px;">stdio</dt>
+          <dd class="mb-3">stdio is a transport in which two programs exchange messages over a child process's standard input and output. It is introduced in <a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24, The programmer model, its tools and MCP</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="lesson-25" class="section">
+      <div class="container">
+        <h2>Lesson 25: Exporting an edit, and where to go next</h2>
+        <dl>
+          <dt id="export" style="scroll-margin-top: 80px;">Export</dt>
+          <dd class="mb-3">To export an edit is to write files that hold the edited model or the edit alone in a form other tools can load. It is introduced in <a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25, Exporting an edit, and where to go next</a>.</dd>
+          <dt id="peft" style="scroll-margin-top: 80px;">PEFT</dt>
+          <dd class="mb-3">PEFT is the Hugging Face library for loading adapters such as LoRA onto a base model. It is introduced in <a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25, Exporting an edit, and where to go next</a>.</dd>
+          <dt id="companion" style="scroll-margin-top: 80px;">Companion bundle</dt>
+          <dd class="mb-3">A companion bundle delivers an edit to a GGUF model as patches beside the untouched packed file. It is introduced in <a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25, Exporting an edit, and where to go next</a>.</dd>
+          <dt id="requantize" style="scroll-margin-top: 80px;">Requantize</dt>
+          <dd class="mb-3">To requantize is to quantize edited values again, which adds rounding error. It is introduced in <a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25, Exporting an edit, and where to go next</a>.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The contents page lists the lessons in order, with one sentence on what each explains.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/">Contents</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/01-what-a-model-is/">Start with lesson 1</a>
+          <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
+          <a class="btn btn-accent" href="/weight-space-ide/quick-start/">Quick Start</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

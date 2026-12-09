@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="A learning path for Weight Space IDE, with twelve lessons that come before its Operator Guide and Quick Start.">
+  <meta name="description" content="A learning path for Weight Space IDE, with 25 lessons and a glossary that come before its Operator Guide and Quick Start.">
   <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/">
   <meta property="og:title" content="Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="A learning path for Weight Space IDE, with twelve lessons that come before its Operator Guide and Quick Start.">
+  <meta property="og:description" content="A learning path for Weight Space IDE, with 25 lessons and a glossary that come before its Operator Guide and Quick Start.">
   <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="A learning path for Weight Space IDE, with twelve lessons that come before its Operator Guide and Quick Start.">
+  <meta name="twitter:description" content="A learning path for Weight Space IDE, with 25 lessons and a glossary that come before its Operator Guide and Quick Start.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -281,9 +281,9 @@
     <section class="hero">
       <div class="container">
         <h1>Weight Space IDE</h1>
-        <p class="lede">The lessons on this page take you through the app, from how a checkpoint is stored to how an edit is exported.</p>
+        <p class="lede">The lessons on this page start from what a model is and end with how an edit is exported, so you can read them with no background in AI.</p>
         <p class="meta">
-          The lessons are written against the repository as of commit 65e906d. Start with the <a href="/weight-space-ide/learn/01-checkpoints/">first lesson</a>, or go to the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> or the <a href="/weight-space-ide/quick-start/">Quick Start</a> if you already know the background.
+          The lessons are written against the repository as of commit 65e906d. Start with the <a href="/weight-space-ide/learn/01-what-a-model-is/">first lesson</a>, or go to the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> or the <a href="/weight-space-ide/quick-start/">Quick Start</a> if you already know the background.
         </p>
       </div>
     </section>
@@ -302,21 +302,47 @@
       <div class="container">
         <h2>Learning path</h2>
         <p>
-          These twelve lessons come before the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> and the <a href="/weight-space-ide/quick-start/">Quick Start</a>. They explain what the app does underneath, and each one is grounded in the source code and names the modules it describes. Read them in order, because each lesson builds on the ones before it.
+          These 25 lessons come before the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> and the <a href="/weight-space-ide/quick-start/">Quick Start</a>. They assume you can program and that you know nothing yet about how AI models work, and they define every term before they use it. Read them in order, because each lesson builds on the ones before it.
         </p>
-        <ol class="toc">
-          <li class="mb-3"><a href="/weight-space-ide/learn/01-checkpoints/"><strong>Checkpoints, tensors and number formats</strong></a><br>A checkpoint is a set of named tensors in safetensors files, and the IDE reads any region of one as float32 while leaving the files as they are.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/02-opening-a-model/"><strong>Opening a model without loading it</strong></a><br>Opening a model reads only its file headers, and after that the IDE reads the bytes of a region only when something asks for that region.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/03-model-structure/"><strong>How the IDE recognises a model's structure</strong></a><br>The IDE describes each architecture family once as a list of parts with roles, which gives every recognised model the same layers, heads and neurons.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/04-addresses/"><strong>Addresses, groups and scopes</strong></a><br>One address string names any part of a model, from the whole model down to a slice of a tensor, and views, groups, scopes and edits all use it.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/05-running-a-model/"><strong>Running a model: runners, variants and hook points</strong></a><br>Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/06-reading-a-model/"><strong>Reading weights and activations</strong></a><br>The IDE reads a model from its weights alone or from what it does on a prompt, and the atlas collects those readings into a map of every unit.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/07-patches/"><strong>Patches and the workspace on disk</strong></a><br>An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/08-weight-scripts/"><strong>Weight scripts</strong></a><br>A weight script is a small subset of Python that the IDE interprets by walking its syntax tree, and every assignment in it turns into a delta piece.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/09-the-edit-path/"><strong>The edit path: scope, tests and drift</strong></a><br>Every edit is checked against the scope, measured with tests and drift on the candidate weights, and then committed as a patch along with that report.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/10-directions-and-search/"><strong>Behaviour directions and the automatic search</strong></a><br>The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/11-the-programmer-model/"><strong>The programmer model, its tools and MCP</strong></a><br>A programmer model works on the same weights as you through seventeen tools that reach it over MCP and return text sized for its context window.</li>
-          <li class="mb-3"><a href="/weight-space-ide/learn/12-exporting-and-next-steps/"><strong>Exporting an edit, and where to go next</strong></a><br>An edit leaves the IDE as a full checkpoint, a patch file, a LoRA adapter or a GGUF bundle, and the Operator Guide and Quick Start take over from here.</li>
+        <p>
+          The <a href="/weight-space-ide/learn/glossary/">glossary</a> collects all 189 definitions in one place, and each entry links to the lesson that introduces it.
+        </p>
+        <h3>Part one: how a language model works</h3>
+        <p>
+          Lessons 1 to 13 explain models, tensors, matrix multiplication, tokens, embeddings, attention, the MLP, training, low-rank matrices, KL divergence and interpretability, and each one ties the idea to the code that implements it in the repository.
+        </p>
+        <ol class="toc" start="1">
+          <li class="mb-3"><a href="/weight-space-ide/learn/01-what-a-model-is/"><strong>What a model is and what inference does</strong></a><br>A model is a fixed piece of arithmetic driven by a large table of stored numbers, and inference means running that arithmetic on an input to get an output.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/"><strong>Tensors, shapes, memory layout and number formats</strong></a><br>A tensor is an n-dimensional array with a shape, a memory layout and an element type, and the element type decides precision, range and bytes per number.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/"><strong>Matrix multiplication and linear layers</strong></a><br>Most of a model's work is matrix multiplication, and a linear layer is one matrix multiplication plus a bias, stored as a weight matrix and a bias vector.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/04-tokens-and-tokenizers/"><strong>Tokens, tokenizers and the vocabulary</strong></a><br>A tokenizer turns text into a list of integer token ids drawn from a fixed vocabulary, and every prompt, test and script in the app goes through it.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/05-embeddings-and-vectors/"><strong>Embeddings, the hidden size and vector directions</strong></a><br>An embedding turns a token id into a vector, the hidden size is that vector's length, and directions and dot products are how the app talks about what a vector means.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/06-logits-softmax-and-generation/"><strong>Logits, softmax, probabilities and generation</strong></a><br>The model's raw output is one logit per token, softmax turns logits into a probability distribution, and a decoding rule picks the next token from it.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/07-the-mlp-and-neurons/"><strong>Activation functions, the MLP and neurons</strong></a><br>An MLP is two linear layers with a non-linear activation function between them, and each of its hidden coordinates is a neuron with a read vector and a write vector.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/08-attention-and-heads/"><strong>Attention, queries, keys, values and heads</strong></a><br>Attention lets each position read from earlier positions, using queries, keys and values computed by small weight matrices, and a head is one independent copy of that machinery.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/"><strong>The residual stream, layer norm and the transformer block</strong></a><br>A transformer is a stack of blocks that each read a shared per-position vector called the residual stream and add their output back to it, with normalisation in between.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/10-training-loss-and-gradients/"><strong>Training, loss and gradients</strong></a><br>Training adjusts parameters to lower a loss using gradients, and knowing how that works explains what the app does instead when it edits weights directly.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/"><strong>Rank, low-rank matrices and the SVD</strong></a><br>A low-rank matrix can be stored as two thin factors, the SVD finds the best such factors, and the app stores and analyses edits this way.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/"><strong>Comparing distributions with KL divergence</strong></a><br>KL divergence measures how far one probability distribution is from another, and the app uses it to report how much an edit changed the model's predictions.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/"><strong>Interpretability, ablation, directions and steering</strong></a><br>Interpretability is the study of how a model computes its outputs, and ablation, patching, attribution, directions and steering are the experiments the app supports.</li>
+        </ol>
+        <h3>Part two: how Weight Space IDE works</h3>
+        <p>
+          Lessons 14 to 25 follow the app from the files a model is stored in to how an edit is exported, naming the modules and functions that do each step.
+        </p>
+        <ol class="toc" start="14">
+          <li class="mb-3"><a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/"><strong>Checkpoints and file formats</strong></a><br>A checkpoint is a set of named tensors in safetensors or GGUF files with a configuration beside them, and the IDE reads any region of it as float32 while leaving the files as they are.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/15-opening-a-model/"><strong>Opening a model without loading it</strong></a><br>Opening a model reads only its file headers, and after that the IDE reads the bytes of a region only when something asks for that region.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/16-model-structure/"><strong>How the IDE recognises a model's structure</strong></a><br>The IDE describes each architecture family once as a list of parts with roles, which gives every recognised model the same layers, heads and neurons.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/17-addresses/"><strong>Addresses, groups and scopes</strong></a><br>One address string names any part of a model, from the whole model down to a slice of a tensor, and views, groups, scopes and edits all use it.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/18-running-a-model/"><strong>Running a model: runners, variants and hook points</strong></a><br>Only running a model needs it in memory, and every runner offers the same hook points and the same three variants of the weights.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/19-reading-a-model/"><strong>Reading weights and activations</strong></a><br>The IDE reads a model from its weights alone or from what it does on a prompt, and the atlas collects those readings into a map of every unit.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/20-patches/"><strong>Patches and the workspace on disk</strong></a><br>An edit is stored as compact pieces in a patch, and the current weights are the base plus every enabled patch scaled by its strength.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/21-weight-scripts/"><strong>Weight scripts</strong></a><br>A weight script is a small subset of Python that the IDE interprets by walking its syntax tree, and every assignment in it turns into a delta piece.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/22-the-edit-path/"><strong>The edit path: scope, tests and drift</strong></a><br>Every edit is checked against the scope, measured with tests and drift on the candidate weights, and then committed as a patch along with that report.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/23-directions-and-search/"><strong>Behaviour directions and the automatic search</strong></a><br>The Directions tab measures a behaviour as a difference of mean activations, removes it with a weight script, and can search for the settings that score best.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/24-the-programmer-model/"><strong>The programmer model, its tools and MCP</strong></a><br>A programmer model works on the same weights as you through seventeen tools that reach it over MCP and return text sized for its context window.</li>
+          <li class="mb-3"><a href="/weight-space-ide/learn/25-exporting-and-next-steps/"><strong>Exporting an edit, and where to go next</strong></a><br>An edit leaves the IDE as a full checkpoint, a patch file, a LoRA adapter or a GGUF bundle, and the Operator Guide and Quick Start take over from here.</li>
         </ol>
       </div>
     </section>
@@ -327,7 +353,8 @@
           The <a href="/weight-space-ide/quick-start/">Quick Start</a> takes a fresh clone to a first result, and the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> covers the controls you use day to day. The <a href="/weight-space-ide/research/">research index</a> has the background topics that the lessons link to, such as the transformer, low-rank structure and number formats.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-accent" href="/weight-space-ide/learn/01-checkpoints/">Start with lesson 1</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/01-what-a-model-is/">Start with lesson 1</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
           <a class="btn btn-accent" href="/weight-space-ide/quick-start/">Quick Start</a>
           <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
           <a class="btn btn-accent" href="/weight-space-ide/research/">Research pages</a>
