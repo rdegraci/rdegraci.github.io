@@ -44,6 +44,8 @@ for i in range(6):
             ax.text(j, i, f"{P[i, j]:.2f}", ha="center", va="center", fontsize=10, color="white" if P[i, j] > 0.55 else INK)
 ax.set_xticks(range(6), toks); ax.set_yticks(range(6), toks)
 ax.set_xlabel("key position j (attended to)"); ax.set_ylabel("query position i (attending)")
+ax.text(0.0, -0.17, "The attention weights shown are illustrative values and do not come from a trained model.",
+        transform=ax.transAxes, fontsize=10, color=MUTED)
 ax.set_title("attention pattern of one head, each row sums to 1", fontsize=12)
 fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 save(fig)

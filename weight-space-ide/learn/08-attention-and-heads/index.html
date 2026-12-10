@@ -325,8 +325,8 @@
           <figcaption>One attention head projects the residual stream into queries, keys and values, turns their scores into a pattern under a causal mask, and writes the mixed values back through W_O.</figcaption>
         </figure>
         <figure class="lesson-figure">
-          <a href="figures/causal-attention-pattern.png"><img src="figures/causal-attention-pattern.png" alt="A six by six heatmap of attention weights over the tokens of Alice lives in Paris ., with the upper triangle marked -inf by the causal mask and each row summing to one." width="1352" height="1191" style="max-width: 676px;" loading="lazy" decoding="async"></a>
-          <figcaption>A causal attention pattern is a matrix of weights over earlier positions, with later positions masked to negative infinity so that each row sums to one.</figcaption>
+          <a href="figures/causal-attention-pattern.png"><img src="figures/causal-attention-pattern.png" alt="A six by six heatmap of an illustrative attention pattern over the tokens of Alice lives in Paris ., with made-up scores, with the upper triangle marked -inf by the causal mask and each row summing to one." width="1424" height="1239" style="max-width: 712px;" loading="lazy" decoding="async"></a>
+          <figcaption>A causal attention pattern is a matrix of weights over earlier positions, with later positions masked to negative infinity so that each row sums to one. The attention weights shown are illustrative values and do not come from a trained model.</figcaption>
         </figure>
       </div>
     </section>
