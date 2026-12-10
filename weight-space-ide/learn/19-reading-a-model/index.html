@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -307,6 +325,10 @@
         <p>
           <code>head_card</code> shows a head's QK and OV circuits after Elhage et al. (2021), <code>neuron_card</code> shows what a neuron reads and writes after Geva et al., and <code>wiring</code> shows composition between writers and later readers, sketched and limited to a window of layers when the model is large. The README notes that weight-only readings ignore normalisation and everything upstream, so treat them as hypotheses about a unit.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/reading-views.png"><img src="figures/reading-views.png" alt="Two columns of analysis tools: weight-only views such as head_card and svd_view that need no run, and activation views such as trace and patching that run the model, with an arrow labelled check a hypothesis between them." width="2084" height="950" style="max-width: 1042px;" loading="lazy" decoding="async"></a>
+          <figcaption>Weight-only views form a hypothesis from the parameters alone, and activation views check it by running the model on a prompt.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s3" class="section">

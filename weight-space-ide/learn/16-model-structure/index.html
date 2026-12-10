@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -307,6 +325,10 @@
         <p>
           The families it recognises are this project's own models, GPT-2, GPT-Neo, GPT-NeoX and Pythia, a llama-like family (Llama, Mistral, Qwen, Gemma, SmolLM, TinyLlama, DeepSeek, Yi and others with <code>self_attn.{q,k,v,o}_proj</code> and a gated MLP), and Phi-3. For example, GPT-2 stores its query, key and value matrices side by side in one fused <code>attn.c_attn</code> tensor, Phi-3 fuses them in <code>qkv_proj</code> and fuses its gate and up projections in <code>gate_up_proj</code>, and GPT-2's <code>mlp.c_fc</code> is stored as <code>[d, 4d]</code> where GPT-Neo's is <code>[4d, d]</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/structure-roles.png"><img src="figures/structure-roles.png" alt="A flowchart from family-specific checkpoint tensor names through Structure in wsp/arch.py and Semantic in wsp/semantic.py to the hierarchy and to weight scripts, cards and chunks." width="2670" height="710" style="max-width: 1335px;" loading="lazy" decoding="async"></a>
+          <figcaption>The Structure in wsp/arch.py turns family-specific tensor names into roles, and Semantic in wsp/semantic.py presents every recognised model in one canonical layout.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s3" class="section">

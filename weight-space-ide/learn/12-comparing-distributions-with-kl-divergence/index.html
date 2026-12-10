@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -301,6 +319,10 @@ KL(Q || P) = 0.0920 nats</code></pre>
         <p>
           The two results differ, so KL divergence is not symmetric, and the order matters. <code>KL(P || Q)</code> weights each outcome by how likely it is under <code>P</code>, so it punishes <code>Q</code> most for giving low probability to outcomes that <code>P</code> considers likely. It also relates to cross-entropy, because the cross-entropy of <code>Q</code> against <code>P</code> equals the entropy of <code>P</code> plus <code>KL(P || Q)</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/kl-divergence-example.png"><img src="figures/kl-divergence-example.png" alt="Two bar charts: the distributions P equals 0.7, 0.2, 0.1 and Q equals 0.5, 0.3, 0.2 side by side, and the three terms of KL of P given Q that sum to 0.0851 nats." width="2317" height="868" style="max-width: 1158px;" loading="lazy" decoding="async"></a>
+          <figcaption>KL of P given Q is the sum of P times the log of P over Q, and the other order of the same pair of distributions is a different number.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">

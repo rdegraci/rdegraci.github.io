@@ -1,0 +1,22 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph VAR["1. choose the weights: the variant"]
+    direction LR
+    BA["base<br/>the checkpoint as stored"]
+    CU["current<br/>base + enabled patches"]
+    CA["candidate<br/>current + uncommitted pieces"]
+    BA ~~~ CU ~~~ CA
+  end
+  subgraph RUN["2. the workspace's runner performs the forward pass"]
+    direction LR
+    FR["FunctionalRunner<br/>project models, forward() in wsp/model.py"]
+    HR["HFRunner<br/>Hugging Face checkpoints, transformers"]
+    GR["GGUFRunner<br/>GGUF files, packed linear layers"]
+    FR ~~~ HR ~~~ GR
+  end
+  subgraph OUT["3. the same hook points and outputs for every runner"]
+    direction LR
+    HK["hook_resid_pre, attn.hook_pattern,<br/>mlp.hook_post, ..."] --> RES["logits, activations,<br/>generated text"]
+  end
+  VAR --> RUN --> OUT

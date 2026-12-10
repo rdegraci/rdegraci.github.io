@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -308,6 +326,10 @@ offset 8 + N    the tensor bytes, each tensor at its data_offsets</code></pre>
         <p>
           The example entry is illustrative. It describes an embedding of 49,152 tokens by 576 dimensions in bf16, whose data takes 49,152 × 576 × 2 = 56,623,104 bytes, which is exactly the difference between its two offsets.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/safetensors-layout.png"><img src="figures/safetensors-layout.png" alt="A horizontal strip of a safetensors file: an 8-byte length, a JSON header of that length, and the tensor bytes that follow, with an arrow marking the data_offsets range of one tensor." width="1960" height="685" style="max-width: 980px;" loading="lazy" decoding="async"></a>
+          <figcaption>A safetensors file is an 8-byte header length, a JSON header of that length that names every tensor with its offsets, and then the raw tensor bytes.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">
@@ -359,6 +381,10 @@ decode = code * scale         = [0.50, -1.27, 0.02, ...]</code></pre>
         <p>
           <strong>GGUF</strong> is a single-file format for quantized models, used by the llama.cpp family of tools. One file holds a header, a list of metadata keys and values that plays the role of <code>config.json</code> and the tokenizer files, a table of tensor descriptions with offsets, and the packed tensor data. Grokipedia has an article on <a href="https://grokipedia.com/page/GGUF" target="_blank" rel="noopener noreferrer">GGUF</a>. The IDE opens GGUF files through a separate store that decodes the packed data on demand (<a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15</a>), and it keeps edits to them in float32 beside the packed base (<a href="/weight-space-ide/learn/20-patches/">lesson 20</a>).
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/q8-0-block.png"><img src="figures/q8-0-block.png" alt="Thirty-two float32 values of one Q8_0 block shown above their int8 codes, with the float16 scale of 0.01 that turns a value into a code by division and rounding." width="2169" height="962" style="max-width: 1084px;" loading="lazy" decoding="async"></a>
+          <figcaption>A Q8_0 block stores one float16 scale and 32 int8 codes, so 34 bytes replace the 128 bytes of the same values in float32.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s6" class="section">

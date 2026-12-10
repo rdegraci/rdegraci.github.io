@@ -1,0 +1,23 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["entry"]
+    direction LR
+    A["Session.apply runs the script"] --> CD["Session.commit_deltas"]
+    R["ROME and commit_files"] --> CD
+    CD --> Z["drop pieces that are zero"]
+  end
+  subgraph S2["checks that can refuse an edit"]
+    direction LR
+    SC{"inside the<br/>task scope"} -->|"yes"| FL{"floating-point<br/>and finite"} -->|"yes"| LIM{"within Largest<br/>weight patch"}
+    SC -->|"no"| REF["refused, nothing is committed"]
+    FL -->|"no"| REF
+    LIM -->|"no"| REF
+  end
+  subgraph S3["measure and commit; tests and drift are recorded and do not block"]
+    direction LR
+    PF["edit_preflight<br/>memory and disk"] --> EV["_evaluate<br/>drift, tests before and after"] --> DR{"dry run"}
+    DR -->|"no"| CM["Workspace.commit<br/>a new patch with its report"]
+    DR -->|"yes"| REP["report only"]
+  end
+  S1 --> S2 --> S3

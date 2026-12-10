@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -334,6 +352,10 @@ sparse   17:-0.041 203:0.0087    6.8 per entry</code></pre>
         <p>
           <code>wsp/harness.py</code> prepares a run by writing <code>BRIEF.md</code>, the instructions document the programmer model reads, and the MCP configuration in <code>.mcp.json</code>. Native Claude SDK and Codex conversations keep an open connection for follow-up turns and approvals through the Node bridge in <code>bridge/</code>, which the README says needs Node.js 20 or later, and oh-my-pi and custom runs use the older path. <code>python -m wsp brief --model NAME</code> prints those instructions.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/programmer-loop.png"><img src="figures/programmer-loop.png" alt="A two-row flowchart: the harness writes BRIEF.md and .mcp.json and starts the programmer model, and every tool call goes through the stdio MCP client to the IDE server and Session." width="1982" height="796" style="max-width: 991px;" loading="lazy" decoding="async"></a>
+          <figcaption>The programmer model reaches the IDE through a stdio MCP client, and the tools it calls run through the same Session that people use.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s5" class="section">

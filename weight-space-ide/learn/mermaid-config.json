@@ -1,0 +1,1 @@
+{"fontFamily": "DM Sans, DejaVu Sans, sans-serif", "flowchart": {"useMaxWidth": false, "htmlLabels": true, "nodeSpacing": 40, "rankSpacing": 45, "wrappingWidth": 260}, "themeCSS": ".label, .nodeLabel, .edgeLabel, .cluster-label, text, span, p { font-family: 'DM Sans', 'DejaVu Sans', sans-serif !important; }"}

@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -302,6 +320,14 @@
     pattern = softmax(scores)                        # weights over positions
     z = sum(pattern[j] * v[j] for j in range(T))     # mix the values
     out[i] = z @ W_O                                 # back to d_model</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/one-attention-head.png"><img src="figures/one-attention-head.png" alt="A three-row flowchart of one attention head: the residual stream is projected to query, key and value, scores are masked and softmaxed into a pattern, and the pattern mixes the values before W_O writes them back." width="1498" height="1562" style="max-width: 749px;" loading="lazy" decoding="async"></a>
+          <figcaption>One attention head projects the residual stream into queries, keys and values, turns their scores into a pattern under a causal mask, and writes the mixed values back through W_O.</figcaption>
+        </figure>
+        <figure class="lesson-figure">
+          <a href="figures/causal-attention-pattern.png"><img src="figures/causal-attention-pattern.png" alt="A six by six heatmap of attention weights over the tokens of Alice lives in Paris ., with the upper triangle marked -inf by the causal mask and each row summing to one." width="1352" height="1191" style="max-width: 676px;" loading="lazy" decoding="async"></a>
+          <figcaption>A causal attention pattern is a matrix of weights over earlier positions, with later positions masked to negative infinity so that each row sums to one.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">

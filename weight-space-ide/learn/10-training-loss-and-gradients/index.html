@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -296,6 +314,10 @@
         <p>
           With the softmax example of <a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6</a>, if the first token was the correct one, its probability was 0.659 and the loss is -ln(0.659) = 0.417. A perfect prediction with probability 1 has a loss of 0, and a probability of 0.01 has a loss of 4.6. The loss of a whole batch is the average over all positions.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/cross-entropy-curve.png"><img src="figures/cross-entropy-curve.png" alt="A curve of cross-entropy loss against the probability of the correct token, with points marked at probability 0.659 for a loss of 0.417 and at probability 0.01 for a loss of 4.6." width="1435" height="864" style="max-width: 717px;" loading="lazy" decoding="async"></a>
+          <figcaption>Cross-entropy loss is the negative log of the probability the model gave to the token that came next, so a confident correct prediction has a small loss.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">
@@ -318,6 +340,10 @@
         <p>
           <strong>Fine-tuning</strong> means continuing to train an already trained model on new examples to change its behaviour. Grokipedia covers <a href="https://grokipedia.com/page/Fine-tuning_(deep_learning)" target="_blank" rel="noopener noreferrer">fine-tuning</a>. It is the usual way to change a model, and it touches potentially every parameter.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/training-loop.png"><img src="figures/training-loop.png" alt="A three-row flowchart of one training step: a batch is run through forward and cross-entropy, loss.backward and AdamW update the parameters, and the loop repeats for 2,500 steps on the facts model." width="1728" height="1122" style="max-width: 864px;" loading="lazy" decoding="async"></a>
+          <figcaption>The train function in wsp/zoo.py runs a forward pass, a cross-entropy loss, backpropagation and an AdamW step, and the facts model does that for 2,500 steps.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s4" class="section">

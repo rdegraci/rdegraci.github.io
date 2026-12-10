@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -314,6 +332,10 @@ size_t offset(size_t i, size_t j, size_t k) {
         <p>
           This matters in the app because reading a contiguous run of rows is cheap and reading a column is a strided gather. <code>RemoteFile.rows</code> in <code>wsp/store.py</code> fetches a run of whole rows from the Hub with one HTTP request, precisely because rows are contiguous on disk. A view in the app can also present a tensor with its axes reordered without copying it, which is what <code>Ref.perm</code> in <code>wsp/workspace.py</code> records.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/row-major-strides.png"><img src="figures/row-major-strides.png" alt="A 3 by 4 float32 tensor shown as a grid of cells and again as a flat run of twelve cells with byte offsets under them, so that a highlighted row stays contiguous in memory." width="1888" height="808" style="max-width: 944px;" loading="lazy" decoding="async"></a>
+          <figcaption>In a row-major float32 tensor of shape [3, 4], the element at [i][j] lives at byte offset (i times 4 plus j) times 4.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s3" class="section">
@@ -332,6 +354,10 @@ bfloat16    16      1      8         7        about 3.4e38</code></pre>
         <p>
           A few conversions show the trade-off. The bit pattern of 1.0 in float32 is 0x3F800000, and in bf16 it is 0x3F80, the top half. The value 0.1 becomes 0.10009765625 in bf16 and 0.0999755859375 in float16. The value 1000.7 becomes 1000.0 in bf16 and 1000.5 in float16, because float16 keeps more fraction bits. The value 70,000 becomes 70,144 in bf16 and overflows to infinity in float16, because float16 has fewer exponent bits. These numbers were computed with the round-to-nearest-even rule that hardware and libraries use.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/float-bit-layouts.png"><img src="figures/float-bit-layouts.png" alt="Three horizontal bit layouts for float32, bfloat16 and float16, with the sign bit, the exponent bits and the fraction bits coloured separately and labelled with their bit counts." width="1900" height="746" style="max-width: 950px;" loading="lazy" decoding="async"></a>
+          <figcaption>The float32, bfloat16 and float16 formats differ in how many of their bits go to the exponent and how many go to the fraction.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s4" class="section">

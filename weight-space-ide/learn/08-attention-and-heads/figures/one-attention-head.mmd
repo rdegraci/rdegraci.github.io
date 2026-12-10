@@ -1,0 +1,18 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. three projections of the same input, one set per head"]
+    direction LR
+    X["residual stream after ln1<br/>x : [pos, d_model]"] --> Q["q = x @ W_Q + b_Q<br/>[pos, d_head]"]
+    X --> K["k = x @ W_K + b_K<br/>[pos, d_head]"]
+    X --> V["v = x @ W_V + b_V<br/>[pos, d_head]"]
+  end
+  subgraph S2["2. where to look"]
+    direction LR
+    S["scores = q . k / attn_scale<br/>[pos, pos]"] --> MASK["causal mask sets<br/>later positions to -inf"] --> PAT["pattern = softmax(scores)<br/>hook_pattern"]
+  end
+  subgraph S3["3. what to copy, and where it goes"]
+    direction LR
+    Z["z = pattern @ v<br/>hook_z"] --> O["attn_out = z @ W_O + b_O<br/>[pos, d_model]"] --> ADD["added to the residual stream<br/>hook_attn_out"]
+  end
+  S1 --> S2 --> S3

@@ -1,0 +1,16 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["forward and loss"]
+    direction LR
+    B["batch of 64 sequences<br/>sample(step)"] --> F["forward(params, cfg, batch[:, :-1])"] --> L["cross_entropy against batch[:, 1:]<br/>one number, the loss"]
+  end
+  subgraph S2["backward and update"]
+    direction LR
+    BW["loss.backward()<br/>a gradient for every parameter"] --> CL["clip_grad_norm_ to 1.0"] --> OPT["AdamW step at the<br/>scheduled learning rate"]
+  end
+  subgraph S3["repeat"]
+    direction LR
+    PR["updated parameters feed the next step<br/>2,500 steps for the facts model"]
+  end
+  S1 --> S2 --> S3

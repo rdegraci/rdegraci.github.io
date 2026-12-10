@@ -1,0 +1,12 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. prepare and start the agent"]
+    direction LR
+    H["wsp/harness.py writes<br/>BRIEF.md and .mcp.json"] --> AG["programmer model,<br/>running as an agent"]
+  end
+  subgraph S2["2. every tool call goes through MCP to the IDE, and the result returns the same way"]
+    direction LR
+    MCP["python -m wsp mcp --url ...<br/>stdio, JSON-RPC 2.0"] --> SRV["IDE server<br/>POST /mcp"] --> TL["tools in wsp/tools.py<br/>overview, plan_chunks, read_chunk,<br/>read_weights, run, edit, run_tests"] --> SS["Session<br/>the same edit path<br/>that people use"]
+  end
+  S1 --> S2

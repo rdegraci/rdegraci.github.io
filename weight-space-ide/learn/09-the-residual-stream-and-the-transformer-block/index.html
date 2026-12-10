@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -325,6 +343,10 @@ for L in range(n_layers):
     x = x + attention_L(layer_norm_1(x))     # blocks.L.hook_attn_out
     x = x + mlp_L(layer_norm_2(x))           # blocks.L.hook_mlp_out
 logits = layer_norm_final(x) @ W_U + b_U</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/residual-stream.png"><img src="figures/residual-stream.png" alt="A flowchart of the residual stream from the embedding, through one transformer block that adds the attention and MLP outputs after their norms, to the final norm and the unembedding that produces logits." width="2918" height="1116" style="max-width: 1459px;" loading="lazy" decoding="async"></a>
+          <figcaption>Each transformer block reads the residual stream, adds its attention output, then adds its MLP output, and the final norm and W_U turn the stream into logits.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s4" class="section">
