@@ -335,14 +335,14 @@
           <strong>Gradient descent</strong> moves every parameter a small step against its gradient, <code>p = p - learning_rate * gradient</code>, and repeats over many batches of examples. The <strong>learning rate</strong> sets the step size. Grokipedia has an article on <a href="https://grokipedia.com/page/Gradient_descent" target="_blank" rel="noopener noreferrer">gradient descent</a>. An <strong>optimizer</strong> is the rule that turns gradients into updates, and practical optimizers such as AdamW keep running averages of past gradients to choose a better step for each parameter.
         </p>
         <p>
-          <code>train</code> in <code>wsp/zoo.py</code> is a complete, small training loop. It computes cross-entropy between the logits and the next tokens of each batch, calls <code>loss.backward()</code> to run backpropagation, and steps <code>torch.optim.AdamW</code>, with a learning rate that warms up over the first 100 steps and then follows a cosine curve. <code>build_facts</code> trains the <code>facts</code> model for 2,500 steps with a learning rate of 3e-3 on sentences such as "Alice lives in Paris ." drawn from a synthetic knowledge base.
+          <code>train</code> in <code>wsp/zoo.py</code> is a complete, small training loop. It computes cross-entropy between the logits and the next tokens of each batch, calls <code>loss.backward()</code> to run backpropagation, and steps <code>torch.optim.AdamW</code>. Between the backward pass and the optimizer step, <code>torch.nn.utils.clip_grad_norm_</code> clips the gradients to a maximum norm of 1.0. Clipping treats the gradients of all parameters as one long vector and measures its length, which is called the gradient norm. If that length is above 1.0, every gradient is multiplied by the same factor so that the length becomes exactly 1.0, and if it is at or below 1.0 the gradients are left alone. The direction of the update therefore stays the same, and only its size is capped, which stops one unusually large batch from producing an oversized step. The learning rate at each step is the base rate multiplied by two factors, <code>lr * min(1.0, (step + 1) / 100) * (0.1 + 0.9 * 0.5 * (1 + cos(pi * step / steps)))</code>. The first factor is a linear warmup that starts at 0.01 of the base rate on step 0 and reaches 1.0 on step 99, the hundredth step, and stays at 1.0 afterwards. The second factor follows a cosine curve from 1.0 at step 0 down to 0.1 on the last step, so the learning rate bottoms out at 0.1 times the base rate rather than at zero. <code>build_facts</code> trains the <code>facts</code> model for 2,500 steps with a learning rate of 3e-3 on sentences such as "Alice lives in Paris ." drawn from a synthetic knowledge base.
         </p>
         <p>
           <strong>Fine-tuning</strong> means continuing to train an already trained model on new examples to change its behaviour. Grokipedia covers <a href="https://grokipedia.com/page/Fine-tuning_(deep_learning)" target="_blank" rel="noopener noreferrer">fine-tuning</a>. It is the usual way to change a model, and it touches potentially every parameter.
         </p>
         <figure class="lesson-figure">
-          <a href="figures/training-loop.png"><img src="figures/training-loop.png" alt="A three-row flowchart of one training step: a batch is run through forward and cross-entropy, loss.backward and AdamW update the parameters, and the loop repeats for 2,500 steps on the facts model." width="1728" height="1122" style="max-width: 864px;" loading="lazy" decoding="async"></a>
-          <figcaption>The train function in wsp/zoo.py runs a forward pass, a cross-entropy loss, backpropagation and an AdamW step, and the facts model does that for 2,500 steps.</figcaption>
+          <a href="figures/training-loop.png"><img src="figures/training-loop.png" alt="A three-row flowchart of one training step: a batch is run through forward and cross-entropy, loss.backward computes the gradients, clip_grad_norm_ limits them to a norm of 1.0, AdamW updates the parameters at the scheduled learning rate, and the loop repeats for 2,500 steps on the facts model." width="1728" height="1122" style="max-width: 864px;" loading="lazy" decoding="async"></a>
+          <figcaption>The train function in wsp/zoo.py runs a forward pass, a cross-entropy loss and backpropagation, clips the gradients to a maximum norm of 1.0, and takes an AdamW step at the scheduled learning rate, and the facts model does that for 2,500 steps.</figcaption>
         </figure>
       </div>
     </section>
@@ -370,6 +370,8 @@
           <li><a href="/weight-space-ide/learn/glossary/#backpropagation">Backpropagation</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#gradient-descent">Gradient descent</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#learning-rate">Learning rate</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#gradient-clipping">Gradient clipping</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#lr-schedule">Learning rate schedule</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#optimizer">Optimizer</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#fine-tuning">Fine-tuning</a></li>
         </ul>
