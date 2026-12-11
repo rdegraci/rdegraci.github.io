@@ -1,0 +1,33 @@
+%% Source for a case-study diagram on the ultra-trace page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph CFG["1. _prepare_scan_config (both commands)"]
+    direction TB
+    IN["_validate_scan_options rejects<br/>--llm-enabled together with --no-llm"]
+    L["load_layered_config,<br/>then environment LLM overrides"]
+    EX["explore only: apply_explore_profile<br/>offline privacy becomes redacted, LLM turned on,<br/>call summaries and the advanced rule pack added,<br/>assist features allowed"]
+    CLI["command line overrides<br/>such as --privacy-mode and --no-llm"]
+    OFF["disable_llm_when_offline<br/>privacy offline turns the LLM off"]
+    VAL["validate_llm_config<br/>a bad configuration exits with code 2"]
+    IN --> L --> EX --> CLI --> OFF --> VAL
+  end
+  subgraph RUN["2. analyze_repository, one engine for both commands"]
+    direction TB
+    NET["privacy offline: the whole run<br/>is inside block_network"]
+    ENG["frontend, call summaries and rules produce the findings<br/>the analyzer sets severity, confidence and proof tier"]
+    SES{{"LLM policy active?<br/>enabled, not offline,<br/>and at least one allowed feature"}}
+    ADV["LLMSession adds advisory wording<br/>and a report summary, and may add<br/>llm.proposed_candidate findings<br/>it cannot change severity,<br/>confidence or proof tier"]
+    WR["write markdown, JSON and SARIF reports"]
+    NET --> ENG --> SES
+    SES -->|yes| ADV --> WR
+    SES -->|no| WR
+  end
+  subgraph EXIT["3. exit code"]
+    direction TB
+    HL["health failures are checked first<br/>4: parser drift, partial analysis with<br/>--fail-on-partial-analysis, or Advanced unavailable<br/>with --fail-on-advanced-unavailable<br/>3: an internal analyzer failure"]
+    AN["analyze<br/>1 when a finding that is not llm.proposed<br/>meets --severity-threshold, otherwise 0"]
+    XP["explore<br/>0 by default<br/>1 only with --fail-on-findings<br/>and the same threshold test"]
+    HL --> AN
+    HL --> XP
+  end
+  CFG --> RUN --> EXIT

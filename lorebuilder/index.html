@@ -339,10 +339,34 @@
           I keep world lore and conversation in different stores on purpose. Lore goes in Chroma, and chat goes in SQLite with one session per character. Adding lore is a write, while anything the model generates stays a draft until I commit it. I was counting on committed facts outliving a cleared chat, because the failure I care about is a bad turn silently rewriting the world. If yesterday&#x27;s lore and today&#x27;s banter live in one blob, you stop knowing which is which.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/lorebuilder-lore-write-path.png"
+            alt="Flowchart of LoreBuilder lore writes. add_lore embeds text into Chroma, generate_lore only produces a draft held in memory, store_generated_lore commits that draft to Chroma, and character names are extracted again with spaCy after each write command."
+            width="2130"
+            height="2746"
+            loading="lazy">
+          <figcaption>
+            Only <code>add_lore</code> and <code>store_generated_lore</code> write to Chroma, so a draft from <code>generate_lore</code> stays in memory until I commit it, and both write commands then extract character names from the stored lore again.
+          </figcaption>
+        </figure>
+
         <h3>2. Characters come from the text, not a roster.</h3>
         <p>
           On the tape, <code>add_lore</code> introduces Captain Voss, and <code>list_characters</code> then shows <code>Voss</code> and <code>Mary</code>. Those names are pulled from stored lore, including entries that were already in the world (Mary, Ardelune, the council of scholars). Because the cast stays in sync with the writing, I do not maintain a separate character sheet, and a name that is not in the lore is not a character you can chat with. The bet was that the writing should decide who exists.
         </p>
+
+        <figure class="proof-figure">
+          <img
+            src="../assets/lorebuilder-chat-turn.png"
+            alt="Flowchart of a LoreBuilder chat turn. The character name is resolved against names found in the lore, the session is opened in SQLite, and each message retrieves the three closest lore entries from Chroma, builds a prompt with the stored history, and stores the reply."
+            width="1914"
+            height="3888"
+            loading="lazy">
+          <figcaption>
+            A chat turn resolves the character against the names in the lore, retrieves the three closest lore entries from Chroma, and stores both sides of the exchange in SQLite.
+          </figcaption>
+        </figure>
 
         <h3>3. Commands live in a registry instead of a growing REPL.</h3>
         <p>

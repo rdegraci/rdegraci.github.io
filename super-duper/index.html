@@ -337,10 +337,34 @@
           Local checks run first, covering the FILE header, placeholders, syntax, failed RUN results, and an optional workspace <code>compileall</code>. Only then does LLM validation run. I wanted to catch obviously broken files without another model call every time, because paying for validation on output that never should have left the tool loop is a waste. Cheap validation is the default in <code>app.yaml</code>. The model still judges semantic completion, but it does not get the first look at a syntax error.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/super-duper-leaf-validation.png"
+            alt="Flowchart of super-duper leaf validation. A generated artifact is written to the workspace, passes cheap local gates such as the FILE header, placeholder check, parsing, compileall and the import check, then needs a VALID verdict from the model, with at most two refinements before the leaf fails."
+            width="1832"
+            height="3614"
+            loading="lazy">
+          <figcaption>
+            A leaf is stored as complete only after the local gates pass and the model returns an explicit VALID verdict, and a failure gets at most two refinement attempts before the leaf is marked failed.
+          </figcaption>
+        </figure>
+
         <h3>3. New, continue, replan, and resume are modes I own.</h3>
 <p>
           Startup resolves NEW GOAL, CONTINUE, REPLAN, or RESUME (including <code>--checkpoint</code>). <code>--replan</code> cannot combine with <code>--resume</code> or <code>--checkpoint</code>, and <code>--confirm-plan</code> can pause for layout approval before codegen. <code>max_agent_rounds</code> caps the loop, and stop outcomes include complete, blocked, <code>needs_replan</code>, and <code>round_limit</code>. The bet was that unsupervised burn is a mode failure, not a feature. I keep replan and resume as explicit human choices so an interrupt or a bad plan becomes a decision and does not turn into an endless retry.
         </p>
+
+        <figure class="proof-figure">
+          <img
+            src="../assets/super-duper-run-modes.png"
+            alt="Flowchart of super-duper run modes. Startup flags resolve to resume, replan, new goal or continue, the agent loop fulfills one leaf per round, and a stop condition ends the run as round_limit, blocked, complete or needs_replan."
+            width="2764"
+            height="5266"
+            loading="lazy">
+          <figcaption>
+            The run mode is resolved from the flags and the stored plan before the loop starts, and the loop ends in one of four stop outcomes depending on which leaves are open, failed, or complete.
+          </figcaption>
+        </figure>
 
       </div>
     </section>

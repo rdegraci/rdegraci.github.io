@@ -319,6 +319,18 @@
           The LLM proposes a change and the host applies it, while persistence and the UI shell stay in Python and static files. I was counting on that boundary holding when the model gets creative, because once the model writes HTML, JavaScript, or SQL, I am trusting a generated stack I cannot audit.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/desktopper-ops-repl-apply.png"
+            alt="Flowchart of a Desktopper Ops request. The model replies with clarify, propose or apply, only a diff that passes validation reaches engine.apply_diff, and the engine backs up schema.json, runs one SQLite transaction, restores the backup on an error, and writes a migration file."
+            width="2346"
+            height="4334"
+            loading="lazy">
+          <figcaption>
+            A proposed plan is only text until it passes <code>validate_diff</code>, and the engine then applies it in one SQLite transaction with a <code>schema.json</code> backup that is restored if the transaction fails.
+          </figcaption>
+        </figure>
+
         <h3>2. Home is generated, and Ops is separate.</h3>
 <p>
           Safari loads a frozen HTML/CSS/JS shell, and the screens come from the schema. Home has no chat box. You open Ops when you mean to change the model, and the app does not redirect you there. I kept the mode switch deliberate so a work dashboard stays a dashboard, because mixing chat into the runtime UI would blur the line between using the app and rewriting it.

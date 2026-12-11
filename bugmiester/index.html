@@ -324,10 +324,34 @@
           Keywords run first and sort an answer into strong, weak, or miss, and the LLM judge runs only on a miss. Give-up phrases score zero without a judge call. On a partial, a recovery quiz offers shuffled choices and does not leak the expected summary while the quiz is open. I built the hybrid path so close wording earns credit even when it does not match the expected summary word for word, and so I do not pay for a judge call on every strong keyword hit. It also means &quot;I give up&quot; never farms a free model pass. Keyword-first stays the happy path, and the judge stays a backstop. A fixed offline eval suite and a documented acceptance checklist guard every scoring change, because fairness has to be measurable, and without them I would end up reshaping scoring on gut feel and my mood that day.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/bugmiester-scoring-recovery.png"
+            alt="Flowchart of Bugmiester submit scoring. A give-up phrase scores zero without a judge call, keyword matching scores a strong, weak or miss tier, only a miss calls the judge, and a partial result can open a recovery quiz that hides the expected summary."
+            width="2676"
+            height="4074"
+            loading="lazy">
+          <figcaption>
+            A submitted answer goes through a give-up check, then a keyword tier, then a single judge call only on a miss, and a partial result opens a recovery quiz that raises the score only when the player picks the correct summary.
+          </figcaption>
+        </figure>
+
         <h3>3. Curriculum is a system, not a prompt.</h3>
         <p>
           <code>senior_mix</code> ramps Simple → Common → Gnarly. For freshness, the engine uses scenario seeds, an avoid-list, and a similarity reject, with a canned fallback when generation is exhausted. Language packs keep the engine language-agnostic, so it is not hard-wired to Swift. Adaptation watches the isolation cluster (MainActor, sendable, concurrency). If Common-band misses pile up, Gnarly is delayed and Common gets reinforced first, while strong players see no change. I wanted difficulty and variety to come from rules I can inspect, because a ramp only teaches when I can see how it works, and hoping the model keeps things interesting does nothing to stop repeats from feeling identical. Someone struggling with concurrency gets more Common practice before Gnarly without being punished for the misses, and strong play stays uninterrupted by adaptation meant for someone else.
         </p>
+
+        <figure class="proof-figure">
+          <img
+            src="../assets/bugmiester-next-bug.png"
+            alt="Flowchart of how Bugmiester picks and generates the next bug. Cluster misses decide the difficulty band, a scenario seed and an avoid list feed generation with a similarity check, and exhausted attempts fall back to a canned snippet marked degraded."
+            width="2656"
+            height="2146"
+            loading="lazy">
+          <figcaption>
+            Each next bug gets a difficulty band from the player&#x27;s recent misses, and then a scenario seed and an avoid list go to generation, where a parse failure or a near duplicate uses up one of two attempts before the canned fallback takes over.
+          </figcaption>
+        </figure>
 
       </div>
     </section>

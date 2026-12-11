@@ -1,0 +1,54 @@
+%% Source for a case-study diagram on the super-duper page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph MODE["Startup: validate_mode_flags, then resolve_run_mode"]
+    direction TB
+    V["validate_mode_flags raises an error for<br/>--replan with --resume or --checkpoint,<br/>--replan without --goal,<br/>and --retry-failed without --resume"]
+    R1{{"--resume or --checkpoint?"}}
+    RES["RESUME<br/>stored plan statuses win and --goal does not replace the plan"]
+    R2{{"--replan?"}}
+    REP["REPLAN<br/>delete any stored plan nodes, then decompose the goal again"]
+    R3{{"is there a stored plan?"}}
+    R4{{"was --goal given?"}}
+    R5{{"does the stored plan match the goal text?"}}
+    NEW["NEW GOAL<br/>decompose the goal into a plan<br/>(with no --goal there is nothing to decompose and the run stops with an error)"]
+    CONT["CONTINUE<br/>reuse the stored plan"]
+    MIS["REPLAN<br/>the stored plan does not match --goal, so it is replaced"]
+    V --> R1
+    R1 -->|yes| RES
+    R1 -->|no| R2
+    R2 -->|yes| REP
+    R2 -->|no| R3
+    R3 -->|no| NEW
+    R3 -->|yes| R4
+    R4 -->|no| CONT
+    R4 -->|yes| R5
+    R5 -->|yes| CONT
+    R5 -->|no| MIS
+  end
+  subgraph LOOP["agent_loop: one leaf per round"]
+    direction TB
+    PICK["find_next_open_subtask (depth first)<br/>the first round after a resume prefers the checkpoint leaf"]
+    CHK{{"same leaf as last round,<br/>or rounds at max_agent_rounds?"}}
+    CP["create_checkpoint, then fulfill_subtask_autonomous"]
+    EV{{"evaluate_stop_condition<br/>any open leaves left?"}}
+    PICK --> CHK
+    CHK -->|no| CP --> EV
+    EV -->|yes| PICK
+  end
+  subgraph OUT["Stop outcomes"]
+    direction TB
+    O1["round_limit<br/>open leaves remain after a repeat or the round cap"]
+    O2["blocked<br/>no open leaves and at least one failed leaf"]
+    O3["complete<br/>no open leaves, none failed, some complete"]
+    O4["needs_replan<br/>no open, failed or complete leaves at all"]
+  end
+  RES --> PICK
+  REP --> PICK
+  NEW --> PICK
+  CONT --> PICK
+  MIS --> PICK
+  CHK -->|yes| O1
+  EV -->|"no and a leaf failed"| O2
+  EV -->|"no and none failed"| O3
+  EV -->|"no leaves at all"| O4

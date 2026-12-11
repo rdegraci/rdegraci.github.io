@@ -332,10 +332,34 @@
           The host assembles the prompt, calls the model, executes tools, manages session and compaction, and enforces depth and timeout limits. A plugin is one problem class, made of schemas, callables, and an optional <code>system_prompt_section()</code>. The app chooses which plugins to load and owns the product UI. I was counting on domain logic living in plugins and apps so the next product does not fork the solver. That split is why the same package can power <code>sample_apps/simple</code> and a Slack-shaped host without rewriting the loop.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/llm-platform-build-runtime.png"
+            alt="Flowchart of build_runtime in llm-platform. The config is loaded and validated, plugin specs are normalized and imported, a composite plugin merges schemas and prompts and rejects duplicate tool names, allow and deny filters narrow the tools, and the runtime is created with the completion function for the configured API kind."
+            width="1728"
+            height="2774"
+            loading="lazy">
+          <figcaption>
+            <code>build_runtime</code> turns one config file into a runtime by loading the named plugins, merging their tools and prompts, applying the allow and deny lists, and choosing the completion function for the configured API kind.
+          </figcaption>
+        </figure>
+
         <h3>2. The model chooses tools from schemas.</h3>
 <p>
           The host sends the system prompt, tool schemas, and session messages. If the model returns tool calls, the host runs them and continues until it gets a normal answer or hits <code>max_tool_call_depth</code>. The host does not pick tools in application code. I treated schemas and prompt sections as the control surface, because the failure I care about is a hardcoded if-ladder that reimplements routing the model already does. Allow and deny lists still filter what is loaded, but they do not replace model selection with host guesswork.
         </p>
+
+        <figure class="proof-figure">
+          <img
+            src="../assets/llm-platform-tool-loop.png"
+            alt="Flowchart of the llm-platform tool loop. Each model reply with tool calls goes through a depth check, an unknown tool check and a timeout around execution, and the results are appended before the model is called again until a reply has no tool calls."
+            width="2202"
+            height="3198"
+            loading="lazy">
+          <figcaption>
+            The runtime keeps calling the model until a reply has no tool calls, and every round is bounded by <code>max_tool_call_depth</code>, a lookup of the tool name in the executor, and a per-tool timeout.
+          </figcaption>
+        </figure>
 
         <h3>3. Completions is the supported default, and Responses stays experimental.</h3>
 <p>

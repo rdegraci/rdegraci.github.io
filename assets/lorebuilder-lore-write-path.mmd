@@ -1,0 +1,29 @@
+%% Source for a case-study diagram on the LoreBuilder CLI page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph W["Write: add_lore"]
+    direction TB
+    A1["add_lore handler<br/>the lore text comes from the arguments or a prompt"]
+    A2["LoreService.add_lore<br/>embed the text and add it to Chroma<br/>metadata source user, random numeric id<br/>the text is also kept in context last_generated_lore"]
+    A1 --> A2
+  end
+  subgraph D["Draft: generate_lore"]
+    direction TB
+    G1["LoreService.generate_lore<br/>when the topic is longer than 3 characters,<br/>query_lore_internal fetches 3 existing entries as context"]
+    G2["one LLM call with the lore system prompt<br/>the result is kept in context last_generated_lore<br/>and printed with a notice that it is not saved"]
+    G1 --> G2
+  end
+  subgraph C["Commit: store_generated_lore"]
+    direction TB
+    S1{{"is there a last_generated_lore?"}}
+    S2["embed the draft and add it to Chroma<br/>metadata source generated"]
+    S0["warn that there is no lore to store"]
+    S1 -->|yes| S2
+    S1 -->|no| S0
+  end
+  CH[("Chroma collection<br/>the lore store")]
+  R["after add_lore or store_generated_lore, the handler reads every document<br/>and extract_character_names_from_lore runs spaCy en_core_web_sm<br/>every PERSON entity goes into context characters_in_lore"]
+  A2 --> CH
+  G2 -->|"stays a draft until the command runs"| S1
+  S2 --> CH
+  CH --> R

@@ -1,0 +1,28 @@
+%% Source for a case-study diagram on the Monitor page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  H["handle_tool_call(response, _depth)<br/>at depth 0 the per-turn ledgers are cleared"]
+  D{{"_depth has reached<br/>MAX_TOOL_CALL_DEPTH (128)?"}}
+  STOP["return a message that the chain<br/>exceeded the maximum depth"]
+  subgraph PER["for each tool call, execute_tool_call returns a result or an error and one tool message is appended"]
+    direction TB
+    S1["validate the call<br/>a dict with a function name, a name in AVAILABLE_TOOLS,<br/>and arguments that parse as JSON"]
+    G["check_tool_guards, in this order<br/>1. read budget: a 7th read of one path in a turn is rejected<br/>2. symbol budget: a 13th symbol lookup in a turn is rejected<br/>3. exact repeat: the same tool and arguments 3 times in a row is rejected"]
+    W{{"write tool while config.AGENT is set?"}}
+    WA["SUBAGENT_WRITE_ACCESS<br/>none: blocked<br/>delegated: needs MONITOR_SUBAGENT_WRITE_GRANTED=1<br/>and, when MONITOR_SUBAGENT_WRITE_SCOPE is set,<br/>an explicit path inside that scope<br/>full: allowed"]
+    RUN["run the tool<br/>a failure is rewritten as an actionable error with a recovery hint"]
+    S1 --> G --> W
+    W -->|yes| WA --> RUN
+    W -->|no| RUN
+  end
+  ESC["if any result looked like a failure,<br/>reasoning effort is raised for the rest of the turn"]
+  NEXT["get_llm_completion for the follow-up reply"]
+  DONE{{"does the reply contain more tool calls?"}}
+  FIN["the final answer is returned"]
+  AGAIN["the next round is handle_tool_call with _depth + 1"]
+  H --> D
+  D -->|yes| STOP
+  D -->|no| PER
+  PER --> ESC --> NEXT --> DONE
+  DONE -->|no| FIN
+  DONE -->|yes| AGAIN
