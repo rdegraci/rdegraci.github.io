@@ -1,0 +1,27 @@
+%% Source for a case-study diagram on the World-Sim page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  LORE[("approved lore in Chroma<br/>BuilderSession.upsert_lore writes lore only,<br/>never SQLite structure")]
+  PROP["propose_rooms, propose_items, propose_npcs, propose_from_brief<br/>build a SeedPlan of create, update and attach operations,<br/>saved as JSON under builder/plans with status draft<br/>a lore key that is not in Chroma becomes a gap on the plan, and nothing is proposed for it"]
+  subgraph LOOK["Inspect the draft (writes nothing)"]
+    direction TB
+    PREV["preview_seed_plan<br/>format_seed_plan_preview prints the plan"]
+    VALCMD["validate_world<br/>live SQLite and Chroma checks: lore keys exist, the key prefix matches the entity kind,<br/>exits and placements point at real rooms<br/>plan checks: every gap is an error, plus the brief limits<br/>(max_rooms, max_items, max_npcs, must_link, must_place, do_not)"]
+  end
+  APPLY["apply_seed_plan"]
+  CONF{{"--yes passed?"}}
+  TYPE{{"after the preview, does the admin type apply?"}}
+  CANCEL["Apply cancelled. Plan remains a draft."]
+  GUARD{{"apply_seed_plan: is the plan a draft,<br/>and does validate_world run again with no errors?"}}
+  REFUSE["ApplyError: nothing is written"]
+  WRITE["SQLite writes in order: rooms, item definitions and placements,<br/>NPCs, exits, lore key references<br/>the plan status becomes applied"]
+  LORE --> PROP
+  PROP --> PREV
+  PROP --> VALCMD
+  PROP --> APPLY --> CONF
+  CONF -->|no| TYPE
+  CONF -->|yes| GUARD
+  TYPE -->|anything else| CANCEL
+  TYPE -->|apply| GUARD
+  GUARD -->|no| REFUSE
+  GUARD -->|yes| WRITE
