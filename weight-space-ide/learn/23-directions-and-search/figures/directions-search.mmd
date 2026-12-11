@@ -1,0 +1,17 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["measure a direction"]
+    direction LR
+    GB["good prompts and bad prompts"] --> MS["measure<br/>mean residual vector at the last token, every layer"] --> DIR["directions/&lt;name&gt;.safetensors<br/>good_mean, bad_mean"]
+  end
+  subgraph S2["search, 100 trials by default"]
+    direction LR
+    AB["ablate_direction or ablate_ara<br/>a candidate weight script"] --> SCR["scores: KeywordRate,<br/>KLDivergence, ResponseLength"] --> TPE["Optuna multivariate TPE<br/>30 startup trials by default"]
+    TPE -->|"next trial's settings"| AB
+  end
+  subgraph S3["choose and apply"]
+    direction LR
+    PF["Pareto front<br/>trials no other trial dominates"] --> AT["apply_trial<br/>through the edit path"]
+  end
+  S1 --> S2 --> S3

@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -299,6 +317,10 @@
         <p>
           In general the <strong>rank</strong> of a matrix is the smallest number of outer products that add up to it, which is also the number of independent directions its rows span. Grokipedia covers <a href="https://grokipedia.com/page/Rank_(linear_algebra)" target="_blank" rel="noopener noreferrer">rank</a>. A <strong>low-rank</strong> matrix of rank <code>r</code> can be stored as <code>A @ B</code> with <code>A</code> of shape <code>[m, r]</code> and <code>B</code> of shape <code>[r, n]</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/outer-product-rank-one.png"><img src="figures/outer-product-rank-one.png" alt="A length-4 vector and a length-5 vector whose outer product is a 4 by 5 matrix of rank one, with every entry filled in as the product of the corresponding components." width="1805" height="808" style="max-width: 902px;" loading="lazy" decoding="async"></a>
+          <figcaption>The outer product of two vectors is a rank-one matrix, so 4 plus 5 numbers describe all 20 entries of a 4 by 5 result.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">
@@ -318,6 +340,10 @@
         <p>
           Keeping only the <code>r</code> largest pieces gives the closest rank-<code>r</code> matrix to the original, measured by the sum of squared differences. Grokipedia covers this in its article on <a href="https://grokipedia.com/page/Low-rank_approximation" target="_blank" rel="noopener noreferrer">low-rank approximation</a>. When a few singular values are much larger than the rest, the matrix is close to low rank, and its large singular vectors show the directions it mostly reads and writes.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/svd-shapes.png"><img src="figures/svd-shapes.png" alt="The shapes of the singular value decomposition of a matrix M into U, a diagonal of singular values and Vh, next to a bar chart of the singular values of a 40 by 30 matrix that is rank 3 plus small noise." width="2452" height="980" style="max-width: 1226px;" loading="lazy" decoding="async"></a>
+          <figcaption>The singular value decomposition writes a matrix as U times a diagonal of singular values times Vh, and the first few singular values often dominate.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s4" class="section">

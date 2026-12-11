@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -307,6 +325,10 @@
         <p>
           Only a few checks can stop an edit. A scope violation, a non-finite value, a non-float tensor and the patch-size limit all refuse it. Failing tests and drift do not, because the report records them and the commit goes ahead. A task's <code>preserve.max_kl</code> is marked in the code as advisory, so exceeding it does not reject a commit. If the model cannot run here, for example while its weights are still on the Hub, the edit is committed and the report says it was not tested.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/edit-path.png"><img src="figures/edit-path.png" alt="A three-row flowchart of the edit path: entry through Session.apply or ROME, checks of scope, floating-point finiteness and the patch size limit that can refuse the edit, and then preflight, evaluation and a commit or a dry-run report." width="2492" height="1960" style="max-width: 1246px;" loading="lazy" decoding="async"></a>
+          <figcaption>Session.commit_deltas drops empty pieces, refuses edits outside the scope or with non-finite values, measures drift and the test suite, and commits a patch unless the call is a dry run.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s3" class="section">

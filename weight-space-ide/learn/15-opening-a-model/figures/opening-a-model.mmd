@@ -1,0 +1,18 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. open: only small files and headers are read"]
+    direction LR
+    OPEN["open a model"] --> KIND{"where are<br/>the files"}
+    KIND -->|"local safetensors"| LF["LocalFile<br/>numpy.memmap, read only"]
+    KIND -->|"Hugging Face Hub"| HUB["open_hf and hub.resolve<br/>config, tokenizer, index"]
+    HUB --> RF["RemoteFile<br/>HTTP Range requests,<br/>header.bin cached"]
+    KIND -->|"GGUF"| GG["open_gguf<br/>packed base decoded on demand"]
+  end
+  subgraph S2["2. read: only the bytes of the region asked for"]
+    direction LR
+    ST["Store<br/>JSON headers in memory"] --> RD["Workspace.read(name, region)<br/>float32 copy of one region"]
+    RD --> C["LRU cache of whole base tensors<br/>WSP_CACHE_MB, 1,500 MB default"]
+    RD --> SL["large walks in slabs of<br/>at most 16 million values"]
+  end
+  S1 --> S2

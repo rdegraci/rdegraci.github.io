@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -326,6 +344,10 @@ for _ in range(max_new_tokens):
     logits = forward(params, cfg, toks[-n_ctx:])[0, -1]   # scores for the next token
     nxt = int(logits.argmax())                            # pick the highest score
     toks.append(nxt)                                      # feed it back in</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/generation-loop.png"><img src="figures/generation-loop.png" alt="Flowchart of the generate loop: prompt text is tokenised to ids, a forward pass produces logits at the last position, a next token is picked by argmax or sampling, the id is appended, and the loop repeats before the new ids are decoded into a reply." width="2190" height="1176" style="max-width: 1095px;" loading="lazy" decoding="async"></a>
+          <figcaption>The generate function in wsp/model.py is a loop around one forward pass that picks a next token, appends it, and runs again on the longer sequence.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s4" class="section">

@@ -1,0 +1,12 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  M["model"] --> B["blocks.3"]
+  B --> AT["blocks.3.attn"]
+  B --> ML["blocks.3.mlp"]
+  AT --> H["blocks.3.attn.head.5<br/>short form L3H5"]
+  AT --> KV["blocks.3.attn.kvgroup.1<br/>heads that share keys and values"]
+  ML --> NS["blocks.3.mlp.neurons.64-127<br/>a run of neurons"]
+  ML --> N["blocks.3.mlp.neuron.17<br/>short form L3N17"]
+  M --> ALL["blocks.*.mlp<br/>every MLP"]
+  M --> GR["group:my-circuit<br/>a saved set of addresses"]

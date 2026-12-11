@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -302,6 +320,10 @@
           <code>Workspace.export</code> writes the edited checkpoint file for file like the original, with one tensor in memory at a time. Untouched tensors are copied as stored bytes, and edited tensors are read with their patches applied and converted back to the checkpoint's dtype. In the browser, the checkpoint export writes into <code>&lt;workspace&gt;/export/&lt;name&gt;/</code> and copies the config and tokenizer files next to the weights.
         </p>
         <pre aria-label="Exporting from the command line"><code style="background: none; padding: 0; color: inherit;">python -m wsp export --model NAME DIRECTORY</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/export-routes.png"><img src="figures/export-routes.png" alt="A flowchart from a workspace of base plus patches to three download routes for project models, other safetensors models and GGUF models, plus the checkpoint, LoRA adapter and standalone GGUF export paths." width="2528" height="1080" style="max-width: 1264px;" loading="lazy" decoding="async"></a>
+          <figcaption>An edit leaves the IDE as a whole checkpoint, a patch file, a companion GGUF bundle, a LoRA adapter or a requantized GGUF, depending on the model and the export path.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s3" class="section">

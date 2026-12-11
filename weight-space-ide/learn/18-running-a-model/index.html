@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -326,6 +344,10 @@
         <p>
           In bfloat16 or float16 the runner keeps the weight of each <code>nn.Linear</code> layer untouched and adds the edit on a float32 side path, computing the base output, upcasting it, and adding <code>x @ delta.T</code> in float32. The table <code>APPLY</code> sets this per dtype, and <code>WSP_PATCH_APPLY</code> can override it for comparisons. <code>wsp/overlay.py</code> holds the shared code for that side path.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/runner-variants.png"><img src="figures/runner-variants.png" alt="A three-row flowchart: the base, current and candidate weight variants, the FunctionalRunner, HFRunner and GGUFRunner, and the shared hook points that produce logits, activations and text." width="1918" height="1170" style="max-width: 959px;" loading="lazy" decoding="async"></a>
+          <figcaption>A run chooses a weight variant, the workspace runner performs the forward pass, and every runner exposes the same hook points.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s5" class="section">

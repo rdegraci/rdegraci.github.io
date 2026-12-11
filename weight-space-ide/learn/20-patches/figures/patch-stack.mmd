@@ -1,0 +1,15 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  BASE["base checkpoint<br/>never rewritten"] --> SUM(("+"))
+  P1["patch 1, strength 1.0<br/>block piece"] --> SUM
+  P2["patch 2, strength 0.5<br/>low-rank A @ B"] --> SUM
+  P3["patch 3, disabled"] -.-> SUM
+  SUM --> CUR["current weights"]
+  CUR --> RD["Workspace.read applies<br/>the patches that touch a region"]
+  subgraph DISK["patches/ on disk"]
+    direction TB
+    J["&lt;id&gt;.json: message, strength,<br/>tests, drift, piece index"]
+    S["&lt;id&gt;.safetensors: p0.v,<br/>p0.A, p0.B, p0.c"]
+  end
+  P1 --- DISK

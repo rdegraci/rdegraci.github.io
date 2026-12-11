@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -337,6 +355,10 @@
         <p>
           A search is stored in <code>directions/searches/&lt;name&gt;/</code> with <code>search.json</code>, the measurement as it was, and one record per trial in <code>trials/</code>. A stopped search resumes by replaying the finished trials into a fresh sampler, three failed trials in a row end a run, and only one search runs per workspace at a time. A search never commits anything except through <code>apply_trial</code>, which commits the trial you pick through <code>Session.apply</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/directions-search.png"><img src="figures/directions-search.png" alt="A three-row flowchart: measuring good and bad prompt means into a directions file, searching with Optuna TPE over ablate trials scored by KeywordRate, KLDivergence and ResponseLength, and applying a trial from the Pareto front." width="1870" height="1272" style="max-width: 935px;" loading="lazy" decoding="async"></a>
+          <figcaption>A measured behaviour direction becomes a search over ablation settings, and apply_trial commits a chosen trial through the same edit path as a hand-written script.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s6" class="section">

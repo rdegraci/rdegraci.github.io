@@ -1,0 +1,18 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["prepare the input"]
+    direction LR
+    P["prompt text"] --> T["tokenizer encode"] --> IDS["token ids, toks"]
+  end
+  subgraph S2["the generation loop in generate(), repeated max_new_tokens times"]
+    direction LR
+    F["forward(params, cfg, toks[-n_ctx:])<br/>one forward pass"] --> LG["logits at the last position<br/>one score per vocabulary entry"]
+    LG --> PICK["pick the next token<br/>argmax, or sample"] --> APP["toks.append(nxt)"]
+    APP -->|"run again on the longer sequence"| F
+  end
+  subgraph S3["finish"]
+    direction LR
+    OUT["decode the new ids into the reply"]
+  end
+  S1 --> S2 --> S3

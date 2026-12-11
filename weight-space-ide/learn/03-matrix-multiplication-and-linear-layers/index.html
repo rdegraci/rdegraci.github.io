@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -303,6 +321,10 @@ for (int j = 0; j &lt; m; j++) {
         <p>
           Multiplying a matrix of shape <code>[t, n]</code> by one of shape <code>[n, m]</code> is the same loop run once for each of the <code>t</code> rows, so it costs <code>t * n * m</code> multiply-adds. When a model processes a sequence of <code>t</code> tokens at once, each token's vector is one row, and the whole sequence goes through the weight matrix in one product. Running several independent sequences together adds another leading axis called the <strong>batch</strong> axis, which is why tensors inside <code>wsp/model.py</code> have shapes such as <code>[batch, pos, d_model]</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/vector-matrix-product.png"><img src="figures/vector-matrix-product.png" alt="A length-4 vector multiplied by a 4 by 3 matrix to produce a length-3 result, with the middle column of the matrix and the middle output highlighted and the corresponding dot product written out." width="1805" height="777" style="max-width: 902px;" loading="lazy" decoding="async"></a>
+          <figcaption>Each output of a vector-matrix product is the dot product of the input with one column of the matrix, which is the inner loop of the product.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">

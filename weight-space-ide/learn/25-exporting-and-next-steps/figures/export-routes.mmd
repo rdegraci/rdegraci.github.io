@@ -1,0 +1,10 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  WS["workspace: base + patches"] --> Q{"what kind of model"}
+  Q -->|"project model"| FULL["whole edited checkpoint<br/>Workspace.export"]
+  Q -->|"other safetensors model"| PATCH["patch.safetensors<br/>changed tensors only, Workspace.export_patch"]
+  Q -->|"GGUF model"| COMP["companion .wsppatch.zip<br/>GGUF left untouched, wsp/companion.py"]
+  WS --> CKPT["checkpoint export<br/>&lt;workspace&gt;/export/&lt;name&gt;/"]
+  WS --> LORA["PEFT LoRA adapter<br/>wsp/adapter_export.py"]
+  WS --> GGUF["standalone GGUF<br/>scripts/quantized_export.py, requantizes edited rows"]

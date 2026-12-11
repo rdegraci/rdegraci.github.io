@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -321,6 +339,10 @@ probabilities = [0.659, 0.242, 0.099]     (each exp divided by the sum)</code></
         <p>
           <code>generate</code> in <code>wsp/model.py</code> implements exactly these rules. A temperature of 0 or less means greedy decoding, any positive temperature means sampling, and a positive <code>top_k</code> masks everything below the k-th largest logit. The Hugging Face runner passes the same settings to the library's own <code>generate</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/softmax-temperature.png"><img src="figures/softmax-temperature.png" alt="Four bar charts: raw logits of 2.0, 1.0 and 0.1, then the softmax of those logits at temperatures 0.5, 1.0 and 2.0, showing a sharper distribution at 0.5 and a flatter one at 2.0." width="2430" height="788" style="max-width: 1215px;" loading="lazy" decoding="async"></a>
+          <figcaption>Softmax turns logits into a probability distribution, and dividing the logits by a temperature before softmax sharpens or flattens that distribution.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s4" class="section">

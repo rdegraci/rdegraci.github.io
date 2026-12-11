@@ -1,0 +1,20 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph WO["weight-only views, nothing is run"]
+    direction TB
+    HC["head_card: QK and OV circuits"]
+    NC["neuron_card: read and write vectors"]
+    SV["svd_view: singular values"]
+    DT["direction_tokens: a direction as tokens"]
+    AW["atlas weights stage"]
+  end
+  subgraph AV["activation views, the model runs"]
+    direction TB
+    TR["trace: patterns, logit lens, DLA"]
+    PT["patching: clean and corrupted prompts"]
+    AS["ablation_scan: loss change per unit"]
+    PR["probes: neuron activations"]
+    AO["atlas observed stage"]
+  end
+  WO -->|"check a hypothesis"| AV

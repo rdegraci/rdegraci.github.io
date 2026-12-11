@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -304,6 +322,10 @@
         <p>
           A <code>Store</code> in <code>wsp/store.py</code> opens each file and reads only its JSON header, which is a few kilobytes per file however large the model is. From then on <code>store.read(name, region)</code> touches only the bytes of that region and returns them as float32. A region has one entry per axis, either an integer that drops the axis or a range that keeps it, and <code>norm_index</code> turns ordinary Python indexing into that form.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/opening-a-model.png"><img src="figures/opening-a-model.png" alt="A two-row flowchart: opening a model reads only small files and headers from a local file, the Hub or a GGUF, and Workspace.read then returns a float32 copy of one region, with an LRU cache and slab walks for large tensors." width="2316" height="1456" style="max-width: 1158px;" loading="lazy" decoding="async"></a>
+          <figcaption>Opening a model reads only headers and small files, and Workspace.read later touches only the bytes of the region that was asked for.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s3" class="section">

@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -296,6 +314,10 @@
         <p>
           The bundled <code>facts</code> model uses a word-level vocabulary of 50 symbols. They are <code>&lt;bos&gt;</code>, a full stop, 24 names such as Alice and Bob, the words of three relations such as "lives in" and "likes", and the objects such as Paris and tea. Its tokenizer splits text on spaces, so "Alice lives in" becomes three token ids. The <code>shakespeare-char</code> model is character-level instead, so each character is a token.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/text-to-token-ids.png"><img src="figures/text-to-token-ids.png" alt="The six tokens of the sentence Alice lives in Paris ., including a leading beginning-of-sequence token, each mapped by an arrow to its integer id in the facts model vocabulary." width="1805" height="700" style="max-width: 902px;" loading="lazy" decoding="async"></a>
+          <figcaption>The facts model tokenizer splits on spaces and looks each word up in a vocabulary of 50 symbols that build_facts in wsp/zoo.py builds.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">

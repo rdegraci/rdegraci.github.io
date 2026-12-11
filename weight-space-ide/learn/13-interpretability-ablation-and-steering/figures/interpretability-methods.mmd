@@ -1,0 +1,21 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph CH["experiments that change the forward pass"]
+    direction LR
+    AB["ablation<br/>set a head or MLP output to zero"]
+    PA["activation patching<br/>copy an activation from a clean run"]
+    ST["steering<br/>add a vector at a hook"]
+    AB ~~~ PA ~~~ ST
+  end
+  subgraph RUN["one forward pass on a prompt"]
+    direction LR
+    E["embedding"] --> H1["each head and MLP<br/>adds its output"] --> RS["residual stream<br/>after each layer"] --> U["final norm and W_U<br/>logits"]
+  end
+  subgraph RD["experiments that read the forward pass"]
+    direction LR
+    LL["logit lens<br/>final norm and W_U applied after an earlier layer"]
+    DLA["direct logit attribution<br/>each output dotted with a token's column of W_U"]
+    LL ~~~ DLA
+  end
+  CH --> RUN --> RD

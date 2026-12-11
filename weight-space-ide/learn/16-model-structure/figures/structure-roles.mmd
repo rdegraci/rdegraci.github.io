@@ -1,0 +1,13 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph CK["checkpoint tensor names"]
+    direction TB
+    G2["GPT-2: h.0.attn.c_attn<br/>query, key and value fused"]
+    LL["llama-like: self_attn.q_proj, k_proj, v_proj, o_proj<br/>mlp.gate_proj, up_proj, down_proj"]
+    P3["Phi-3: qkv_proj, gate_up_proj"]
+  end
+  CK --> AR["wsp/arch.py<br/>Structure: a list of parts with roles"]
+  AR --> SE["wsp/semantic.py<br/>Semantic: one canonical layout<br/>W_Q [d_model, d_head], W_out [neuron, d_model]"]
+  SE --> HI["wsp/hierarchy.py<br/>model, section, block, component,<br/>unit group, unit, tensor"]
+  SE --> WS["weight scripts, cards, chunks"]

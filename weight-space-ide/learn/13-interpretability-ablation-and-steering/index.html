@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -331,6 +349,10 @@
         <p>
           <code>wsp/analysis.py</code> holds the weight-only views and the activation views (<code>trace</code>, <code>patching</code>, <code>ablation_scan</code>), <code>wsp/steering.py</code> applies steering specifications through hooks, and <code>wsp/directions.py</code> measures behaviour directions and removes them with the weight-script function <code>ablate_direction</code>. Lessons 19 and 23 describe how to use them.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/interpretability-methods.png"><img src="figures/interpretability-methods.png" alt="A three-row flowchart: experiments that change a forward pass, the forward pass itself from embedding to logits, and experiments that read the residual stream with the logit lens or direct logit attribution." width="1754" height="1170" style="max-width: 877px;" loading="lazy" decoding="async"></a>
+          <figcaption>Ablation, patching and steering change a forward pass, and the logit lens and direct logit attribution read the residual stream without changing the weights.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="terms" class="section">

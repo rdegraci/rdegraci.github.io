@@ -1,0 +1,19 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. parse and walk"]
+    direction LR
+    SRC["weight script source"] --> AST["abstract syntax tree"] --> IN["Interp walks the tree<br/>MAX_STEPS 3,000,000"]
+  end
+  subgraph S2["2. each statement reads views and records deltas"]
+    direction LR
+    VW["a view such as neuron(0, 12).w_out<br/>read through Workspace.read"]
+    AS["assignment to a view<br/>Interp.write: delta = new - current,<br/>a block piece"]
+    LR["rank1, lowrank_add, orthogonalize<br/>low-rank pieces, factors stored"]
+    VW ~~~ AS ~~~ LR
+  end
+  subgraph S3["3. hand the pieces to the edit path"]
+    direction LR
+    PCS["pieces for every touched tensor"] --> CD["Session.commit_deltas"]
+  end
+  S1 --> S2 --> S3

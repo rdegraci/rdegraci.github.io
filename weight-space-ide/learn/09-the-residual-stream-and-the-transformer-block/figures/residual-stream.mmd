@@ -1,0 +1,20 @@
+%% Source for a diagram in the Weight Space IDE learning path. Render with: mmdc -c ../../mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["input"]
+    direction LR
+    E["W_E[tokens] + W_pos[:T]<br/>embedding plus position"]
+  end
+  subgraph B0["one transformer block, repeated n_layers times"]
+    direction LR
+    R0(("resid_pre")) --> LN1["ln1"] --> AT["attention"] --> A1(("+"))
+    R0 --> A1
+    A1 --> MID(("resid_mid")) --> LN2["ln2"] --> ML["MLP"] --> A2(("+"))
+    MID --> A2
+    A2 --> R1(("resid_post"))
+  end
+  subgraph S3["output"]
+    direction LR
+    LNF["ln_final"] --> WU["@ W_U + b_U"] --> LOG["logits [pos, d_vocab]"]
+  end
+  S1 --> B0 --> S3

@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -296,6 +314,10 @@
         <p>
           The length of that vector is the model's <strong>hidden size</strong>, written <code>d_model</code> in the app. Every position in the sequence carries a vector of this length through the whole model. The <code>facts</code> model has a hidden size of 64, so its embedding matrix has shape <code>[50, 64]</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/embedding-lookup.png"><img src="figures/embedding-lookup.png" alt="An embedding matrix W_E with a few vocabulary rows labelled, the Alice row highlighted, and an arrow pointing to a vector of length d_model that is that row." width="1825" height="870" style="max-width: 912px;" loading="lazy" decoding="async"></a>
+          <figcaption>Looking up a token is indexing a row of the embedding matrix W_E, which is what forward does with p["embed.W_E"][tokens].</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s2" class="section">

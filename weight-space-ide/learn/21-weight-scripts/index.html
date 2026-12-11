@@ -263,6 +263,24 @@
     h1, h2, h3, h4, h5, h6 {
       letter-spacing: 0;
     }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
   </style>
 </head>
 <body>
@@ -336,6 +354,10 @@ rank1(mlp(2).W_out, k, v)               # W_out += outer(k, v), stored as two ve
         <p>
           <code>FUNCTION_DOC</code> in the same file is the full reference that the programmer model is shown. It also lists vocabulary helpers (<code>tok</code>, <code>E</code>, <code>U</code>), vector and linear-algebra functions (<code>unit</code>, <code>proj</code>, <code>svd</code>, <code>lowrank</code>), and edit functions such as <code>revert</code>, <code>copy_head</code>, <code>scale_neurons</code> and <code>ablate_direction</code>.
         </p>
+        <figure class="lesson-figure">
+          <a href="figures/script-to-pieces.png"><img src="figures/script-to-pieces.png" alt="A three-row flowchart from a weight script through its abstract syntax tree and the interpreter to the assignment and low-rank helpers that record delta pieces, which then go to Session.commit_deltas." width="1928" height="1074" style="max-width: 964px;" loading="lazy" decoding="async"></a>
+          <figcaption>Interp walks a weight script's syntax tree, records every assignment as a delta piece, and hands the pieces to Session.commit_deltas.</figcaption>
+        </figure>
       </div>
     </section>
     <section id="s5" class="section">
