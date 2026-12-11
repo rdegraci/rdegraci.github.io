@@ -356,7 +356,7 @@ logits = layer_norm_final(x) @ W_U + b_U</code></pre>
           A <strong>hook</strong> is a named point in the forward pass where code can read an activation or replace it. In <code>forward</code>, every intermediate value passes through a small <code>hook(x, name)</code> function, which can record the value or swap in a different one. Hooks are how the app reads activations, steers a model and patches activations without changing any weights.
         </p>
         <p>
-          Both runners in <code>wsp/runner.py</code> expose the same hook names for every architecture. <code>blocks.L.hook_resid_pre</code> and <code>blocks.L.hook_resid_post</code> are the residual stream before and after layer <code>L</code>. <code>blocks.L.hook_attn_out</code> and <code>blocks.L.hook_mlp_out</code> are what each sublayer adds. <code>blocks.L.attn.hook_z</code> is each head's mixed values, <code>blocks.L.attn.hook_pattern</code> is the attention pattern, and <code>blocks.L.mlp.hook_post</code> is the neuron activations.
+          Both runners in <code>wsp/runner.py</code> expose the same hook names for every architecture. <code>blocks.L.hook_resid_pre</code> and <code>blocks.L.hook_resid_post</code> are the residual stream before and after layer <code>L</code>. <code>blocks.L.hook_attn_out</code> and <code>blocks.L.hook_mlp_out</code> are what each sublayer adds. <code>blocks.L.attn.hook_z</code> is each head's mixed values, <code>blocks.L.attn.hook_pattern</code> is the attention pattern, and <code>blocks.L.mlp.hook_post</code> is the neuron activations. The project's own <code>forward</code> also records <code>blocks.L.hook_resid_mid</code>, which is the residual stream after the attention output has been added and before the second layer norm and the MLP read it. That hook appears only in layers that have an MLP.
         </p>
       </div>
     </section>
@@ -385,6 +385,7 @@ logits = layer_norm_final(x) @ W_U + b_U</code></pre>
           <li><a href="/weight-space-ide/learn/glossary/#transformer">Transformer</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#decoder-only">Decoder-only transformer</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#hook">Hook</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#resid-mid">hook_resid_mid</a></li>
         </ul>
       </div>
     </section>
