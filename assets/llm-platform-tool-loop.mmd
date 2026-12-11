@@ -1,0 +1,27 @@
+%% Source for a case-study diagram on the llm-platform page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  Q["runtime.query(user_prompt)<br/>emits turn.start and appends the user message"]
+  C["_complete<br/>compactor.compact(messages), then the completion function<br/>with model, messages and tool schemas<br/>(limited by completion_timeout)"]
+  D{{"does the reply contain tool calls?"}}
+  ANS["append the assistant message<br/>return its content, emits turn.end"]
+  H["_handle_tool_calls<br/>append the assistant message with its tool calls"]
+  CAP{{"depth has reached<br/>max_tool_call_depth?"}}
+  WARN["append the depth warning as a tool message for each call<br/>no tool runs<br/>return the warning text"]
+  subgraph EACH["for each tool call"]
+    direction LR
+    P["parse the JSON arguments<br/>emit tool.call"]
+    K{{"is the tool name<br/>in the executor?"}}
+    UNK["result is an Unknown tool message<br/>that lists the available tools"]
+    RUN["run_with_timeout(execute, tool_timeout)<br/>a timeout or exception becomes the result text"]
+    APP["emit tool.result<br/>append a tool message with the result"]
+    P --> K
+    K -->|no| UNK --> APP
+    K -->|yes| RUN --> APP
+  end
+  Q --> C --> D
+  D -->|no| ANS
+  D -->|yes| H --> CAP
+  CAP -->|yes| WARN
+  CAP -->|no| P
+  APP -->|"_complete again, depth + 1"| C
