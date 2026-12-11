@@ -330,6 +330,18 @@
           When assist is on, the model may propose an exploration plan, draft advisory wording, or emit optional <code>llm.proposed_candidate</code> items, but it never changes severity, confidence, or proof tier. Proposed candidates never fail Core severity gates on their own, and offline wins over <code>--llm-enabled</code>. Severity and proof have to come from the deterministic engine, or CI stops meaning anything. I made offline win over the flag so habit cannot turn the gate into an online call. The model can help me look, but it cannot rewrite the grade, and that comes from respect for what a gate has to mean more than from distrust of the model.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/ultra-trace-assist-gate-split.png"
+            alt="Flowchart of the ultra-trace analyze and explore commands. Both build their configuration through one path, the explore profile turns the LLM assist on, the engine produces findings with the LLM limited to advisory text, and exit codes are decided by health failures first and findings second."
+            width="3040"
+            height="1762"
+            loading="lazy">
+          <figcaption>
+            The two commands share one scan path, and the LLM session can add wording and candidate findings but cannot change the severity, confidence, or proof tier that the analyzer assigned.
+          </figcaption>
+        </figure>
+
         <h3>3. Proofs and privacy are engineered into the product.</h3>
         <p>
           High findings get a proof tier, which is one of runnable scaffold, repro steps, path witness, or unsupported. Keys stay in the appdir <code>.env</code>, <code>offline</code> blocks the network and forces the LLM off, and redacted and full-assist sanitize outbound text. Toolchain pins, drift checks, and SARIF support a Mac fleet and Code Scanning. If a finding can fail a build, I want a path I can inspect offline, and proof tiers let me answer why a build failed without relying on a hunch. The privacy modes exist so assist never sends more code than the chosen mode allows, and keeping keys in the appdir stops YAML from turning into a secret store. Pins and SARIF are there for operators who have to run this on a fleet rather than for a one-off demo, which is why I built them into the product and did not leave them as afterthoughts in the docs. The offline path matters most, because trust in a gate starts there.
