@@ -319,6 +319,18 @@
           The agent inspects, makes one change, and calls <code>request_train</code>, which writes a pending proposal. I review it and then run <code>maximus train</code> myself, so the human owns train and any cloud spend. I was counting on that gate holding when the agent gets eager, because the failure I care about is unsupervised compute I meant to approve. The default path has no autonomous multi-train loops.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/maximus-train-gate.png"
+            alt="Flowchart of the Maximus train gate. The agent can only call request_train, which writes pending_train.md, the MCP train tool is refused while approval is required, and the human runs maximus train under a run lock."
+            width="1490"
+            height="2544"
+            loading="lazy">
+          <figcaption>
+            The agent asks for training by writing <code>pending_train.md</code>, the MCP <code>train</code> tool refuses to run while approval is required, and only the human CLI command starts a run under a lock file.
+          </figcaption>
+        </figure>
+
         <h3>2. MCP is for grunt work, not for burning GPUs.</h3>
 <p>
           Status, logs, scoped file I/O, eval, submit prep, and diagnose are agent tools. Train is gated, and per competition, eval can be locked down too if it is expensive. The agent edits only <code>allowed_edit_globs</code>, one change per cycle. The bet was that scoped tools let the agent improve things without owning the spend. If train rode the same MCP path as status, I could no longer trust the harness with a GPU bill.
@@ -328,6 +340,18 @@
 <p>
           Eval has to leave <code>artifacts/metrics.json</code> with a numeric <code>metric</code>, and soft or partial parses fail. Successful runs land in the experiment log, so the next propose step has evidence to work from and I am not copying chat scrollback by hand. The log has to be something a peer can read later, because if the metric is fuzzy, the improve step is guessing.
         </p>
+
+        <figure class="proof-figure">
+          <img
+            src="../assets/maximus-eval-log.png"
+            alt="Flowchart of Maximus eval. The eval command runs and must exit with zero, read_metrics validates artifacts/metrics.json, and a valid result is appended to history.jsonl and log.md before best_metric reads the best score."
+            width="1872"
+            height="3060"
+            loading="lazy">
+          <figcaption>
+            An eval counts only when the command exits cleanly and <code>metrics.json</code> passes validation, and then the result is appended to <code>history.jsonl</code> and <code>log.md</code>, where the best score is computed.
+          </figcaption>
+        </figure>
 
       </div>
     </section>
