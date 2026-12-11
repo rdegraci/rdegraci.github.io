@@ -1,0 +1,37 @@
+%% Source for a case-study diagram on the Greenfield page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph G["1. Gate in run_implementation_unit"]
+    direction LR
+    DEP["depends_on units<br/>must all be complete"]
+    RETRY["assert_retry_allowed<br/>unit is not complete or blocked,<br/>attempts are below the limit (default 2),<br/>last failure was retryable"]
+    DEP --> RETRY
+    DEP -.-> X1["stop: Missing prerequisite"]
+    RETRY -.-> X2["stop: Retry refused"]
+  end
+  subgraph W["2. Generate one unit"]
+    direction LR
+    PROG["status becomes in_progress"]
+    CTX["gather_unit_context<br/>writes the context bundle"]
+    REP["resolve_repair_context<br/>adds the last failed report to the prompt<br/>when that failure was retryable"]
+    GEN["run_bounded_codegen<br/>writes the unit files"]
+    PROG --> CTX --> REP --> GEN
+  end
+  subgraph V["3. verify_implementation_unit"]
+    direction LR
+    SCOPE["file_scope<br/>touched files stay inside<br/>target_files and required_tests"]
+    SYM["declared_symbols<br/>each symbol is defined in a target file"]
+    CMDS["configured commands<br/>pytest by default"]
+    REPORT["VerificationReport saved in<br/>.greenfield/verification/"]
+    SCOPE --> SYM --> CMDS --> REPORT
+  end
+  subgraph R["4. Unit status after the report"]
+    direction LR
+    DONE["complete<br/>all checks passed"]
+    AGAIN["in_progress<br/>retryable failure, attempts remain"]
+    BLOCKED["blocked<br/>scope failure, or attempts used up"]
+  end
+  G --> W --> V
+  REPORT --> DONE
+  REPORT --> AGAIN
+  REPORT --> BLOCKED
