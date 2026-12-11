@@ -370,7 +370,7 @@
 
         <h3>3. Commands live in a registry instead of a growing REPL.</h3>
         <p>
-          Commands sit in categories (Lore / Characters / System), and help is generated from the registry. I kept one handler per file and left deprecated modules unregistered. Adding a command means registering it rather than adding another <code>if</code> to a mega-loop, so help stays accurate without me rewriting it by hand. I expected future me (and anyone reading the repo) to judge the CLI by whether help stays true as the list grows. The demo on tape is slightly ahead of the public repo (<code>chat_to</code> / <code>chat_with</code> / <code>reset_chat</code> versus the published <code>chat_as</code>). I leave that gap visible on purpose, because hiding it would make the story cleaner than the code.
+          Commands sit in categories (Lore / Characters / System), and help is generated from the registry. I kept one handler per file and left deprecated modules unregistered. Adding a command means registering it rather than adding another <code>if</code> to a mega-loop, so help stays accurate without me rewriting it by hand. I expected future me (and anyone reading the repo) to judge the CLI by whether help stays true as the list grows. The Characters category lists <code>chat_to</code>, <code>chat_with</code>, and <code>reset_chat</code>, and each one resolves the name against the characters found in the lore before it does anything. <code>chat_to</code> sends one message to a character and prints the reply, <code>chat_with</code> opens a conversation that lasts until I type <code>end_chat</code>, and <code>reset_chat</code> clears that character&#x27;s saved messages while keeping the session.
         </p>
 
       </div>
