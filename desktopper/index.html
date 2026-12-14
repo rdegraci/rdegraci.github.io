@@ -288,7 +288,7 @@
           Day to day, I wanted to spin up a work dashboard fast, with real CRUD on resources I would actually use, without hand-building every screen or handing the whole stack to a model.
         </p>
 <p>
-          A local macOS app was enough for that. In Ops I say what should change, and the model answers with an additive schema diff in JSON instead of a pile of markup. Python checks the diff and applies it to SQLite, and Safari then shows lists, forms, and layouts from that schema. The model never writes HTML, JavaScript, or SQL.
+          A local macOS app was enough for that. In Ops I say what should change, and the model answers with a schema diff in JSON instead of a pile of markup. The diff mostly adds tables, columns, and screens, but it can also carry <code>remove_columns</code>, which drops a user column from SQLite together with its stored values, while system columns and table drops or renames are refused. Python checks the diff and applies it to SQLite, and Safari then shows lists, forms, and layouts from that schema. The model never writes HTML, JavaScript, or SQL.
         </p>
       </div>
     </section>
@@ -358,7 +358,7 @@
             height="5664"
             loading="lazy">
           <figcaption>
-            In the runtime map, Ops intent goes to the LLM for an additive schema diff, and Python validates it and applies it to SQLite under Application Support. Home loads a frozen Safari shell and renders lists, forms, and layouts from that schema. At no point does the model write HTML, JavaScript, or SQL.
+            In the runtime map, Ops intent goes to the LLM for a schema diff, and Python validates it and applies it to SQLite under Application Support. Home loads a frozen Safari shell and renders lists, forms, and layouts from that schema. At no point does the model write HTML, JavaScript, or SQL.
           </figcaption>
         </figure>
 
