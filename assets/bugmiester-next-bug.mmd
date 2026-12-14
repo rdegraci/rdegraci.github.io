@@ -1,0 +1,31 @@
+%% Source for a case-study diagram on the Bugmiester page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph A["1. Band for this bug (senior_mix, 10 bug round)"]
+    direction TB
+    NB["RoundStore.next_bug<br/>the previous bug must be answered<br/>and the round not complete"]
+    MISSES["count_cluster_misses<br/>clear misses in the isolation cluster inside the Common window<br/>(wrong, give up, or partial that was not upgraded)"]
+    DELAY["compute_gnarly_delay<br/>once misses reach miss_threshold (default 2),<br/>one reserved Gnarly slot becomes a Common slot<br/>(max_delayed_gnarly defaults to 1,<br/>and at least one Gnarly slot stays)"]
+    BAND["adaptive_phase<br/>first 2 bugs Simple, last 2 Gnarly (1 when delayed),<br/>the rest Common"]
+    NB --> MISSES --> DELAY --> BAND
+  end
+  subgraph B["2. Seed and avoid list"]
+    direction TB
+    PICK["pick_seed<br/>an unused scenario seed in the band<br/>each category stays under<br/>max_category_repeats (default 1)"]
+    AVOID["build_avoid_list<br/>the last 20 bugs from the round history"]
+    PICK --> AVOID
+  end
+  subgraph C["3. generate_with_freshness"]
+    direction TB
+    GEN["generate with the seed and the avoid list<br/>one attempt of max_generate_attempts (default 2)"]
+    OK{{"parsed, and similarity to every<br/>avoid entry below 0.72?"}}
+    RETRY["a parse failure or a near duplicate uses up the attempt<br/>a near duplicate is added to the avoid list"]
+    FALL["canned fallback snippet for that seed<br/>the bug is marked degraded"]
+    STORE["_store_generated keeps the summary, keywords and category<br/>on the server, and the response carries the code,<br/>difficulty label and adaptation hint, not the answer key"]
+    GEN --> OK
+    OK -->|yes| STORE
+    OK -->|no| RETRY
+    RETRY -->|attempts left| GEN
+    RETRY -->|attempts used up| FALL --> STORE
+  end
+  A --> B --> C

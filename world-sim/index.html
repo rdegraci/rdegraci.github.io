@@ -335,6 +335,18 @@
           SQLite holds users, characters, rooms, items, NPCs, sessions, relationships, runtime state, and lore-key references. ChromaDB holds canonical lore text (system, room, item, NPC). Play-tool mutations and authoritative structured reads go through <code>WorldAuthority</code> (SQLite-backed via <code>WorldStore</code> today). I was counting on that split so a narration pass cannot invent durable layout unnoticed, and so lore can be revised without rewriting every row that points at a key. The grounding hierarchy runs from system to room to item to NPC to mutable runtime on purpose.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/world-sim-play-turn.png"
+            alt="Flowchart of a World-Sim play turn. Plain movement commands skip the model, other actions get context built from SQLite first and then lore, tool calls go through WorldAuthority behind a serial lock and resource claims, and the reply is built from the tool results."
+            width="2144"
+            height="4006"
+            loading="lazy">
+          <figcaption>
+            A play turn builds its context from SQLite before lore, and the model can change the world only through tools that run inside <code>WorldAuthority</code> under a single mutation lock.
+          </figcaption>
+        </figure>
+
         <h3>2. Play, edit, and chat stay separate modes.</h3>
 <p>
           <code>play_mode</code> is normal grounded gameplay. <code>edit_mode</code> is admin-only constrained canon management, including draft create/revise paths that wait on <code>approve_draft</code>. <code>chat_mode</code> is admin-only sandboxed NPC conversation and is intended to stay non-canonical, so it should not mutate world state or persistent NPC memory. In-play Player Chat (<code>talk to</code> / <code>end_chat</code>) is conversation-only for a present NPC, with exclusive leases under contested co-op. The mode boundaries are there to keep rehearsal and canon edits from leaking into play state, because mixing those surfaces is how worlds lose integrity.
@@ -344,6 +356,18 @@
 <p>
           <code>world-builder</code> shares the same appdir, config, SQLite, and Chroma store, and it seeds and validates structure from approved lore. Proposals stay drafts until you explicitly <code>apply_seed_plan</code>. You preview and validate first, and apply asks you to type <code>apply</code> or pass <code>--yes</code>. Briefs supply intent and never become silent canon, and if named lore keys are missing, Builder fails closed. The bet was that unsupervised structure writes belong in an experiment (Exp-007) and stay out of the MVP. Play narration never creates rooms, and only stub realize (when dynamic expansion is on) or Builder apply writes structure.
         </p>
+
+        <figure class="proof-figure">
+          <img
+            src="../assets/world-sim-builder-apply-gate.png"
+            alt="Flowchart of the World-Sim Builder apply gate. Proposals become a draft plan with gaps for missing lore, preview and validate inspect it without writing, and apply asks for confirmation, checks the draft status, validates again and only then writes SQLite."
+            width="2502"
+            height="3512"
+            loading="lazy">
+          <figcaption>
+            Builder plans stay drafts until an admin runs <code>apply_seed_plan</code>, which asks for confirmation unless <code>--yes</code> is passed and then validates the plan again before it writes to SQLite.
+          </figcaption>
+        </figure>
 
       </div>
     </section>

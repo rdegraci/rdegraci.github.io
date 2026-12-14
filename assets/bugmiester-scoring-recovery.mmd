@@ -1,0 +1,36 @@
+%% Source for a case-study diagram on the Bugmiester page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  SUB["POST /api/round/submit<br/>RoundStore.submit checks that the round is open and the snippet is the pending one"]
+  GU{{"is_give_up_answer?<br/>an exact phrase such as idk, no idea, pass, skip or ?"}}
+  ZERO["0 points, no judge call"]
+  KW["score_keyword: keyword_match_tier<br/>against the stored keywords, bug category and summary tokens"]
+  T{{"tier"}}
+  STR["strong<br/>full points (10 by default), feedback Yes."]
+  WEAK["weak<br/>half points, feedback Partially correct."]
+  MISS["miss"]
+  JUDGE["score_answer calls the judge once<br/>(max_judge_calls_per_submit, default 1)<br/>a correct, partial or wrong verdict maps to full, half or 0 points<br/>a low confidence miss can be softened to partial"]
+  PART{{"partial result, recovery enabled,<br/>and options could be built?"}}
+  DONE["round score updated<br/>the response includes the expected summary"]
+  subgraph REC["recovery quiz"]
+    direction TB
+    OPT["_build_recovery_options<br/>the real summary plus distractors from the LLM, filtered for paraphrases,<br/>topped up from the seed bank, shuffled (4 choices by default)"]
+    HID["the response and feedback leave out the expected summary<br/>and no option is marked correct<br/>the round cannot complete while a quiz is open"]
+    PICK{{"POST /api/round/recover"}}
+    UP["the correct option: points raised to full, feedback Yes."]
+    WR["a wrong option: partial credit kept, feedback Not quite."]
+    SK["no option: partial credit kept"]
+    OPT --> HID --> PICK
+    PICK --> UP
+    PICK --> WR
+    PICK --> SK
+  end
+  SUB --> GU
+  GU -->|yes| ZERO
+  GU -->|no| KW --> T
+  T -->|strong| STR --> DONE
+  T -->|weak, with partial credit on| WEAK --> PART
+  T -->|weak, with partial credit off| JUDGE
+  T -->|miss| MISS --> JUDGE --> PART
+  PART -->|no| DONE
+  PART -->|yes| OPT

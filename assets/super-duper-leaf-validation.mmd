@@ -1,0 +1,28 @@
+%% Source for a case-study diagram on the super-duper page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  START["fulfill_subtask_autonomous(leaf)<br/>an empty leaf description marks the leaf failed"]
+  GEN["retrieve_semantic_context from ChromaDB,<br/>build the workspace context,<br/>llm_completion for the artifact (purpose codegen)"]
+  EMPTY{{"is the artifact empty?"}}
+  WRITE["write the artifact to the workspace<br/>run the READ, RUN and PATCH requests the reply contained"]
+  subgraph CHEAP["validate_artifact: cheap local gates first, no model call"]
+    direction TB
+    C1["FILE header present, body not a placeholder or too short"]
+    C2["no failed tool result"]
+    C3["Python parses with ast, JSON parses with json.loads"]
+    C4["workspace compileall passes, then the import check passes<br/>(both on by default in app.yaml.example)"]
+    C1 --> C2 --> C3 --> C4
+  end
+  LLMV["llm_completion with purpose validate<br/>only an explicit VALID verdict passes<br/>a hedged or malformed reply is INVALID"]
+  OK{{"valid?"}}
+  REFINE["refine: ask the model again with the failure reason,<br/>the tool transcript and refreshed files<br/>at most MAX_REFINE_ATTEMPTS = 2 times"]
+  FAIL["leaf status failed<br/>the round raises and the loop continues"]
+  DONE["store_artifact in ChromaDB<br/>leaf status complete"]
+  START --> GEN --> EMPTY
+  EMPTY -->|yes| FAIL
+  EMPTY -->|no| WRITE --> CHEAP
+  CHEAP -->|a gate fails| OK
+  CHEAP -->|all gates pass| LLMV --> OK
+  OK -->|yes| DONE
+  OK -->|no, refines left| REFINE --> WRITE
+  OK -->|no, refines used up| FAIL

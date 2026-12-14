@@ -1,0 +1,29 @@
+%% Source for a case-study diagram on the LoreBuilder CLI page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph E["Entry: chat_with or chat_to"]
+    direction TB
+    CMD["chat_with name (a loop until end_chat)<br/>chat_to name message (one turn)"]
+    RES{{"resolve_character<br/>aliases and RapidFuzz match (ratio 80 or more)<br/>against characters_in_lore"}}
+    NO["the name is not in any world lore<br/>print close matches and stop"]
+    SES["get_or_create_session for the character<br/>(one chat_sessions row each)"]
+    GR{{"chat_with only: does the session already have messages?"}}
+    HIS["print_recent_history (4 messages)"]
+    GRE["generate_opening_greeting_safe<br/>one LLM call, lore retrieved with the name only,<br/>the greeting is stored as a character message"]
+    CMD --> RES
+    RES -->|no match| NO
+    RES -->|match| SES --> GR
+    GR -->|yes| HIS
+    GR -->|no| GRE
+  end
+  subgraph T["send_message_and_get_reply"]
+    direction TB
+    T1["add_message stores the user turn in SQLite<br/>(chat_messages, role user)<br/>build_lore_query joins the name, its lore aliases and the message"]
+    T3["query_lore_internal asks Chroma for the 3 closest entries,<br/>or the context becomes No specific lore found for this character.<br/>get_history reads the stored messages (up to 20 by default)"]
+    T5["system prompt: chat_prompt_template with character_name and context filled in,<br/>then the history as user and assistant messages<br/>litellm.completion with max_tokens 512"]
+    T7["add_message stores the reply (role character)<br/>and the handler prints it as Name>>"]
+    T1 --> T3 --> T5 --> T7
+  end
+  HIS --> T
+  GRE --> T
+  SES -.->|chat_to| T

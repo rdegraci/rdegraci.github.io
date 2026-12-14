@@ -1,0 +1,34 @@
+%% Source for a case-study diagram on the World-Sim page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  IN["PlayOrchestrator.handle_action(action)"]
+  MV{{"does the action match MOVE_PATTERN<br/>(go north, walk east, n, s, e, w)?"}}
+  DIRECT["PlayTools.move_player runs directly<br/>the model is not called"]
+  CTX["ContextBuilder.build<br/>structured state first: the player's room, exits, items, inventory, world minutes<br/>then lore by explicit key: system lore and the room lore text<br/>optional: frontier stubs, memories, retrieval assist"]
+  LLM["llm.complete with the play system prompt and play_tool_schemas<br/>an exception becomes a failure message and the turn ends"]
+  TC["for each tool call: PlayTools.execute"]
+  ERR["an unknown tool, a ValueError or a MutationConflict<br/>comes back as a refusal result, not a world change"]
+  subgraph WA["WorldAuthority mutation (move_player, take_item_from_room, advance_time)"]
+    direction TB
+    S["MutationGate.run_serial holds one lock for the whole mutation"]
+    CL{{"move_player and take_item_from_room:<br/>try_claim on the exit or item resource"}}
+    CONF["MutationConflict or ValueError with an in-world message<br/>and no change to the world"]
+    V["check against SQLite:<br/>the exit exists, or the item is still in the room"]
+    W["WorldStore writes the change, the claim is released,<br/>runtime events are emitted for the rooms involved"]
+    S --> CL
+    CL -->|held by another player| CONF
+    CL -->|free| V
+    V -->|fails| CONF
+    V -->|passes| W
+  end
+  REP["reply = the tool result messages<br/>the model text is used only when no tool produced a message<br/>when both are empty: Nothing definite happens."]
+  TR["append_transcript stores the reply"]
+  IN --> MV
+  MV -->|yes| DIRECT --> WA
+  MV -->|no| CTX --> LLM --> TC
+  TC --> WA
+  TC --> ERR
+  WA --> REP
+  ERR --> REP
+  DIRECT --> TR
+  REP --> TR

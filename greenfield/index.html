@@ -337,6 +337,18 @@
           <code>work plan</code> breaks the design into bounded units, and <code>work run &lt;unit-id&gt;</code> gathers context and runs codegen for that unit alone. I can list units, check the latest verification, save checkpoints, and evolve features with <code>feature request</code> / <code>feature plan</code> without treating the whole app as one opaque generation. The bet was that reviewable progress beats a single large write. If a unit fails, repair stays attached to that unit’s traces and does not rewrite the project in one pass.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/greenfield-unit-lifecycle.png"
+            alt="Flowchart of the Greenfield work run lifecycle for one unit. A gate checks dependencies and retry limits, bounded code generation writes the unit files, verification checks file scope, declared symbols and configured commands, and the unit ends complete, in progress or blocked."
+            width="2206"
+            height="2636"
+            loading="lazy">
+          <figcaption>
+            <code>work run</code> admits a unit only when its dependencies are complete and a retry is allowed, and the verification report alone decides whether the unit ends complete, in progress, or blocked.
+          </figcaption>
+        </figure>
+
         <h3>3. Deterministic verification owns the grade.</h3>
 <p>
           <code>verify</code> runs the configured checks for the active unit, with retry and repair around that loop. When every unit is complete, <code>integrate</code> runs the full <code>pytest tests</code>, and verification reports land under <code>.greenfield/verification/</code>. I wanted a command I can re-run to decide whether a unit is done, because an LLM saying “looks good” is not a merge bar. The model may propose code and repairs, and the harness records whether the verify commands passed.

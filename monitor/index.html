@@ -332,6 +332,18 @@
           Tool profiles are <code>minimal</code>, <code>coding</code> (default), <code>review</code>, and <code>full</code>. Runtime rails include nested tool depth caps, repeated-call loop detection, per-path read budgets, and sub-agent write scoping. <code>--check-config</code> reports readiness without printing secrets, and the local server defaults to <code>127.0.0.1</code>. Profiles exist so I do not hand the model every tool on every task. Coding gets the default set, while review and minimal stay smaller on purpose so each profile matches what the task needs. The rails are there because on a desk machine the threat that matters is an agent that loops, digs forever, or writes outside a scoped path. Localhost and secret-safe config checks follow the same idea, which is useful power with a firm limit on how far a bad run can reach.
         </p>
 
+        <figure class="proof-figure">
+          <img
+            src="../assets/monitor-tool-call-guards.png"
+            alt="Flowchart of Monitor tool call guards. Each round checks a depth cap of 128, validates each call, applies read, symbol and repeat budgets, gates writes by sub-agent write access, rewrites failures with recovery hints, and raises reasoning effort after a failure."
+            width="2116"
+            height="4170"
+            loading="lazy">
+          <figcaption>
+            Every tool call passes validation, the per-turn read, symbol and repeat budgets, and the sub-agent write gate before it runs, and the loop stops at a depth of 128.
+          </figcaption>
+        </figure>
+
       </div>
     </section>
     <section id="proof" class="section">

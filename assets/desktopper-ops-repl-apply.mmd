@@ -1,0 +1,34 @@
+%% Source for a case-study diagram on the Desktopper page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  REQ["POST /api/intent in repl mode (Ops)<br/>the request carries the text, the capped chat history and an optional apply_diff"]
+  AD{{"apply_diff in the request?<br/>(the Apply button on a proposed plan)"}}
+  LLM["run_intent_repl asks the model<br/>the payload holds the intent, the schema, row counts per table,<br/>the hook registry and the ids of formulas, rules, reminders, jobs, layouts and roles<br/>the reply must be JSON with an action of clarify, propose or apply"]
+  ACT{{"action"}}
+  CLAR["clarify<br/>the model asks questions, no diff, nothing changes"]
+  VAL["validation_result runs validate_diff on the proposed_diff"]
+  PRO["propose<br/>the plan and its validation result are returned for review<br/>nothing is written"]
+  OKV{{"action is apply and validation ok?"}}
+  REJ["IntentValidationError with the rejected diff<br/>nothing is written"]
+  subgraph ENG["engine.apply_diff"]
+    direction TB
+    V2["validate_diff again against the schema on disk<br/>(unknown keys, bad names and any key containing drop or rename are rejected)"]
+    BK["copy schema.json to schema.json.bak"]
+    TX["one SQLite transaction: CREATE TABLE, ADD COLUMN, DROP COLUMN"]
+    RB["on a SQLite error: roll back and restore schema.json from the backup"]
+    MG["merge the diff into the schema and raise its version<br/>write schema.json, apply hook changes, refresh schedules<br/>write a migration file under migrations"]
+    V2 --> BK --> TX
+    TX -->|error| RB
+    TX -->|committed| MG
+  end
+  HOME["Home renders from the new schema version"]
+  REQ --> AD
+  AD -->|yes| V2
+  AD -->|no| LLM --> ACT
+  ACT -->|clarify| CLAR
+  ACT -->|propose or apply| VAL
+  VAL -->|propose| PRO
+  VAL -->|apply| OKV
+  OKV -->|no| REJ
+  OKV -->|yes| V2
+  MG --> HOME

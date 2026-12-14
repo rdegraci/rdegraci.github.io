@@ -1,0 +1,22 @@
+%% Source for a case-study diagram on the Maximus page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  START["maximus eval --comp name<br/>or the MCP run_eval tool"]
+  AG{{"called through MCP and<br/>tooling.eval_allowed_for_agent is false?"}}
+  GE["GateError returned as ok false"]
+  RUN["run_command eval<br/>competition.yaml command, log in artifacts/last_eval.log"]
+  RC{{"exit code is zero?"}}
+  F1["ok false, error: eval command failed"]
+  RM["read_metrics(artifacts/metrics.json)"]
+  MV{{"file exists, is a JSON object,<br/>has a metric field that converts to a float,<br/>and the value is not NaN?"}}
+  F2["MetricsError becomes ok false with the message"]
+  APP["append_experiment<br/>one line in experiments/history.jsonl<br/>one line in experiments/log.md with the metric, source and note"]
+  BEST["best_metric reads history.jsonl<br/>max when higher_is_better, otherwise min"]
+  NEXT["the agent reads the log and best score through the<br/>read_experiment_log_tool and status MCP tools"]
+  START --> AG
+  AG -->|yes| GE
+  AG -->|no| RUN --> RC
+  RC -->|no| F1
+  RC -->|yes| RM --> MV
+  MV -->|no| F2
+  MV -->|yes| APP --> BEST --> NEXT

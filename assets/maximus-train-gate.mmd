@@ -1,0 +1,24 @@
+%% Source for a case-study diagram on the Maximus page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph AGENT["Agent path through the MCP server"]
+    direction TB
+    RT["request_train(comp, rationale, summary)<br/>write_pending_train writes experiments/pending_train.md<br/>the tool does not start training"]
+    WAIT["the agent stops and waits"]
+    MT["train tool<br/>service.mcp_train calls assert_mcp_train_allowed"]
+    CHK{{"train_requires_approval is true<br/>and MAXIMUS_ALLOW_TRAIN is not set?"}}
+    REF["GateError returned as ok false<br/>Train is gated. The agent must call request_train and wait."]
+    RT --> WAIT
+    MT --> CHK
+    CHK -->|yes| REF
+  end
+  subgraph HUMAN["Human path through the CLI"]
+    direction TB
+    REV["human reads pending_train.md"]
+    CLI["maximus train --comp name<br/>service.train"]
+    LOCK["RunLock creates artifacts/.train.lock<br/>an existing lock raises GateError"]
+    RUN["run the train command from competition.yaml<br/>write artifacts/last_train.log and last_train.json"]
+    REV --> CLI --> LOCK --> RUN
+  end
+  CHK -->|"no, train runs through service.train"| LOCK
+  WAIT -.->|a human decides| REV

@@ -1,0 +1,20 @@
+%% Source for a case-study diagram on the llm-platform page. Render with: mmdc -c mermaid-config.json -b white -s 2 -i this file -o the .png beside it
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  CFG["llm_config.yaml or LLM_CONFIG_PATH<br/>load_config, then validate_config"]
+  SPECS["normalize_plugin_specs<br/>a name such as time or todo loads llm_platform.builtins.name<br/>any other name loads plugins.name<br/>a name and import mapping loads the module you give"]
+  IMP["import each module so its @register_plugin runs<br/>get_plugin(name) returns the plugin"]
+  subgraph COMP["CompositePlugin merges the plugins"]
+    direction TB
+    S["tool_schemas and tool_functions<br/>a duplicate tool name raises an error"]
+    SP["system_prompt<br/>base host preamble<br/>a capabilities list when there is more than one plugin<br/>each plugin's system_prompt_section"]
+  end
+  FILT["apply_tool_filters<br/>tools.allow keeps only the listed names<br/>tools.deny removes names after that<br/>an allow name that was not loaded raises an error"]
+  API["completion_fn_for_config<br/>api.kind completions uses litellm.completion<br/>api.kind responses uses the experimental adapter"]
+  RT["LLMRuntime<br/>model, filtered schemas, DictToolExecutor, system prompt factory,<br/>max_tool_call_depth, compactor, timeouts, event callback"]
+  APPQ["the app calls runtime.query(...)"]
+  CFG --> SPECS --> IMP --> COMP
+  S --> FILT --> RT
+  SP --> RT
+  CFG -.-> API --> RT
+  RT --> APPQ
