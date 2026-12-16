@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          A programmer model can try many edits, read the reports and adjust, which makes it useful for tasks that need a lot of trial and error. The IDE gives it the same edit path you use, so its work is limited by your scope, judged by your tests and recorded on the same patch stack, where you can read and undo it.
+        </p>
+        <p>
+          The tools and token budgets exist because a language model can only read a limited amount of text. Weights have to be turned into text and cut into chunks that fit, and the cost per weight decides how much of a model an agent can see at once.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           The <strong>programmer model</strong> is a language model, usually a large hosted one, that the IDE asks to write weight scripts for a task. An <strong>agent</strong> is a language model run in a loop in which it can call tools, read their results and decide what to do next. A <strong>tool</strong> is a named function with typed arguments that the agent can ask its host program to run, such as reading a chunk of the model or applying a script. A <strong>harness</strong> is the program that runs that loop, passes messages to the model and executes its tool calls.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>The tools</h2>
         <p>
@@ -327,7 +338,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Weights as text</h2>
         <p>
@@ -343,7 +354,7 @@ sparse   17:-0.041 203:0.0087    6.8 per entry</code></pre>
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>MCP and harnesses</h2>
         <p>
@@ -358,7 +369,25 @@ sparse   17:-0.041 203:0.0087    6.8 per entry</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>A worked example: how much of the facts model fits in a context</h2>
+        <p>
+          The table in the previous section gives tokens per weight for each text format. Applied to the facts model's 108,594 parameters, it gives the totals below. These are estimates from the per-weight figures alone, before any labels or structure that a chunk also contains.
+        </p>
+        <pre aria-label="Token estimates for the facts model in two dense formats"><code style="background: none; padding: 0; color: inherit;">format q    108,594 x 2.5 tokens  =  about 271,000 tokens
+format g2   108,594 x 4.6 tokens  =  about 500,000 tokens
+one layer's mlp.W_in, format q     16,384 x 2.5 = 40,960 tokens
+default plan budget                               40,000 tokens</code></pre>
+        <p>
+          Even this small model does not fit in one default chunk, and a single 64 by 256 MLP matrix is already just over the default budget in the most compact dense format, so the planner has to split it. The whole model fits comfortably in a context of one million tokens. For a model with billions of weights, the same arithmetic shows why an agent reads only selected parts, or lossy views such as SVD factors and top-k entries, before it writes a script.
+        </p>
+        <p>
+          A typical run uses the tools in roughly this order. The agent calls overview to see the model, plan_chunks and read_chunk to read the parts the task names, trace or run to check behaviour, edit with a weight script, run_tests to read the report, and finish when the suite passes. The order is illustrative, since the agent chooses its own sequence.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

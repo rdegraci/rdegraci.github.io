@@ -307,13 +307,24 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          An edit is only useful outside the IDE if other tools can load it. Exporting turns the patch stack into ordinary files, either a whole edited checkpoint, a file with only the changed tensors, a LoRA adapter or a GGUF bundle, so that other programs can load the edited model without the IDE.
+        </p>
+        <p>
+          Each export form makes a different trade between faithfulness and convenience. A float32 patch is exact but needs the IDE, an adapter is exact for most edits and loads with PEFT, and a requantized GGUF is convenient to run but adds rounding error. Knowledge University covers the steps that come after an export of this kind, the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/adapter-merging/">merging an adapter</a> into its base, the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/gguf/">converting to GGUF</a> and the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/local-serving/">serving locally</a>.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           To <strong>export</strong> an edit is to write files that hold the edited model, or the edit alone, in a form that other tools can load without the IDE. An <strong>adapter</strong> is a small set of extra weights that a library adds on top of an unchanged base model at load time, and a LoRA adapter (<a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11</a>) is the most common kind. <strong>PEFT</strong> is the Hugging Face library for loading such adapters, and its directory format is what the IDE writes. A <strong>companion bundle</strong> is the IDE's way of delivering an edit to a GGUF model, which keeps the packed file untouched and ships the patches beside it. To <strong>requantize</strong> is to quantize edited values again (<a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14</a>), which brings back rounding error that a float32 patch does not have.
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>A full checkpoint</h2>
         <p>
@@ -326,7 +337,7 @@
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>A patch file</h2>
         <p>
@@ -334,7 +345,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>A LoRA adapter</h2>
         <p>
@@ -342,7 +353,7 @@
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>A standalone GGUF</h2>
         <p>
@@ -350,7 +361,27 @@
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: how pieces become LoRA factors</h2>
+        <p>
+          <code>wsp/adapter_export.py</code> turns every piece kind into factors with delta W = lora_B @ lora_A and sets lora_alpha equal to the rank, so PEFT applies the product with a scaling of 1. The shapes below are illustrative, for a matrix with 896 columns.
+        </p>
+        <pre aria-label="Pieces and the LoRA factors they become"><code style="background: none; padding: 0; color: inherit;">lowrank piece  A [m, 1] @ B [1, n]         rank 1: lora_B = s * A, lora_A = B
+block piece    3 rows x 896 values (m &lt;= n) rank 3: lora_B has a one-hot column per row,
+                                            each entry equal to s; lora_A = the 3 rows of values
+block piece    4,096 rows x 8 columns (m &gt; n)  rank 8: lora_B = s * values,
+                                            lora_A = one-hot rows that pick the 8 columns
+sparse piece   densified into the box of its rows and columns, then the block rule</code></pre>
+        <p>
+          The one-hot factors are why block and sparse edits come back bit for bit, since each entry of the product is one stored value times s plus exact zeros. The strength s is the only source of rounding. A patch at strength 1 or 0.5 is exact, because multiplying by a power of two only shifts the exponent, while a patch at strength 0.3 folds 0.3 into lora_B with one rounding per value, and the adapter's record marks that target as exact: false.
+        </p>
+        <p>
+          The exporter refuses the project's own small models and GGUF bases, so the facts model cannot be exported as an adapter, and for those models the full checkpoint or the companion bundle is the export to use.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Where to go next</h2>
         <p>

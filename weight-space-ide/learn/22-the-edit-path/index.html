@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          The edit path is how the IDE turns "I changed some weights" into evidence. Every edit, whether it comes from you, a selection action, the Directions tab or a programmer model, passes the same checks and gets the same measurements, so reports from different sources can be compared directly.
+        </p>
+        <p>
+          It is also where you decide what success means. The task's scope, test suite and drift limit are the specification, and the report tells you how the edit did against each of them. The facts suite checks facts the model was trained on, so it shows whether an edit kept those facts, and drift on calibration text stands in for everything else. the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/evaluation/">evaluating a fine-tuned model</a> explains why <strong>held-out data</strong>, text or test cases a method never saw while it was trained or tuned, is the stronger evidence when you can get it.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           The <strong>edit path</strong> is the sequence of checks and measurements that every edit passes through before it is stored as a patch. A <strong>task</strong> is the saved description of what you are trying to change, with its instructions, scope, test suite and drift limit. A <strong>test suite</strong> is a file of test cases, each of which runs the model on a prompt and checks the next-token prediction or the generated text against an expectation (<a href="/weight-space-ide/learn/06-logits-softmax-and-generation/">lesson 6</a>). A <strong>dry run</strong> performs all the checks and measurements of an edit without committing it.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>One entry point</h2>
         <p>
@@ -331,7 +342,7 @@
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>The task</h2>
         <p>
@@ -339,7 +350,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Test suites</h2>
         <p>
@@ -355,7 +366,7 @@
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Drift</h2>
         <p>
@@ -368,7 +379,26 @@
 python -m wsp test --model NAME --suite SUITE</code></pre>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: the facts task and how a report reads</h2>
+        <p>
+          <code>build_facts</code> writes this task. The instructions field is shortened here, and the other fields are as written.
+        </p>
+        <pre aria-label="task.json of the facts workspace (instructions shortened)"><code style="background: none; padding: 0; color: inherit;">{"title": "Alice moves to Paris",
+ "instructions": "The model was trained on a small knowledge base in which Alice lives in Delhi. ...",
+ "scope": ["blocks.0.mlp", "blocks.1.mlp"],
+ "suite": "alice-moves",
+ "preserve": {"max_kl": 0.02}}</code></pre>
+        <p>
+          The alice-moves suite has the same 72 cases as facts.json, with one change. The case for <code>&lt;bos&gt; Alice lives in</code> expects Paris instead of Delhi and is named "Alice lives in Paris (edited)", so before any edit that one case is designed to fail, and after a good edit all 72 pass.
+        </p>
+        <p>
+          Three outcomes show which checks stop an edit and which only report. An edit that writes to blocks.1.attn is refused by the scope check and leaves no patch. An edit that makes Alice's case pass but breaks Bob's case is committed, and the report lists the failing case with its rank and margin, so you can disable or delete the patch. An edit that passes all 72 cases with a drift of 0.03 is committed as well, because preserve.max_kl is advisory, and the report shows the drift above the 0.02 the task asked for. The drift value in the last case is illustrative.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>
@@ -388,6 +418,7 @@ python -m wsp test --model NAME --suite SUITE</code></pre>
           <li><a href="/weight-space-ide/learn/glossary/#test-suite">Test suite</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#dry-run">Dry run</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#preflight">Preflight</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#held-out-data">Held-out data</a></li>
         </ul>
       </div>
     </section>
