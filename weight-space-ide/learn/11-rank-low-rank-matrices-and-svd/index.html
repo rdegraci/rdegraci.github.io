@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Many useful edits change a large matrix in a very simple way, and rank is the precise name for how simple. A rank-one change says "whenever the input points along u, add a multiple of v", which is the shape of an edit such as "when the model is thinking about Alice's home, push towards Paris". Storing that change as two vectors instead of a full matrix makes it small, cheap to apply and easy to read.
+        </p>
+        <p>
+          The same structure is the basis of LoRA, the most common way to fine-tune a large model cheaply, which trains two thin factors instead of the full matrix. the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/qlora/">QLoRA fine-tuning</a> trains such factors, and the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/adapter-merging/">merging an adapter</a> shows how the product of the factors is added back into the original weights. The app uses the same algebra in the opposite direction, writing its own edits as low-rank pieces and exporting them as LoRA factors (<a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25</a>).
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Outer products and rank one</h2>
         <p>
           The <strong>outer product</strong> of a column vector <code>u</code> of length <code>m</code> and a row vector <code>v</code> of length <code>n</code> is the <code>m</code> by <code>n</code> matrix whose entry <code>[i][j]</code> is <code>u[i] * v[j]</code>. Grokipedia has an article on the <a href="https://grokipedia.com/page/Outer_product" target="_blank" rel="noopener noreferrer">outer product</a>. Every row of that matrix is a multiple of <code>v</code>, so the whole matrix is described by <code>m + n</code> numbers. A matrix that can be written as one outer product has <strong>rank</strong> one.
@@ -323,7 +334,7 @@
         </figure>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>What low rank saves</h2>
         <p>
@@ -331,7 +342,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>The singular value decomposition</h2>
         <p>
@@ -346,7 +357,7 @@
         </figure>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Projection and removing a direction</h2>
         <p>
@@ -357,7 +368,7 @@
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Sparse matrices and LoRA</h2>
         <p>
@@ -368,7 +379,30 @@
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: removing a direction from a tiny matrix</h2>
+        <p>
+          Take a matrix W whose two rows are vectors that two units write into a 2-dimensional stream, and a unit direction r to remove. The numbers are illustrative and small enough to check by hand.
+        </p>
+        <pre aria-label="Orthogonalizing an illustrative matrix against r"><code style="background: none; padding: 0; color: inherit;">W = [[3, 4],          row 0 writes [3, 4]
+     [1, 0]]          row 1 writes [1, 0]
+r = [1, 0]
+
+W @ r            = [3, 1]                 how much each row writes along r
+(W @ r) outer r  = [[3, 0],
+                    [1, 0]]
+W - (W @ r) outer r = [[0, 4],
+                       [0, 0]]            nothing is written along r any more</code></pre>
+        <p>
+          The change is -(W @ r) outer r, a single outer product, so it can be stored as the two vectors [-3, -1] and [1, 0], four numbers instead of the four entries of W. The saving is invisible at this size and very large at real sizes. In the facts model, mlp.W_out has 256 x 64 = 16,384 entries, and a rank-one change to it is 256 + 64 = 320 numbers, about 2 percent of the dense size. For a 4,096 by 4,096 matrix, a rank-eight LoRA update holds 65,536 numbers, about 0.4 percent of the 16,777,216 entries.
+        </p>
+        <p>
+          The SVD tells you how close a matrix is to low rank. For the illustrative matrix [[3, 0], [0, 1]], the singular values are 3 and 1. The best rank-one approximation keeps only the first piece, [[3, 0], [0, 0]], and the squared error is the square of the dropped singular value, 1. A matrix whose singular values fall off quickly loses little when it is cut to a low rank, which is why lowrank(M, r) and the randomised svd_view are useful readings of large matrices.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>

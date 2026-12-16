@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          An edit is meant to change one behaviour and leave the rest alone, and you need a single number that says how much the rest moved. KL divergence compares the edited model's predictions with the original model's predictions on the same text, so it measures collateral change directly, without needing a right answer for every position.
+        </p>
+        <p>
+          KL is a different measure from perplexity, which is the number most evaluation tools report. <strong>Perplexity</strong> is e raised to a model's average cross-entropy on some text, so it scores one model against the tokens that actually came next. KL scores one model against another model. the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/evaluation/">evaluating a fine-tuned model</a> explains perplexity and held-out test sets in plain terms, and the app's drift is the KL counterpart for an edit.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>The definition</h2>
         <p>
           The <strong>Kullback-Leibler divergence</strong> from a distribution <code>Q</code> to a distribution <code>P</code>, written <code>KL(P || Q)</code>, is the sum over every outcome of <code>P[x] * ln(P[x] / Q[x])</code>. Grokipedia gives the full treatment in its article on the <a href="https://grokipedia.com/page/Kullback%E2%80%93Leibler_divergence" target="_blank" rel="noopener noreferrer">Kullback-Leibler divergence</a>. It is zero exactly when the two distributions are identical and positive otherwise. With the natural logarithm, the unit is the <strong>nat</strong>.
@@ -325,7 +336,7 @@ KL(Q || P) = 0.0920 nats</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Drift</h2>
         <p>
@@ -336,7 +347,28 @@ KL(Q || P) = 0.0920 nats</code></pre>
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>A worked example: one position before and after an edit</h2>
+        <p>
+          Suppose that at one position of the calibration text the base model and the edited model give these probabilities to three tokens. The values are illustrative.
+        </p>
+        <pre aria-label="KL(base || edited) at one illustrative position"><code style="background: none; padding: 0; color: inherit;">base   P = [0.90, 0.05, 0.05]
+edited Q = [0.80, 0.15, 0.05]
+
+KL(P || Q) = 0.90 ln(0.90/0.80) + 0.05 ln(0.05/0.15) + 0.05 ln(0.05/0.05)
+           = 0.1060 - 0.0549 + 0
+           = 0.0511 nats
+top token: base 0, edited 0  -&gt;  counts towards top1_agree</code></pre>
+        <p>
+          The value 0.0511 is just above 0.05, the default max_kl of a preserve test case, so a preserve case with this result would fail. It is below 0.1, the drift limit in DEFAULT_TASK, and far above 0.02, the limit that the facts task sets for its own drift. Drift averages such values over every position of the calibration text, so a single position at 0.05 can sit inside a mean that is much smaller.
+        </p>
+        <p>
+          Perplexity puts other numbers from these lessons on the same footing. A model that gives the right next token a probability of 0.659 has a cross-entropy of 0.417 nats on it, as in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10</a>, and a perplexity of e^0.417 = 1.52 there. A model that spreads probability evenly over the 50 facts tokens has a cross-entropy of ln 50 and a perplexity of exactly 50, so perplexity can be read as the number of equally likely choices the model is effectively picking between.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
       <div class="container">
         <h2>Other uses in the app</h2>
         <p>
@@ -357,6 +389,7 @@ KL(Q || P) = 0.0920 nats</code></pre>
           <li><a href="/weight-space-ide/learn/glossary/#calibration-text">Calibration text</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#locality">Locality</a></li>
           <li><a href="/weight-space-ide/learn/glossary/#top1-agreement">Top-1 agreement</a></li>
+          <li><a href="/weight-space-ide/learn/glossary/#perplexity">Perplexity</a></li>
         </ul>
       </div>
     </section>
