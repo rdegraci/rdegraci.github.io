@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Editing a model is only safe if every edit can be undone, compared and adjusted, and the patch stack is how the IDE makes that true. The base checkpoint is never rewritten, and each edit is stored as its own patch, so you can switch one off, try it at half strength or delete it without affecting the others.
+        </p>
+        <p>
+          Storing an edit as pieces instead of a whole edited tensor keeps it small and readable. A rank-one change to a large matrix is stored as two vectors, so a patch costs what it changes, and its piece kinds tell you what kind of change it was.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           A <strong>delta</strong> is the difference between new and old values of some weights, so new weights equal old weights plus the delta. A <strong>patch</strong> is one stored edit, a delta together with a message, an author, its source and the test and drift figures measured when it was committed. A <strong>piece</strong> is one part of a delta covering one region of one tensor, stored as a dense block, a low-rank product or a sparse list (<a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11</a>). The <strong>strength</strong> of a patch is a number that multiplies its delta, so 1 applies it as committed, 0.5 applies half of it and -1 reverses it. The <strong>base</strong> is the original checkpoint, which no edit ever rewrites.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>The formula</h2>
         <p>
@@ -328,7 +339,7 @@
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Pieces</h2>
         <p>
@@ -339,7 +350,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>A patch on disk</h2>
         <p>
@@ -354,7 +365,7 @@ groups.json   tests/   task.json   notes.md</code></pre>
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Working with the stack</h2>
         <p>
@@ -362,7 +373,28 @@ groups.json   tests/   task.json   notes.md</code></pre>
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: one weight under two patches</h2>
+        <p>
+          Follow one weight through the formula current = base + sum of strength times delta over the enabled patches. The values are illustrative.
+        </p>
+        <pre aria-label="One illustrative weight under two patches"><code style="background: none; padding: 0; color: inherit;">base value                           0.20
+patch A   delta +0.30   strength 1.0   contributes +0.30
+patch B   delta -0.10   strength 0.5   contributes -0.05
+current = 0.20 + 0.30 - 0.05         = 0.45
+
+disable patch A                      current = 0.20 - 0.05 = 0.15
+set patch A to strength -1           current = 0.20 - 0.30 - 0.05 = -0.15</code></pre>
+        <p>
+          Pieces decide the size. In the facts model, replacing the write vector of one neuron, a row of blocks.1.mlp.W_out, is a block piece of 64 values, and a rank1 call on the same matrix is a low-rank piece of 256 + 64 = 320 values. Rewriting the whole matrix would be 16,384 values. compact keeps a single low-rank piece as it is, and on a tensor of up to 4 million values it merges several pieces, or a block, into one block or one sparse piece only when the merged form is no larger than the pieces it replaces.
+        </p>
+        <p>
+          On disk, the rank-one patch is one JSON file that records its message, author, strength and an index entry of kind lowrank for blocks.1.mlp.W_out, and one safetensors file that holds p0.A and p0.B, the two factors.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

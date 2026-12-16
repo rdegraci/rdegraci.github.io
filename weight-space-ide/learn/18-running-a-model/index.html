@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Reading weights never requires running the model, but testing an edit does, so the runner is where the cost of the app's checks lands. Each test case, drift measurement and trace is a forward pass, and the runner decides whether the model fits in memory, how precise the arithmetic is and how an uncommitted edit is laid on top of the weights.
+        </p>
+        <p>
+          The three variants are what make safe editing possible. The base stays as it was, current includes the committed patches, and a candidate adds an edit that has not been committed yet, so the app can measure an edit before you accept it. Running a model to answer requests from other programs is a different job, called serving, and the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/local-serving/">serving a model locally</a> covers it with llama-server and Ollama.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           A <strong>runner</strong> is the part of the IDE that performs forward passes for a workspace (<a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1</a>). A <strong>variant</strong> names which weights a run uses. The three variants are the original <strong>base</strong> weights, the <strong>current</strong> weights with the enabled patches applied (<a href="/weight-space-ide/learn/20-patches/">lesson 20</a>), and a <strong>candidate</strong>, which is the current weights plus an edit that has not been committed yet. A <strong>hook point</strong> is one of the named places in the forward pass, defined in <a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9</a>, where the runner lets code read or replace an activation. A <strong>device</strong> is the processor a run uses, either the CPU or a GPU, and the <strong>run dtype</strong> is the number format the weights are converted to for the run (<a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">lesson 2</a>).
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>The runners</h2>
         <p>
@@ -324,7 +335,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Memory, precision and device</h2>
         <p>
@@ -335,7 +346,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Base, current and candidate</h2>
         <p>
@@ -350,7 +361,7 @@
         </figure>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Hook points</h2>
         <p>
@@ -366,7 +377,27 @@ blocks.L.mlp.hook_post                      neuron activations (input of the MLP
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: will the model fit, and what a candidate run does</h2>
+        <p>
+          HFRunner estimates the memory it needs as the loaded parameter count times the size of the run dtype times 1.15. The parameter counts below are the approximate figures quoted in <a href="/weight-space-ide/learn/01-what-a-model-is/">lesson 1</a>, so the results are approximate too.
+        </p>
+        <pre aria-label="HFRunner memory estimates for two models"><code style="background: none; padding: 0; color: inherit;">gpt2 (about 124 million parameters)
+  float32   124e6 x 4 x 1.15  =  about 570 MB
+  bfloat16  124e6 x 2 x 1.15  =  about 285 MB
+Qwen3.5-9B (9.65 billion weights)
+  float32   9.65e9 x 4 x 1.15 =  about 44.4 GB
+  bfloat16  9.65e9 x 2 x 1.15 =  about 22.2 GB</code></pre>
+        <p>
+          On a machine with 32 GB of available memory, the 9-billion-weight model would be refused in float32 and accepted in bfloat16, which is the change the refusal message suggests with WSP_RUN_DTYPE=bfloat16. The 32 GB machine is an illustrative example, and the runner compares the estimate with the memory it actually finds available.
+        </p>
+        <p>
+          A candidate run in the facts task works like this. A script proposes a rank-one change to blocks.1.mlp.W_out. The facts model runs on the FunctionalRunner, which runs the alice-moves suite and the drift text on the candidate, meaning the current weights plus those uncommitted pieces, and nothing is stored until the edit is committed. After a commit, current includes the edit, and the base is still there for comparison and for drift.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>
