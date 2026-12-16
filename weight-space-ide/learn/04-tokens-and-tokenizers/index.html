@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          A model never sees text. It sees a list of integers, and the tokenizer decides how text becomes that list, so every prompt, test case and edit target in the app passes through it. If a word you care about splits into several tokens, an edit that promotes "the next token" promotes only its first piece, which is why the app insists that expected and forbidden tokens in a test case are exactly one token (<a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22</a>).
+        </p>
+        <p>
+          The context window matters for the same practical reason. It limits how much text the model can read at once, so it limits how long a prompt in a test suite can be, and the same idea limits how much of a model a programmer model can read in one go (<a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24</a>).
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Tokens and the vocabulary</h2>
         <p>
           A <strong>token</strong> is one unit of text as the model sees it. The <strong>vocabulary</strong> is the fixed list of every token a model knows, and a <strong>token id</strong> is a token's index in that list. A <strong>tokenizer</strong> is the program that converts text into a list of token ids and converts ids back into text. The vocabulary size, written <code>d_vocab</code> in the app's code, is fixed when a model is created, and every table indexed by token has exactly that many entries.
@@ -320,7 +331,7 @@
         </figure>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Byte pair encoding</h2>
         <p>
@@ -331,7 +342,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Special tokens, prompts and the context window</h2>
         <p>
@@ -342,7 +353,25 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>A worked example: encoding a facts prompt</h2>
+        <p>
+          The facts tokenizer is a <code>VocabTokenizer</code> in word mode, which splits the text on spaces and looks each word up in the 50-symbol vocabulary that <code>build_facts</code> builds. The ids below follow from that vocabulary, where id 0 is <code>&lt;bos&gt;</code>, id 1 is the full stop, ids 2 to 25 are the 24 names, ids 26 to 29 are the relation words in sorted order, ids 30 to 37 are the cities, ids 38 to 43 are the drinks and ids 44 to 49 are the games.
+        </p>
+        <pre aria-label="A facts prompt and a training sentence as token ids"><code style="background: none; padding: 0; color: inherit;">"&lt;bos&gt; Alice lives in"      -&gt;  [0, 2, 28, 26]
+"Alice lives in Delhi ."    -&gt;  [2, 28, 26, 36, 1]
+"Alice likes milk ."        -&gt;  [2, 27, 41, 1]
+"Alice lives in Paris ."    -&gt;  [2, 28, 26, 30, 1]</code></pre>
+        <p>
+          <code>facts_kb</code> draws the knowledge base with a fixed seed, and in it Alice lives in Delhi, likes milk and plays chess. The sentence with Paris is the one the facts task asks for after the edit, and it is also the sentence the tokenizer figure above uses. Every test case in <code>tests/facts.json</code> is a prompt such as <code>&lt;bos&gt; Alice lives in</code> with one expected next token, here Delhi with id 36, and the 72 cases cover 24 people times 3 relations.
+        </p>
+        <p>
+          Training rows are built the same way. Each row of a batch starts with id 0 and then concatenates randomly chosen sentences until it reaches 32 tokens, so the last sentence in a row is often cut off. A word outside the vocabulary stops the tokenizer with an error of the form <code>'London' is not in the vocabulary (50 symbols, mode=word)</code>. In a weight script, <code>tok(s)</code> raises a similar error when a string is more than one token and suggests <code>toks()</code> instead.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>
