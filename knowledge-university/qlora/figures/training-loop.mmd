@@ -1,0 +1,12 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph L["one training step, repeated for every batch"]
+    direction LR
+    BATCH["a batch of tokenized<br/>example conversations"] --> FWD["forward pass<br/>predict each next token"] --> LOSS["loss<br/>how wrong the predictions were"] --> BWD["backward pass<br/>compute gradients"] --> UPD["optimizer step<br/>change only the LoRA matrices"]
+  end
+  subgraph E["at the end of each epoch"]
+    direction LR
+    EVAL["evaluate on data/valid.jsonl<br/>report eval_loss"] --> SAVE["save a checkpoint"]
+  end
+  L --> E

@@ -1,0 +1,16 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. load the base model in 4-bit"]
+    direction LR
+    C1["BitsAndBytesConfig<br/>load_in_4bit=True<br/>bnb_4bit_quant_type=nf4<br/>bnb_4bit_use_double_quant=True<br/>bnb_4bit_compute_dtype=bfloat16"] --> C2["AutoModelForCausalLM.from_pretrained<br/>Qwen/Qwen2.5-1.5B-Instruct"]
+  end
+  subgraph S2["2. get it ready and attach the adapter"]
+    direction LR
+    C3["prepare_model_for_kbit_training"] --> C4["LoraConfig<br/>r, lora_alpha, lora_dropout,<br/>target_modules"] --> C5["get_peft_model"]
+  end
+  subgraph S3["3. train and save"]
+    direction LR
+    C6["Trainer.train"] --> C7["model.save_pretrained<br/>swift-tutor-adapter/"]
+  end
+  S1 --> S2 --> S3
