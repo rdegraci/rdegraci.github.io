@@ -307,13 +307,24 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          An address is how you, the app and a programmer model agree on which weights you mean. Views, chunks, groups, task scopes and edits all take addresses, so one short string such as L1H2 can name the same part of the model everywhere. Without a shared form, a scope written by you and an edit written by an agent could disagree about what was allowed.
+        </p>
+        <p>
+          Scopes are the safety reason addresses matter. A task scope written in addresses limits which weights an edit may change, and the edit path enforces it on the actual changed values. Knowing exactly what an address covers tells you what a scope permits.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           An <strong>address</strong> is a short string that names a part of the model, such as a layer, a head or a run of neurons, so that people and the programmer model can refer to it in a view, a chunk, a group or a scope. A <strong>group</strong> is a named, user-defined set of addresses, for example the heads you believe form a circuit (<a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a>). A <strong>scope</strong> is the set of addresses a task allows an edit to touch, and the edit path refuses an edit that writes outside it (<a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22</a>). A <strong>selection</strong>, in <code>wsp/selections.py</code>, is a set of heads and neurons parsed from addresses such as <code>L3H5</code> for head 5 of layer 3 and <code>L3N17</code> for neuron 17 of layer 3.
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Semantic addresses</h2>
         <p>
@@ -337,7 +348,7 @@ blocks.*.mlp                       * matches every layer</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Native addresses</h2>
         <p>
@@ -349,7 +360,7 @@ raw:model.layers.3                           every tensor under a name prefix
 raw:                                         the whole checkpoint as a name tree</code></pre>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Resolving an address</h2>
         <p>
@@ -357,7 +368,7 @@ raw:                                         the whole checkpoint as a name tree
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Groups and scopes</h2>
         <p>
@@ -368,7 +379,27 @@ raw:                                         the whole checkpoint as a name tree
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: addresses in the facts task</h2>
+        <p>
+          In the facts model, the address L1H2, short for blocks.1.attn.head.2, covers head 2 of layer 1. Its weights are the head-2 slices of blocks.1.attn.W_Q, W_K and W_V, each [64, 16], and of blocks.1.attn.W_O, [16, 64], which is 4,096 weights. The output bias b_O has one entry per residual coordinate and is shared by all four heads, so no head address can own it.
+        </p>
+        <p>
+          L0N12, short for blocks.0.mlp.neuron.12, covers column 12 of blocks.0.mlp.W_in, entry 12 of b_in and row 12 of W_out, which is 64 + 1 + 64 = 129 numbers. blocks.*.mlp expands to blocks.0.mlp and blocks.1.mlp, because resolve replaces the star with each layer number in turn.
+        </p>
+        <pre aria-label="The facts task scope and two edits checked against it"><code style="background: none; padding: 0; color: inherit;">task.json scope:   ["blocks.0.mlp", "blocks.1.mlp"]
+
+edit to L1N40 (row 40 of blocks.1.mlp.W_out)    inside the scope, allowed
+edit to L1H2  (head 2 of blocks.1.attn.W_O)     outside, refused by check_scope:
+  edit touches weights of blocks.1.attn.W_O outside the task scope;
+  the scope is ['blocks.0.mlp', 'blocks.1.mlp']</code></pre>
+        <p>
+          The refusal message is the format that check_scope in wsp/workspace.py raises, and L1N40 is an arbitrary neuron chosen for the example. The weight matrices inside the scope, W_in and W_out of both layers, hold 65,536 of the model's 108,594 parameters, so the facts task allows edits to most of the model's weights while keeping attention, embeddings and the unembedding fixed.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>
