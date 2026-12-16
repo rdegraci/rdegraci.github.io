@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Glossary | Weight Space IDE | Rodney Degracia</title>
-  <meta name="description" content="Definitions of the 192 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
+  <meta name="description" content="Definitions of the 195 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
   <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/learn/glossary/">
   <meta property="og:title" content="Glossary | Weight Space IDE | Rodney Degracia">
-  <meta property="og:description" content="Definitions of the 192 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
+  <meta property="og:description" content="Definitions of the 195 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
   <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/learn/glossary/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Glossary | Weight Space IDE | Rodney Degracia">
-  <meta name="twitter:description" content="Definitions of the 192 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
+  <meta name="twitter:description" content="Definitions of the 195 terms used in the Weight Space IDE learning path, each linked to the lesson that introduces it.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -294,7 +294,7 @@
           The glossary lists every term that the 25 lessons define, grouped by the lesson that introduces it and in the order the lessons use them. Each entry links to that lesson, where the term is explained with code from the repository and, where it helps, a small worked example. Each entry also has its own anchor, so a lesson can link straight to it.
         </p>
         <p>
-          The path has 192 entries. Terms for the inside of a model come first, in lessons 1 to 13, and terms for the app itself follow, in lessons 14 to 25.
+          The path has 195 entries. Terms for the inside of a model come first, in lessons 1 to 13, and terms for the app itself follow, in lessons 14 to 25.
         </p>
       </div>
     </section>
@@ -560,11 +560,13 @@
           <dt id="gradient-clipping" style="scroll-margin-top: 80px;">Gradient clipping</dt>
           <dd class="mb-3">Gradient clipping rescales all gradients by one common factor when their combined length is above a chosen maximum, so the update keeps its direction and only its size is capped. The train function in wsp/zoo.py clips to a maximum norm of 1.0. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
           <dt id="lr-schedule" style="scroll-margin-top: 80px;">Learning rate schedule</dt>
-          <dd class="mb-3">A learning rate schedule changes the learning rate over the course of training. The train function in wsp/zoo.py warms up linearly over the first 100 steps and then follows a cosine curve that ends at 0.1 times the base rate. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dd class="mb-3">A learning rate schedule changes the learning rate over the course of training. The train function in wsp/zoo.py multiplies a linear warmup over the first 100 steps by a cosine curve that runs over the whole of training and ends at 0.1 times the base rate, so the facts model's rate goes from 3e-5 at step 0 to about 2.99e-3 at step 99, 1.65e-3 at step 1,250 and 3e-4 at its last step. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
           <dt id="optimizer" style="scroll-margin-top: 80px;">Optimizer</dt>
           <dd class="mb-3">An optimizer is the rule that turns gradients into parameter updates, such as AdamW. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
           <dt id="fine-tuning" style="scroll-margin-top: 80px;">Fine-tuning</dt>
           <dd class="mb-3">Fine-tuning is continuing to train an already trained model on new examples to change its behaviour. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
+          <dt id="loss-floor" style="scroll-margin-top: 80px;">Loss floor</dt>
+          <dd class="mb-3">The loss floor of a dataset is the lowest average loss any model can reach on it, set by next tokens that are random given the text before them. In the facts training data the next name after a full stop and the relation after a name are random, which puts the floor at about 0.99 nats per prediction. It is introduced in <a href="/weight-space-ide/learn/10-training-loss-and-gradients/">lesson 10, Training, loss and gradients</a>.</dd>
         </dl>
       </div>
     </section>
@@ -591,7 +593,7 @@
           <dt id="sparse" style="scroll-margin-top: 80px;">Sparse matrix</dt>
           <dd class="mb-3">A sparse matrix is one where most entries are zero, stored as a list of coordinates and values. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
           <dt id="lora" style="scroll-margin-top: 80px;">LoRA</dt>
-          <dd class="mb-3">LoRA, short for low-rank adaptation, is a fine-tuning method that adds a trained low-rank product to frozen weights. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
+          <dd class="mb-3">LoRA, short for low-rank adaptation, is a fine-tuning method that adds a trained low-rank product B @ A to frozen weights. The app's adapter export writes its own edits in this form, with lora_alpha equal to the rank so that the product is applied with a scaling of 1. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
           <dt id="adapter" style="scroll-margin-top: 80px;">Adapter</dt>
           <dd class="mb-3">An adapter is a small set of extra weights that a library adds to an unchanged base model when it loads it. It is introduced in <a href="/weight-space-ide/learn/11-rank-low-rank-matrices-and-svd/">lesson 11, Rank, low-rank matrices and the SVD</a>.</dd>
         </dl>
@@ -613,6 +615,8 @@
           <dd class="mb-3">Locality is the property that an edit changes only the behaviour it was meant to change. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
           <dt id="top1-agreement" style="scroll-margin-top: 80px;">Top-1 agreement</dt>
           <dd class="mb-3">Top-1 agreement is the fraction of positions where the base and edited models predict the same most likely token. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
+          <dt id="perplexity" style="scroll-margin-top: 80px;">Perplexity</dt>
+          <dd class="mb-3">Perplexity is e raised to a model's average cross-entropy on some text, so it scores one model against the tokens that actually came next, and a model that spreads probability evenly over 50 tokens has a perplexity of 50. It is introduced in <a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12, Comparing distributions with KL divergence</a>.</dd>
         </dl>
       </div>
     </section>
@@ -760,7 +764,7 @@
           <dt id="piece" style="scroll-margin-top: 80px;">Piece</dt>
           <dd class="mb-3">A piece is one part of a delta on one region of one tensor, stored as a block, a low-rank product or a sparse list. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
           <dt id="strength" style="scroll-margin-top: 80px;">Strength</dt>
-          <dd class="mb-3">The strength of a patch multiplies its delta, so 1 applies it, 0 switches it off and -1 reverses it. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
+          <dd class="mb-3">The strength of a patch multiplies its delta, so 1 applies it, 0.5 applies half of it, 0 switches it off and -1 reverses it. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
           <dt id="base" style="scroll-margin-top: 80px;">Base</dt>
           <dd class="mb-3">The base is the original checkpoint, which no edit rewrites. It is introduced in <a href="/weight-space-ide/learn/20-patches/">lesson 20, Patches and the workspace on disk</a>.</dd>
           <dt id="workspace" style="scroll-margin-top: 80px;">Workspace</dt>
@@ -797,6 +801,8 @@
           <dd class="mb-3">A dry run performs the checks and measurements of an edit without committing it. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
           <dt id="preflight" style="scroll-margin-top: 80px;">Preflight</dt>
           <dd class="mb-3">A preflight checks that an edit of a given size fits in memory and on disk before it is built. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
+          <dt id="held-out-data" style="scroll-margin-top: 80px;">Held-out data</dt>
+          <dd class="mb-3">Held-out data is text or test cases that a method never saw while it was trained or tuned, used to check that a result generalises beyond the examples it was fitted to. It is introduced in <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22, The edit path: scope, tests and drift</a>.</dd>
         </dl>
       </div>
     </section>
