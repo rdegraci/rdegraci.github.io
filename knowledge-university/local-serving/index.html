@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local serving | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to serve a GGUF model on an Apple Silicon Mac with llama-server&#x27;s OpenAI-compatible endpoint and with Ollama&#x27;s Modelfile, CLI and REST API.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/local-serving/">
+  <meta property="og:title" content="Local serving | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to serve a GGUF model on an Apple Silicon Mac with llama-server&#x27;s OpenAI-compatible endpoint and with Ollama&#x27;s Modelfile, CLI and REST API.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/local-serving/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local serving | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to serve a GGUF model on an Apple Silicon Mac with llama-server&#x27;s OpenAI-compatible endpoint and with Ollama&#x27;s Modelfile, CLI and REST API.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Local serving</h1>
+        <p class="lede">A local server keeps the Swift tutor loaded on my Mac so any script or app can ask it questions over HTTP.</p>
+        <p class="meta">
+          Local serving is course 4 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 and Ollama v0.40.22, both current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>Why run a server</h2>
+        <p>
+          A <strong>model</strong> is a fixed computation whose behaviour is set by stored numbers, and <strong>inference</strong> is running it to get an answer. In course 3, <code>llama-cli</code> loaded the model, answered one question and exited. Loading the model costs time and memory on every run, so a program that asks many questions should load it once and keep it in memory.
+        </p>
+        <p>
+          A <strong>server</strong> is a program that keeps running and answers requests that arrive over the network. A <strong>port</strong> is the number that identifies one network service on a computer, and an <strong>endpoint</strong> is one URL path on that service, such as <code>/v1/chat/completions</code>. A <strong>REST API</strong> is a set of endpoints that accept and return JSON over HTTP, which is the same kind of API an iOS app calls with URLSession.
+        </p>
+        <p>
+          I use two servers that both load <strong>GGUF</strong> files, the single-file model format from course 3, and both run on my Apple Silicon Mac using the GPU through <strong>Metal</strong>, Apple's GPU framework. <strong>llama-server</strong> comes with llama.cpp and gives full control through command-line flags. <strong>Ollama</strong> is an application that manages models for you and runs a server in the background.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>The words a request uses</h2>
+        <p>
+          A chat request carries a list of messages, and each message has a <strong>role</strong>. The system message sets instructions, the user message asks the question, and the assistant message is the model's reply. The server turns the list into text with the model's <strong>chat template</strong>, which is the recipe stored in the GGUF file that formats messages the way the model was trained. The tokenizer then turns that text into <strong>tokens</strong>, the small pieces of text the model reads and writes as numbers.
+        </p>
+        <p>
+          The <strong>context window</strong> is the most tokens the model can consider at once, counting the prompt and the reply together. A bigger window uses more memory, so both servers let you choose it. <strong>Temperature</strong> controls randomness, and lower values make answers more repeatable.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/request-lifecycle.png"><img src="figures/request-lifecycle.png" alt="Flowchart of one request inside the server: a JSON request with a list of messages has the chat template from the GGUF metadata applied, is tokenized, and the prompt tokens are processed; then the server generates one token at a time, stops at the end token or the length limit, and returns a JSON response with the assistant message." width="1868" height="700" style="max-width: 934px;" loading="lazy" decoding="async"></a>
+          <figcaption>For each request the server formats the messages with the chat template, processes the prompt, and generates tokens until an end token or a length limit stops it.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 1. Start llama-server</h2>
+        <p>
+          Run this from the <code>llama.cpp</code> folder you built in course 3.
+        </p>
+<pre><code>./build/bin/llama-server -m ../swift-tutor-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 4096 --alias swift-tutor</code></pre>
+        <ul>
+          <li><code>-m</code> picks the model file.</li>
+          <li><code>--host 127.0.0.1</code> accepts connections only from this Mac, which is also the default.</li>
+          <li><code>--port 8080</code> sets the port. The default in llama.cpp v1.2.0 is 9931, and older guides that say 8080 were written before that change, so I always pass the port explicitly.</li>
+          <li><code>-c 4096</code> sets the context window to 4,096 tokens. The default of 0 means the size stored in the model, which is 32,768 for Qwen2.5-1.5B-Instruct and needs more memory than a tutor needs.</li>
+          <li><code>--alias swift-tutor</code> sets the model name that the API reports.</li>
+        </ul>
+        <figure class="lesson-figure">
+          <a href="figures/llama-server.png"><img src="figures/llama-server.png" alt="Diagram of clients on the Mac, curl, a Python script and a Swift app using URLSession, sending HTTP POST requests to /v1/chat/completions on llama-server, started with --host 127.0.0.1, --port 8080 and -c 4096, which holds swift-tutor-Q4_K_M.gguf in memory and runs it on the GPU through Metal." width="2246" height="566" style="max-width: 1123px;" loading="lazy" decoding="async"></a>
+          <figcaption>The llama-server program keeps one GGUF model in memory and answers chat requests from any local client on the port you choose.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 2. Call llama-server</h2>
+        <p>
+          In a second Terminal window, check that the server is ready and see which model it loaded.
+        </p>
+<pre><code>curl http://127.0.0.1:8080/health
+curl http://127.0.0.1:8080/v1/models</code></pre>
+        <p>
+          Then send a chat request.
+        </p>
+<pre><code>curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "swift-tutor",
+    "messages": [
+      {"role": "system", "content": "You are a Swift tutor."},
+      {"role": "user", "content": "How do I loop over a dictionary?"}
+    ],
+    "temperature": 0.2
+  }'</code></pre>
+        <p>
+          The endpoint follows the <strong>OpenAI-compatible API</strong> format, which means it accepts and returns the same JSON shape as OpenAI's chat completions API. The reply text is in <code>choices[0].message.content</code>. Because the format is shared, any client library written for that API works by pointing its base URL at <code>http://127.0.0.1:8080/v1</code>. The server also serves Llama Chat, its built-in chat page, at <code>http://127.0.0.1:8080</code> in a browser.
+        </p>
+        <p>
+          From Swift, the same request is an ordinary URLSession call.
+        </p>
+<pre><code>import Foundation
+
+struct Message: Codable { let role: String; let content: String }
+struct ChatRequest: Codable { let model: String; let messages: [Message] }
+struct ChatResponse: Codable {
+    struct Choice: Codable { let message: Message }
+    let choices: [Choice]
+}
+
+func ask(_ question: String) async throws -> String {
+    var request = URLRequest(url: URL(string: "http://127.0.0.1:8080/v1/chat/completions")!)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try JSONEncoder().encode(ChatRequest(
+        model: "swift-tutor",
+        messages: [Message(role: "system", content: "You are a Swift tutor."),
+                   Message(role: "user", content: question)]))
+    let (data, _) = try await URLSession.shared.data(for: request)
+    return try JSONDecoder().decode(ChatResponse.self, from: data).choices[0].message.content
+}</code></pre>
+        <p>
+          Stop the server with Control-C in its window when you are done.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 3. Install Ollama</h2>
+        <p>
+          Download Ollama from <a href="https://ollama.com/download">ollama.com/download</a>, open the disk image and drag the app to Applications. Ollama's macOS documentation lists macOS Sonoma, version 14, or newer, and Apple M-series chips get GPU support. When the app starts it offers to link the <code>ollama</code> command into your path, and it runs its server on port 11434.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 4. Create the model in Ollama</h2>
+        <figure class="lesson-figure">
+          <a href="figures/ollama-flow.png"><img src="figures/ollama-flow.png" alt="Flowchart in three stages: a Modelfile with FROM ./swift-tutor-Q4_K_M.gguf and PARAMETER num_ctx 4096 describes the model; ollama create swift-tutor -f Modelfile registers it; then it is used with ollama run swift-tutor, POST localhost:11434/api/chat or POST localhost:11434/v1/chat/completions." width="2220" height="614" style="max-width: 1110px;" loading="lazy" decoding="async"></a>
+          <figcaption>Ollama builds a named model from a Modelfile that points at a GGUF file, and the model is then reachable from the command line, the native API and the OpenAI-compatible API.</figcaption>
+        </figure>
+        <p>
+          A <strong>Modelfile</strong> is a small text file that tells Ollama which weights to use and which settings to apply. Create a file named <code>Modelfile</code> next to <code>swift-tutor-Q4_K_M.gguf</code>.
+        </p>
+<pre><code>FROM ./swift-tutor-Q4_K_M.gguf
+SYSTEM """You are a Swift tutor."""
+PARAMETER num_ctx 4096
+PARAMETER temperature 0.2</code></pre>
+        <p>
+          <code>FROM</code> points at the GGUF file, and a relative path is read relative to the Modelfile. Ollama does not quantize a GGUF file during import, which is why course 3 did that step. <code>SYSTEM</code> sets a default system message. <code>PARAMETER num_ctx</code> sets the context window and <code>PARAMETER temperature</code> sets the temperature. Ollama reads the chat template from the GGUF metadata, so the Modelfile does not need a <code>TEMPLATE</code> line.
+        </p>
+<pre><code>ollama create swift-tutor -f Modelfile
+ollama run swift-tutor "How do I loop over a dictionary?"</code></pre>
+        <p>
+          <code>ollama create</code> takes the new model's name and, with <code>-f</code>, the Modelfile to read. <code>ollama run</code> answers the prompt and exits, and without a prompt it opens an interactive chat.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 5. Call Ollama's REST API</h2>
+<pre><code>curl http://localhost:11434/api/chat -d '{
+  "model": "swift-tutor",
+  "messages": [
+    {"role": "user", "content": "How do I loop over a dictionary?"}
+  ],
+  "stream": false
+}'</code></pre>
+        <p>
+          <code>/api/chat</code> is Ollama's native chat endpoint. It streams the reply as a series of JSON objects by default, and <code>"stream": false</code> returns one object whose <code>message.content</code> holds the reply. Ollama also offers <code>/api/generate</code> for a single prompt without a message list.
+        </p>
+        <p>
+          Ollama serves an OpenAI-compatible API too, at <code>http://localhost:11434/v1</code>, so the Swift function above works against Ollama by changing the port in the URL to 11434.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Which server I use when</h2>
+        <p>
+          I use llama-server when I want to control every setting from the command line, compare two GGUF files quickly, or load a separate adapter with <code>--lora</code>. I use Ollama when I want a model that is always available under a name, without keeping a Terminal window open. Both serve the same GGUF file, so the choice can change later without redoing any earlier course.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can start llama-server on port 8080 with a 4,096-token context and explain each flag.</li>
+          <li>I can send a chat request with curl and find the reply in the JSON.</li>
+          <li>I can write a Modelfile, create a named model in Ollama and call it on port 11434.</li>
+          <li>I can explain what OpenAI-compatible means and why it lets one client talk to both servers.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://github.com/ggml-org/llama.cpp/tree/master/tools/server">llama-server documentation</a>, the <a href="https://docs.ollama.com/modelfile">Ollama Modelfile reference</a> and the <a href="https://github.com/ollama/ollama/blob/main/docs/api.md">Ollama API reference</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next course is evaluation, which measures whether the Swift tutor is actually better than the model it came from.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/evaluation/">Next: Evaluation</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

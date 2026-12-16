@@ -1,0 +1,11 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph C["clients on the Mac"]
+    direction TB
+    CU["curl"]
+    PY["a Python script"]
+    APP["a Swift app using URLSession"]
+  end
+  C -->|"HTTP POST /v1/chat/completions"| S["llama-server<br/>--host 127.0.0.1 --port 8080<br/>-c 4096"]
+  S --> M["swift-tutor-Q4_K_M.gguf<br/>loaded into memory,<br/>run on the GPU through Metal"]
