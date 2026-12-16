@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          A checkpoint is nothing more than named arrays of numbers, so knowing how an array is shaped and laid out in memory tells you what any address or view in the app refers to. The shape says how many heads, neurons or tokens a tensor covers, and the layout decides whether a read is one contiguous run of bytes or a scattered gather, which is the difference between a fast read and a slow one on a large model.
+        </p>
+        <p>
+          The number format matters for two practical reasons. It sets how much memory and disk a model needs, and it sets how finely a weight can be changed. An edit smaller than the spacing between representable values in a 16-bit format disappears when the edited tensor is written back in that format. Formats with fewer than 16 bits per weight are the subject of quantization, which <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14</a> introduces and the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/gguf/">converting a model to GGUF</a> covers in practice.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Tensors and shapes</h2>
         <p>
           A <strong>tensor</strong> is an n-dimensional array of numbers that all have the same type. A single number is a 0-dimensional tensor, called a <strong>scalar</strong>. A 1-dimensional tensor is a <strong>vector</strong>, and a 2-dimensional tensor is a <strong>matrix</strong>. Models also use 3-dimensional and 4-dimensional tensors. Grokipedia covers the mathematical background in its article on the <a href="https://grokipedia.com/page/Tensor" target="_blank" rel="noopener noreferrer">tensor</a>, but in this app a tensor is simply an array.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Memory layout and strides</h2>
         <p>
@@ -338,7 +349,7 @@ size_t offset(size_t i, size_t j, size_t k) {
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Element types</h2>
         <p>
@@ -360,7 +371,34 @@ bfloat16    16      1      8         7        about 3.4e38</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>A worked example: finding one weight and watching a small edit round away</h2>
+        <p>
+          The query matrix <code>blocks.0.attn.W_Q</code> of the facts model has shape [4, 64, 16] and is stored in float32, so each element is 4 bytes. The element for head 2, residual coordinate 10 and head coordinate 3 sits at a byte offset that follows directly from row-major order.
+        </p>
+        <pre aria-label="Byte offset of blocks.0.attn.W_Q[2, 10, 3] in float32"><code style="background: none; padding: 0; color: inherit;">shape   = [4, 64, 16]       element size = 4 bytes
+offset  = ((2 * 64 + 10) * 16 + 3) * 4
+        = (138 * 16 + 3) * 4
+        = 2,211 * 4
+        = 8,844 bytes from the start of the tensor's data</code></pre>
+        <p>
+          The whole head is the run of 64 x 16 = 1,024 elements that starts at element 2 x 1,024 = 2,048, so one head of this tensor is a contiguous block of 4,096 bytes. That contiguity is why the app can read one head cheaply, while one residual coordinate across all heads is spread over four separate places.
+        </p>
+        <p>
+          Rounding is the second half of the example. In bf16, values between 0.5 and 1 are spaced 2^-8 = 0.00390625 apart, because bf16 keeps 7 fraction bits. Suppose a bf16 weight holds 0.5 and an edit adds 0.001. The IDE computes and stores the edit in float32, so the edited value is 0.501 while you work. When the edited tensor is written back to bf16, round-to-nearest gives 0.5 again and the edit is gone. An edit of 0.003 gives 0.503, which rounds to 0.50390625, so the exported change is 0.00390625 instead of 0.003.
+        </p>
+        <pre aria-label="A float32 edit written back to bf16, computed with round-to-nearest-even"><code style="background: none; padding: 0; color: inherit;">stored bf16 value     0.5
+edit (float32)        +0.001        edited value 0.501
+written back to bf16  0.5           change lost
+edit (float32)        +0.003        edited value 0.503
+written back to bf16  0.50390625    change becomes 0.00390625</code></pre>
+        <p>
+          This is why the IDE keeps patches in float32 beside the base, and why its runner adds an edit on a float32 side path when it runs a bf16 model (<a href="/weight-space-ide/learn/18-running-a-model/">lesson 18</a>). Rounding happens only at export, when from_float converts the edited tensor to the checkpoint's dtype (<a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25</a>).
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>
