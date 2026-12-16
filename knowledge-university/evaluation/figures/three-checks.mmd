@@ -1,0 +1,9 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  M["swift-tutor model"] --> P1["perplexity on my held-out answers<br/>checks that it learned my examples"]
+  M --> P2["lm_eval on a public task such as arc_easy<br/>checks that general skill held up"]
+  M --> P3["side-by-side answers to new prompts<br/>checks that it answers the way I want"]
+  P1 --> D["keep this version,<br/>or change the data and train again"]
+  P2 --> D
+  P3 --> D

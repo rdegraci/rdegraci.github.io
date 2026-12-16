@@ -1,0 +1,6 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  ALL["all examples I wrote<br/>illustrative count, 200"] --> TR["data/train.jsonl<br/>illustrative count, 160<br/>the model learns from these"]
+  ALL --> VA["data/valid.jsonl<br/>illustrative count, 20<br/>checked during training"]
+  ALL --> TE["data/test.jsonl<br/>illustrative count, 20<br/>held out until course 5"]
