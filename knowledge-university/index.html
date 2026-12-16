@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="Knowledge University is a set of five step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving and evaluation, written for an engineer who is new to AI and LLMs.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/">
+  <meta property="og:title" content="Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="Knowledge University is a set of five step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving and evaluation, written for an engineer who is new to AI and LLMs.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="Knowledge University is a set of five step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving and evaluation, written for an engineer who is new to AI and LLMs.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Knowledge University</h1>
+        <p class="lede">These are the five courses I use to study how to fine-tune a small language model, package it, run it on my Mac and check that it got better.</p>
+        <p class="meta">
+          I wrote these courses for myself as a senior iOS engineer who knows Swift well and knows very little about AI. Every course defines its terms the first time it uses them, and the <a href="#glossary">glossary</a> at the bottom of this page collects every definition in one place. The commands and library calls were checked against the official documentation and source code of each tool in December 2026.
+        </p>
+      </div>
+    </section>
+    <section id="courses" class="section">
+      <div class="container">
+        <h2>The five courses</h2>
+        <p>
+          Each course is a single page with diagrams, explanations and numbered hands-on steps. The courses share one small worked example, so the file that one course produces is the file that the next course starts from.
+        </p>
+        <ol>
+          <li><a href="/knowledge-university/qlora/">QLoRA fine-tuning</a> teaches a small model new behaviour by training a tiny add-on, called an adapter, on top of a model that is stored in 4 bits.</li>
+          <li><a href="/knowledge-university/adapter-merging/">Adapter merging</a> folds the trained adapter back into the original model so that the result is one ordinary model.</li>
+          <li><a href="/knowledge-university/gguf/">GGUF conversion and quantization</a> turns that model into a single file that llama.cpp and Ollama can load, and shrinks it.</li>
+          <li><a href="/knowledge-university/local-serving/">Local serving</a> runs the model on the Mac behind a web address that apps and scripts can call.</li>
+          <li><a href="/knowledge-university/evaluation/">Evaluation</a> measures whether the fine-tuned model is better than the original one, using numbers and side-by-side answers.</li>
+        </ol>
+      </div>
+    </section>
+    <section id="order" class="section">
+      <div class="container">
+        <h2>Suggested study order</h2>
+        <p>
+          I study the courses in the order listed above, which is QLoRA, then adapter merging, then GGUF, then local serving, then evaluation. That order follows the path of the files, because each course consumes exactly what the previous course produced, and the last course compares the finished model against the model I started with.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/overview.png"><img src="figures/overview.png" alt="Flowchart of the whole Knowledge University pipeline: example conversations go into QLoRA training on a CUDA GPU, which produces a LoRA adapter folder; adapter merging produces a full Hugging Face model folder; GGUF conversion and llama-quantize produce Q4_K_M and Q8_0 files; llama-server on port 8080 and Ollama on port 11434 serve them; and the evaluation course checks the result with a held-out test set, llama-perplexity, lm_eval and side-by-side prompts." width="1864" height="2110" style="max-width: 932px;" loading="lazy" decoding="async"></a>
+          <figcaption>The five courses form one pipeline in which training happens on a CUDA GPU and every later step runs on an Apple Silicon Mac.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="example" class="section">
+      <div class="container">
+        <h2>The worked example</h2>
+        <p>
+          The example in every course is a Swift tutor. I take a small open model, <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen/Qwen2.5-1.5B-Instruct</a>, and teach it to answer Swift questions in one fixed house style. Every answer starts with a line that begins with "Short answer:", continues with a short Swift code sample, and ends with a line that begins with "Watch out:". That style is easy to see in an answer, which makes it easy to tell in the last course whether training worked.
+        </p>
+        <p>
+          I picked this model because it is small enough to train cheaply and to run on a laptop, it has 1,543,714,304 parameters, and its license is Apache 2.0, which allows fine-tuning and redistribution. Its model page on Hugging Face is public and does not require an access request.
+        </p>
+        <p>
+          The training data is a set of example conversations that I write myself and store in three files named <code>data/train.jsonl</code>, <code>data/valid.jsonl</code> and <code>data/test.jsonl</code>. The QLoRA course shows the exact format.
+        </p>
+      </div>
+    </section>
+    <section id="hardware" class="section">
+      <div class="container">
+        <h2>What runs where</h2>
+        <p>
+          I use an Apple Silicon Mac. Merging, GGUF conversion, quantization, serving with llama.cpp or Ollama, and evaluation with llama-perplexity all run on the Mac, and llama.cpp and Ollama both use the Mac's GPU through Apple's Metal framework.
+        </p>
+        <p>
+          The QLoRA training recipe in course 1 uses the bitsandbytes library. Its December 2026 release, version 0.51.0, lists Apple Silicon with 4-bit QLoRA as supported and its 8-bit optimizers as still under construction on that platform, and the Hugging Face recipe is documented and widely used on NVIDIA GPUs that use CUDA. For that reason course 1 treats a rented CUDA GPU, such as a Google Colab notebook, as the reference machine for training, and it also shows a Mac-native alternative that uses Apple's MLX framework.
+        </p>
+      </div>
+    </section>
+    <section id="glossary" class="section">
+      <div class="container">
+        <h2>Glossary</h2>
+        <p>
+          I keep every definition from the five courses in one list so I can look a word up from any page. Each course page also defines its terms where they first appear, so a page can be read on its own.
+        </p>
+        <dl>
+          <dt>Adapter</dt>
+          <dd>An adapter is a small set of extra trainable numbers that sits beside a frozen model and changes its behaviour, and it is saved as its own small folder.</dd>
+          <dt>adapter_config.json and adapter_model.safetensors</dt>
+          <dd>These are the two files that the PEFT library writes when it saves an adapter, the first holding settings such as the rank and the target modules and the second holding the adapter's numbers.</dd>
+          <dt>Apple Silicon</dt>
+          <dd>Apple Silicon is the family of Apple-designed M-series chips in current Macs, which share one pool of memory between the CPU and the GPU.</dd>
+          <dt>Base model</dt>
+          <dd>The base model is the model you start from before fine-tuning, which in these courses is Qwen/Qwen2.5-1.5B-Instruct.</dd>
+          <dt>Batch</dt>
+          <dd>A batch is a group of training examples that the computer processes together in one step.</dd>
+          <dt>Benchmark</dt>
+          <dd>A benchmark is a public, fixed set of questions with known answers that many people use to compare models.</dd>
+          <dt>bfloat16, float16 and float32</dt>
+          <dd>These are number formats for storing each parameter, using 16, 16 and 32 bits respectively, where bfloat16 keeps the same range as float32 with less precision.</dd>
+          <dt>Bits per weight</dt>
+          <dd>Bits per weight is the average storage cost of one parameter in a quantized file, including the small scale values that the format stores alongside the weights.</dd>
+          <dt>bitsandbytes</dt>
+          <dd>bitsandbytes is a Python library that stores model weights in 8-bit or 4-bit formats and provides the 4-bit loading that QLoRA uses.</dd>
+          <dt>Chat template</dt>
+          <dd>A chat template is the model-specific recipe that turns a list of messages with roles into the exact text and special tokens the model was trained to read.</dd>
+          <dt>Checkpoint</dt>
+          <dd>A checkpoint is a snapshot of the trainable numbers saved partway through or at the end of training.</dd>
+          <dt>Colab</dt>
+          <dd>Google Colab is a hosted notebook service where you can rent time on an NVIDIA GPU from a web browser.</dd>
+          <dt>Compute dtype</dt>
+          <dd>The compute dtype is the number format that the arithmetic runs in, which can differ from the format the weights are stored in.</dd>
+          <dt>Context window</dt>
+          <dd>The context window is the maximum number of tokens, counting the prompt and the reply together, that the model can consider at once, and servers let you set it with a flag such as <code>-c</code> or a parameter such as <code>num_ctx</code>.</dd>
+          <dt>CUDA</dt>
+          <dd>CUDA is NVIDIA's platform for running general computation on NVIDIA GPUs, and most machine-learning libraries support it first.</dd>
+          <dt>Dataset</dt>
+          <dd>A dataset is a collection of examples, and in these courses it is a set of example conversations stored in JSONL files.</dd>
+          <dt>Double quantization</dt>
+          <dd>Double quantization is a QLoRA technique that also compresses the scale values used by 4-bit quantization, which saves a little more memory.</dd>
+          <dt>Dropout</dt>
+          <dd>Dropout is a training technique that randomly ignores a fraction of values on each step so the model relies less on any single path, and LoRA's <code>lora_dropout</code> sets that fraction for the adapter.</dd>
+          <dt>Endpoint</dt>
+          <dd>An endpoint is one URL path on a server that accepts a particular kind of request, such as <code>/v1/chat/completions</code>.</dd>
+          <dt>Epoch</dt>
+          <dd>An epoch is one complete pass through every example in the training set.</dd>
+          <dt>Evaluation</dt>
+          <dd>Evaluation is measuring how well a model performs on examples it did not train on.</dd>
+          <dt>Fine-tuning</dt>
+          <dd>Fine-tuning is training an existing model a little more on your own examples so that it behaves the way you want.</dd>
+          <dt>Forward pass and backward pass</dt>
+          <dd>A forward pass runs the input through the model to get predictions, and a backward pass works out how each trainable number should change to reduce the loss.</dd>
+          <dt>GGUF</dt>
+          <dd>GGUF is a single-file format for models that stores the weights together with metadata such as the architecture, the tokenizer and the chat template, and it is the format llama.cpp and Ollama load.</dd>
+          <dt>GPU</dt>
+          <dd>A GPU is a processor built to do many arithmetic operations in parallel, which makes it much faster than a CPU for model training and inference.</dd>
+          <dt>Gradient</dt>
+          <dd>A gradient is a number for each trainable parameter that says which direction, and how strongly, to change it to reduce the loss.</dd>
+          <dt>Gradient accumulation</dt>
+          <dd>Gradient accumulation adds up gradients over several batches before making one update, which acts like a bigger batch without needing more memory.</dd>
+          <dt>Gradient checkpointing</dt>
+          <dd>Gradient checkpointing saves memory during training by recomputing some intermediate values in the backward pass instead of storing them.</dd>
+          <dt>Held-out set</dt>
+          <dd>A held-out set is a group of examples that you keep out of training on purpose so you can test the model on material it has never seen.</dd>
+          <dt>Hugging Face Hub</dt>
+          <dd>The Hugging Face Hub is a website that hosts models and datasets, where each model has an id such as <code>Qwen/Qwen2.5-1.5B-Instruct</code>.</dd>
+          <dt>Hyperparameter</dt>
+          <dd>A hyperparameter is a setting you choose before training, such as the learning rate or the LoRA rank, as opposed to a parameter the training process learns.</dd>
+          <dt>Inference</dt>
+          <dd>Inference is running a trained model on an input to get an output, without changing the model.</dd>
+          <dt>Instruct model</dt>
+          <dd>An instruct model is a model that its makers already fine-tuned to follow instructions and hold a conversation.</dd>
+          <dt>JSONL</dt>
+          <dd>JSONL is a text format in which every line is one complete JSON object.</dd>
+          <dt>Large language model</dt>
+          <dd>A large language model, or LLM, is a model trained on a large amount of text to predict the next token, which lets it continue text and answer questions.</dd>
+          <dt>Layer and linear layer</dt>
+          <dd>A layer is one stage of the model's computation, and a linear layer is a stage that multiplies its input by a matrix of weights.</dd>
+          <dt>Learning rate</dt>
+          <dd>The learning rate is a hyperparameter that sets how big each change to the trainable parameters is.</dd>
+          <dt>llama.cpp</dt>
+          <dd>llama.cpp is an open-source C and C++ project that runs GGUF models on ordinary computers, including Macs through Metal, and it ships tools such as llama-cli, llama-server, llama-quantize and llama-perplexity.</dd>
+          <dt>lm-evaluation-harness and lm_eval</dt>
+          <dd>lm-evaluation-harness is EleutherAI's open-source benchmark runner, and <code>lm_eval</code> is its command-line program.</dd>
+          <dt>LoRA</dt>
+          <dd>LoRA, short for low-rank adaptation, is a fine-tuning method that freezes the model and trains two small matrices beside chosen layers.</dd>
+          <dt>lora_alpha</dt>
+          <dd>lora_alpha is a LoRA setting that scales the adapter's effect, and PEFT multiplies the adapter output by lora_alpha divided by the rank.</dd>
+          <dt>Loss</dt>
+          <dd>Loss is a single number that measures how wrong the model's predictions were, and training tries to make it smaller.</dd>
+          <dt>Merging</dt>
+          <dd>Merging adds a trained adapter's change directly into the base model's weights, which produces one ordinary model with no separate adapter.</dd>
+          <dt>Metadata</dt>
+          <dd>Metadata is descriptive information stored with data, such as the model architecture and chat template stored in a GGUF header.</dd>
+          <dt>Metal and MPS</dt>
+          <dd>Metal is Apple's framework for running work on the GPU, and MPS is the name PyTorch uses for its Metal backend.</dd>
+          <dt>MLX</dt>
+          <dd>MLX is Apple's array framework for Apple Silicon, and mlx-lm is its package for running and fine-tuning language models.</dd>
+          <dt>Model</dt>
+          <dd>A model is a fixed computation whose behaviour is set by a large collection of stored numbers called parameters.</dd>
+          <dt>Modelfile</dt>
+          <dd>A Modelfile is a small text file that tells Ollama which weights to use and which settings to apply when it creates a model.</dd>
+          <dt>NF4</dt>
+          <dd>NF4, short for 4-bit NormalFloat, is the 4-bit format QLoRA uses, and bitsandbytes describes it as a data type designed for normally distributed numbers, which matches how model weights tend to be spread around zero.</dd>
+          <dt>Ollama</dt>
+          <dd>Ollama is an application that runs GGUF models locally and offers a command-line tool and a REST API on port 11434.</dd>
+          <dt>OpenAI-compatible API</dt>
+          <dd>An OpenAI-compatible API is a server that accepts the same request and response format as OpenAI's chat completions API, so the same client code works against it.</dd>
+          <dt>Optimizer</dt>
+          <dd>An optimizer is the algorithm that uses gradients to update the trainable parameters, and AdamW is the common default.</dd>
+          <dt>Overfitting</dt>
+          <dd>Overfitting is when a model learns its training examples so closely that it does worse on new examples.</dd>
+          <dt>Parameter and weight</dt>
+          <dd>A parameter is one stored number in a model, and a weight is a parameter that multiplies an input, though people often use the two words for the same thing.</dd>
+          <dt>PEFT</dt>
+          <dd>PEFT, short for parameter-efficient fine-tuning, is both the idea of training only a small number of extra parameters and the name of the Hugging Face library that implements LoRA.</dd>
+          <dt>Paged optimizer</dt>
+          <dd>A paged optimizer is a bitsandbytes optimizer that can move its state between GPU memory and CPU memory to avoid running out of GPU memory, selected in these courses as <code>paged_adamw_8bit</code>.</dd>
+          <dt>Perplexity</dt>
+          <dd>Perplexity is a score for how surprised a model is by a piece of text, where lower means the model expected the text more, and it is only comparable between models that share a tokenizer.</dd>
+          <dt>Port</dt>
+          <dd>A port is a number that identifies one network service on a computer, such as 8080 for llama-server in these courses and 11434 for Ollama.</dd>
+          <dt>Prompt</dt>
+          <dd>A prompt is the input text or messages you give the model.</dd>
+          <dt>QLoRA</dt>
+          <dd>QLoRA is LoRA training on a base model that is loaded in 4-bit NF4, which cuts the memory that training needs.</dd>
+          <dt>Quantization</dt>
+          <dd>Quantization stores each parameter with fewer bits, which makes the model smaller and faster at some cost in accuracy.</dd>
+          <dt>PyTorch</dt>
+          <dd>PyTorch is the Python library that does the tensor arithmetic underneath transformers, PEFT and bitsandbytes, and it talks to CUDA on NVIDIA GPUs and to Metal on Macs.</dd>
+          <dt>Q4_K_M and Q8_0</dt>
+          <dd>These are llama.cpp quantization types, where Q8_0 uses about 8.5 bits per weight with very little quality loss and Q4_K_M uses about 4.9 bits per weight with a small loss.</dd>
+          <dt>Rank</dt>
+          <dd>The rank, written r, is the inner size of the two LoRA matrices, and a larger rank gives the adapter more capacity and more parameters.</dd>
+          <dt>REST API</dt>
+          <dd>A REST API is a set of HTTP endpoints that accept and return JSON.</dd>
+          <dt>Roles</dt>
+          <dd>Roles label each chat message, where the system message sets instructions, the user message is the question and the assistant message is the model's reply.</dd>
+          <dt>safetensors</dt>
+          <dd>safetensors is a file format for storing model weights safely and quickly, used by Hugging Face models and PEFT adapters.</dd>
+          <dt>Server</dt>
+          <dd>A server is a program that keeps running and answers requests that arrive over the network.</dd>
+          <dt>Side-by-side comparison</dt>
+          <dd>A side-by-side comparison sends the same prompts to two models and puts their answers next to each other so a person can judge them.</dd>
+          <dt>Step</dt>
+          <dd>A step is one update of the trainable parameters, which happens after one batch, or after several batches when gradient accumulation is on.</dd>
+          <dt>Target modules</dt>
+          <dd>Target modules are the named layers of the model that receive LoRA matrices, such as <code>q_proj</code> and <code>v_proj</code> in Qwen2.5.</dd>
+          <dt>Task, such as arc_easy</dt>
+          <dd>In lm-evaluation-harness a task is one named benchmark, and arc_easy is the easier set of multiple-choice science exam questions from the AI2 Reasoning Challenge.</dd>
+          <dt>Temperature</dt>
+          <dd>Temperature is a generation setting that controls randomness, where lower values make the model pick its most likely tokens more often.</dd>
+          <dt>Test set and validation set</dt>
+          <dd>A validation set is a held-out set checked during training, and a test set is a held-out set used only once training is finished.</dd>
+          <dt>Token and tokenizer</dt>
+          <dd>A token is a small piece of text, often part of a word, that the model reads and writes as a number, and the tokenizer is the component that converts text to tokens and back.</dd>
+          <dt>Trainer and TrainingArguments</dt>
+          <dd>Trainer is the transformers class that runs the training loop, and TrainingArguments is the object that holds its settings.</dd>
+          <dt>Training</dt>
+          <dd>Training is the process of repeatedly adjusting a model's trainable parameters so its loss on example data goes down.</dd>
+          <dt>transformers</dt>
+          <dd>transformers is the Hugging Face Python library for downloading, loading, running and training models from the Hub.</dd>
+          <dt>Unified memory</dt>
+          <dd>Unified memory is the single pool of RAM that an Apple Silicon Mac shares between the CPU and the GPU.</dd>
+          <dt>Unquantized</dt>
+          <dd>Unquantized describes weights kept in a 16-bit or 32-bit format rather than compressed to fewer bits.</dd>
+          <dt>Virtual environment</dt>
+          <dd>A Python virtual environment is a folder with its own Python packages, which keeps the packages for one project from clashing with another.</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The first course is QLoRA fine-tuning, and it starts by explaining what a model and a parameter are.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/qlora/">Start: QLoRA fine-tuning</a>
+          <a class="btn btn-accent" href="/">Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
