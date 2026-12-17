@@ -1,0 +1,12 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  SRC["where an entry comes from"] --> E1["Directions tab, Layers view<br/>steer -1 adds direction:refusal@k"]
+  SRC --> E2["Probe tab rows<br/>+ steer adds a neuron"]
+  SRC --> E3["a typed entry or a pasted recipe<br/>L34N3838 +0.75, L11H3 x0"]
+  E1 --> PANEL["Run tab steering panel<br/>switch, target, mode, dose, unit"]
+  E2 --> PANEL
+  E3 --> PANEL
+  PANEL --> CHECK["Check<br/>constant added, column length,<br/>residual norm p50 per layer"]
+  CHECK --> USE["Run or Send in chat,<br/>Probe next token, or a steered Compare score"]
+  USE --> OUT["the edited column is labelled steered<br/>the base column stays unsteered"]

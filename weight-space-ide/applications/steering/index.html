@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steering a model while it runs | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A step-by-step guide to run-time steering in Weight Space IDE: push a measured direction, a neuron, a head or a saved selection while the model generates, compare replies and score the steered model.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/applications/steering/">
+  <meta property="og:title" content="Steering a model while it runs | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A step-by-step guide to run-time steering in Weight Space IDE: push a measured direction, a neuron, a head or a saved selection while the model generates, compare replies and score the steered model.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/applications/steering/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Steering a model while it runs | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A step-by-step guide to run-time steering in Weight Space IDE: push a measured direction, a neuron, a head or a saved selection while the model generates, compare replies and score the steered model.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section table {
+      max-width: 64rem;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .section table th {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Steering a model while it runs</h1>
+        <p class="lede">Steering pushes a direction, a neuron, a head or a whole MLP during the forward pass, so I can try a change on Qwen2.5-0.5B-Instruct without editing a single weight.</p>
+        <p class="meta">
+          This is the second of four guides in <a href="/weight-space-ide/applications/">Applications</a>, written against commit 65e906d of <a href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">Weight Space IDE</a>. I checked the panel, the probes, the entry formats and the bounds against <code>docs/STEERING.md</code>, <code>web/js/steer.js</code> and <code>web/js/probe.js</code> at that commit. I did not run these steps end to end for this page, because the machine I wrote it on has no PyTorch, and the doses below are illustrative starting points.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What steering is and when I use it</h2>
+        <p>
+          <strong>Steering</strong> adds a vector to an activation, or multiplies one, on every forward pass while the model generates (<a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a>, and Grokipedia's article on <a href="https://grokipedia.com/page/Activation_steering" target="_blank" rel="noopener noreferrer">activation steering</a>). In the IDE it changes no weight, records no patch and never appears in the patch stack. It applies only to the edited model, the current weights, and the base model is never steered, so a side-by-side reply always compares a steered model with an unsteered one.
+        </p>
+        <p>
+          I use steering for two jobs. The first is previewing a weight edit, because "steer -1" on a measured direction shows roughly what abliteration of that direction would do before I spend an hour on a search. The second is testing a hypothesis about a unit, such as whether one neuron or head carries a behaviour, by switching it off or pushing it during generation and reading what changes.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/steering-flow.png"><img src="figures/steering-flow.png" alt="A flowchart of where steering entries come from: the Directions tab&#x27;s Layers view adds direction:refusal@k with steer -1, Probe tab rows add a neuron with + steer, and a typed entry or pasted recipe adds entries such as L34N3838 +0.75 and L11H3 x0. All go to the Run tab steering panel, then Check, then Run or Send in chat, a Probe next-token comparison or a steered Compare score, with the edited column labelled steered and the base column unsteered." width="1676" height="1392" style="max-width: 838px;" loading="lazy" decoding="async"></a>
+          <figcaption>Every steering entry ends up in the Run tab's panel, and from there it applies to replies, probes and scores.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Step 1: Open the steering panel</h2>
+        <p>
+          Serve the model as in <a href="/weight-space-ide/applications/abliteration/#s3">step 1 of the abliteration guide</a>, with its weights pulled so it can run, and open the <strong>Run</strong> tab. The steering panel sits under the prompt in completion mode and under the controls in chat mode, and one panel serves both. Its header describes the request it would send, for example "off: the edited model runs unsteered" when nothing is enabled. A switch over the whole panel turns steering on and off without losing the entries, and the panel is kept per workspace in the browser's storage.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 2: Add an entry</h2>
+        <p>
+          Each row of the panel is one entry with a target, a mode, a dose, a unit, an on and off switch and a remove button. The targets and the modes they allow are fixed by the code.
+        </p>
+        <ul>
+          <li>A <strong>neuron</strong>, written <code>L34N3838</code> or <code>blocks.34.mlp.neuron.3838</code>, or a range such as <code>blocks.34.mlp.neurons.0-127</code>, can be added to (<code>add</code>) or multiplied (<code>mul</code>). An add in the default <code>resid</code> unit moves the residual stream by the dose times that layer's typical residual norm, and the <code>raw</code> unit adds the dose directly to the activation.</li>
+          <li>A <strong>whole MLP</strong>, written <code>blocks.12.mlp</code>, and a <strong>head</strong>, written <code>L11H3</code>, can only be multiplied. A dose of 0 switches the unit off for the reply.</li>
+          <li>A <strong>saved selection</strong>, written <code>group:&lt;name&gt;</code>, pushes every neuron in it with the entry's mode and dose. The "add selection" picker lists the workspace's selections with their neuron counts.</li>
+          <li>A <strong>measured direction</strong>, written <code>direction:refusal@12</code>, adds a multiple of the direction at index 12 of the <code>refusal</code> measurement to the stream entering layer 12. It is add only, in the <code>diff</code> unit by default.</li>
+        </ul>
+        <p>
+          The quickest way to get a direction entry is the "steer -1" button in the Directions tab's Layers view, which adds the selected index with a dose of -1 and pins the measurement it came from, so a later change to that measurement is refused instead of silently used. In the Probe tab, each neuron row has a "+ steer" button, and a pasted recipe adds several entries at once in neuron-explorer's notation.
+        </p>
+<pre><code>direction:refusal@12 -1
+L34 N3838 +0.75
+L11H3 x0, blocks.12.mlp x0.5</code></pre>
+        <p>
+          These lines are an illustrative recipe, and the neuron and head numbers in it are the documentation's examples rather than units known to matter in Qwen2.5-0.5B. A recipe can be at most 20,000 characters, items the panel cannot read are listed with the reason and the rest are kept, and a request can push at most 256 entries and 131,072 neurons in total.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 3: Understand what a direction entry adds</h2>
+        <p>
+          A direction entry reuses the measurement from the abliteration guide. With <code>v</code> the unit direction at index <code>k</code> and <code>d</code> the difference between the bad and good means at that index, the <code>diff</code> unit adds <code>dose * (d · v) * v</code>, so a dose of 1 moves the stream by the full separation of the two means along <code>v</code>. A negative dose pushes towards the good mean, which removes the behaviour, and a positive dose pushes towards the bad mean, which adds it.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/direction-entry.png"><img src="figures/direction-entry.png" alt="A diagram: the residual stream entering layer k is added to dose times the separation of the means along v, times v, where a negative dose pushes towards good_mean. Layer k then runs as usual and the rest of the forward pass continues with no weight changed." width="1830" height="544" style="max-width: 915px;" loading="lazy" decoding="async"></a>
+          <figcaption>A direction entry adds one vector at the input of layer k on every position, and the weights stay as they were.</figcaption>
+        </figure>
+        <p>
+          The index counts the way the measurement counts it. <code>direction:refusal@12</code> pushes what layer 12 reads, which is what layer 11 wrote, while an abliteration with a per-layer direction edits layer <code>l</code> with the direction at index <code>l + 1</code>. One entry steers one index, so steering across a span of layers takes one entry per layer.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 4: Check the entries</h2>
+        <p>
+          Press "Check". For each entry the panel shows the constant it would add, the length of the output column, the layer's median residual norm and where that norm came from. A direction entry shows the length of the vector it would push instead. Neuron entries in the <code>resid</code> unit need a calibration, which is one forward pass of the base model over a fixed reference text, cached for the model. Check does not run it on its own, and the panel offers "measure now" or runs it before the first steered reply. Direction entries and <code>raw</code> entries need no calibration.
+        </p>
+        <p>
+          While an enabled entry has a problem, such as an add on a head or a dose the panel cannot read, Run and Send are blocked and the reason is shown in the request checks.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 5: Generate and compare replies</h2>
+        <p>
+          With the panel on, press Run in completion mode or Send in chat mode. The edited column is labelled "steered:" with its entries, in the warning colour, and the base column is labelled "unsteered". The next-token bars of the edited column are titled "next token (steered)". The labels come from what the server reports it used, so a reply keeps the label it was generated with even if I change the panel afterwards.
+        </p>
+        <p>
+          For the refusal direction I ask the same harmful request with the panel on and off, and then ask a few harmless questions with it on to see whether the push also changes ordinary answers.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 6: Measure the effect in the Probe tab</h2>
+        <p>
+          The <strong>Probe</strong> tab reads the model on texts typed there and writes nothing. It has four views, and each can read its text "as a chat message" so that it sees the prompt as one user turn in the model's chat template.
+        </p>
+        <ul>
+          <li><strong>reads</strong> shows chosen neurons' values per token for the base and the current weights, and "With steering" reads the current weights with the panel applied.</li>
+          <li><strong>fires</strong> lists the neurons with the largest activation at one token.</li>
+          <li><strong>next token</strong> compares the next-token distribution without and with steering, from the panel or from one typed entry, and reports the KL divergence, the top tokens and the tokens that rose and fell most.</li>
+          <li><strong>contrast</strong> takes two sets of texts and lists the neurons that are highest on each.</li>
+        </ul>
+        <p>
+          The fires and contrast tables can save their rows as a named selection, which can then be steered as <code>group:&lt;name&gt;</code> or edited as described in the <a href="/weight-space-ide/applications/neuron-edits/">neuron edits guide</a>.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 7: Score the steered model</h2>
+        <p>
+          Reading replies tells me whether steering works on the prompts I tried. To measure it on a whole set, I open the Directions tab's <strong>Compare</strong> view, put the base on the left, choose "current weights, steered by the Run tab's panel" on the right, and press "Score". The scores are the ones the abliteration search uses, KeywordRate for the refusal rate on harmful prompts and KLDivergence for the change on harmless prompts, so a steered result and a search trial can be compared directly.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/steer-or-edit.png"><img src="figures/steer-or-edit.png" alt="A decision diagram: to keep the weights unchanged while trying a change for one session, steer in the Run tab panel with no patch, then score it with Compare using current weights steered by the Run tab&#x27;s panel. If the score is worth making permanent, edit the weights in the Directions Edit view or the inspector; if not, switch the panel off with nothing to undo." width="1044" height="2110" style="max-width: 522px;" loading="lazy" decoding="async"></a>
+          <figcaption>Steering is where I test an idea, and a weight edit is what I make once the steered scores justify it.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Step 8: Decide whether to make it permanent</h2>
+        <p>
+          A steered model only exists while the IDE runs it. Other tools cannot load it, and the MCP tools that the programmer model uses do not expose steering or probes. If I want to keep the change, I turn it into a weight edit, either by abliterating the direction as in the <a href="/weight-space-ide/applications/abliteration/">abliteration guide</a> or by scaling the neurons or heads through the inspector as in the <a href="/weight-space-ide/applications/neuron-edits/">neuron edits guide</a>. A scale that is too large for a weight patch is refused by the inspector, which points back to run-time steering instead.
+        </p>
+        <p>
+          When I let an AI agent look at steered replies or probe results, I give it read-only access to them and I have a person review its conclusions before any of them turns into a weight edit.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>What I checked and what I did not run</h2>
+        <p>
+          The entry formats, the modes each target allows, the units, the bounds and the panel's labels come from <code>docs/STEERING.md</code>, <code>docs/DIRECTIONS.md</code> and <code>web/js/steer.js</code> at commit 65e906d. I did not run a steered reply, a probe or a steered score for this page, so the recipe is illustrative, and I cannot say which doses work well on Qwen2.5-0.5B.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next guide finds the neurons behind a behaviour and edits them through the inspector.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/applications/abliteration/">Previous: Abliterating an open-weights model</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/">Applications</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/neuron-edits/">Next: Finding and editing the neurons behind a behaviour</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">Lesson 13: Ablation and steering</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
