@@ -1,0 +1,12 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  X["input x arriving at one linear layer"]
+  X --> W["frozen weight W<br/>bfloat16, or 4-bit for QLoRA<br/>never changes during training"]
+  X --> DR["dropout, 0.0 by default"]
+  DR --> A["lora_a<br/>input size by rank<br/>starts as small random numbers"]
+  A --> B["lora_b<br/>rank by output size<br/>starts as all zeros"]
+  B --> S["multiply by scale<br/>20.0 by default in mlx-lm"]
+  W --> SUM(("add"))
+  S --> SUM
+  SUM --> Y["output, W x plus scale times x A B"]

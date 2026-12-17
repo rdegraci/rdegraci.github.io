@@ -1,0 +1,8 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  ROW["one row of a weight matrix<br/>1,536 bfloat16 numbers"] --> G["split into groups of 64 numbers<br/>24 groups in this row"]
+  G --> S["for each group, store<br/>one scale and one bias<br/>in 16 bits each"]
+  G --> Q["for each number, store<br/>a 4-bit integer from 0 to 15"]
+  S --> REB["when the model runs<br/>weight is about scale times integer plus bias"]
+  Q --> REB

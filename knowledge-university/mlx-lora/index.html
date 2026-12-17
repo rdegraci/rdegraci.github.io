@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoRA and QLoRA fine-tuning with mlx-lm | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to fine-tune Qwen2.5-1.5B-Instruct with LoRA and QLoRA on an Apple Silicon Mac using mlx_lm.lora, for an engineer who is new to AI.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/mlx-lora/">
+  <meta property="og:title" content="LoRA and QLoRA fine-tuning with mlx-lm | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to fine-tune Qwen2.5-1.5B-Instruct with LoRA and QLoRA on an Apple Silicon Mac using mlx_lm.lora, for an engineer who is new to AI.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/mlx-lora/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LoRA and QLoRA fine-tuning with mlx-lm | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to fine-tune Qwen2.5-1.5B-Instruct with LoRA and QLoRA on an Apple Silicon Mac using mlx_lm.lora, for an engineer who is new to AI.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>LoRA and QLoRA fine-tuning with mlx-lm</h1>
+        <p class="lede">This course teaches the Swift tutor its house style on the Mac itself, with the same example conversations as course 1 and no rented GPU.</p>
+        <p class="meta">
+          LoRA and QLoRA fine-tuning with mlx-lm is course 7 of 8 in <a href="/knowledge-university/">Knowledge University</a>. The commands match mlx-lm 0.32.2 and mlx 0.32.5, the current releases in December 2026, and I checked every flag and default against the argument parser in the mlx-lm source at that release. I have not run this training on a Mac. I ran a very short training run with the CPU build of MLX on Linux to check that the commands, the files and the log look the way this page describes, and nothing from that run is Mac guidance. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What I start with and what I end with</h2>
+        <p>
+          From <a href="/knowledge-university/mlx-setup/">course 6</a> I have a virtual environment with mlx 0.32.5 and mlx-lm 0.32.2, and I know that <code>mlx_lm.generate</code> can run <code>mlx-community/Qwen2.5-1.5B-Instruct-4bit</code>. From <a href="/knowledge-university/qlora/">course 1</a> I have the <code>data</code> folder with <code>train.jsonl</code>, <code>valid.jsonl</code> and <code>test.jsonl</code>, where every line is one conversation with a system message, a Swift question and an answer in the house style.
+        </p>
+        <p>
+          At the end of this course I will have a folder named <code>swift-tutor-adapters</code> that holds a trained <strong>adapter</strong>, which is a small set of extra trainable numbers that sits beside a frozen model and changes its behaviour. It plays the same part as the <code>swift-tutor-adapter</code> folder from course 1, but mlx-lm saves it in its own format, so the <a href="/knowledge-university/adapter-merging/">adapter merging course</a> does not apply to it. <a href="/knowledge-university/mlx-fuse-serve/">Course 8</a> merges it with mlx-lm's own tool instead.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>How LoRA works in mlx-lm</h2>
+        <p>
+          <strong>Training</strong> repeatedly shows the model examples, measures how wrong its predictions are with a single number called the <strong>loss</strong>, and nudges the trainable numbers to make the loss smaller. <strong>LoRA</strong>, short for low-rank adaptation, keeps every original weight of the model frozen and adds two small trainable matrices beside chosen <strong>linear layers</strong>, which are the stages of the model that multiply their input by a matrix of weights. mlx-lm calls the two matrices <code>lora_a</code> and <code>lora_b</code>.
+        </p>
+        <p>
+          The <strong>rank</strong> is the inner size of the two matrices, and mlx-lm's default rank is 8. The output of the pair is multiplied by a number that mlx-lm calls the <strong>scale</strong>, whose default is 20.0. This is the main difference from PEFT in course 1. PEFT multiplies by lora_alpha divided by the rank, while mlx-lm multiplies by the scale directly, and the mlx-lm source even prints a hint that its LoRA config uses <code>scale</code> and not <code>alpha</code> if I use the wrong word. A PEFT run with lora_alpha 32 and rank 16 has an effective scale of 2, so the same numbers do not carry over between the two tools.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/lora-scale.png"><img src="figures/lora-scale.png" alt="Flowchart of one LoRA layer in mlx-lm: the input x goes through the frozen weight W, stored in bfloat16 or in 4 bits for QLoRA, and in parallel through dropout with a default of 0.0, then lora_a, which starts as small random numbers, then lora_b, which starts as all zeros, then a multiplication by the scale, 20.0 by default; the two paths are added to give W x plus scale times x A B." width="1154" height="1468" style="max-width: 577px;" loading="lazy" decoding="async"></a>
+          <figcaption>An mlx-lm LoRA layer adds the scaled output of lora_a and lora_b to the output of the frozen weight, and lora_b starts at zero so training begins from the original model.</figcaption>
+        </figure>
+        <p>
+          The mlx-lm source creates <code>lora_a</code> with small random numbers and <code>lora_b</code> filled with zeros. Anything multiplied by zero is zero, so before the first update the adapter adds nothing and the model answers exactly like the original. <strong>Dropout</strong> randomly zeroes some inputs during training to discourage memorising, and its default here is 0.0, which turns it off.
+        </p>
+        <p>
+          mlx-lm adds LoRA only to the last 16 layers of the model by default, and the <code>--num-layers</code> option changes that number, with -1 meaning all of them. Qwen2.5-1.5B-Instruct has 28 layers. Inside each chosen layer mlx-lm adds LoRA to every linear layer unless I list specific ones, which for Qwen2.5 means seven: <code>q_proj</code>, <code>k_proj</code>, <code>v_proj</code> and <code>o_proj</code> in the attention part, and <code>gate_proj</code>, <code>up_proj</code> and <code>down_proj</code> in the feed-forward part. Those are the same seven target modules course 1 trains.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>LoRA or QLoRA, chosen by the model I pass</h2>
+        <p>
+          <strong>QLoRA</strong> is LoRA trained on top of a base model whose frozen weights are stored in 4 bits. In course 1 QLoRA needed bitsandbytes and a special loading configuration. In mlx-lm the choice is made by the model itself, and the mlx-lm LoRA documentation says that if <code>--model</code> points to a quantized model, training uses QLoRA, and otherwise it uses LoRA.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/lora-or-qlora.png"><img src="figures/lora-or-qlora.png" alt="Decision diagram: if the model passed to --model is already quantized, such as mlx-community/Qwen2.5-1.5B-Instruct-4bit, training is QLoRA with frozen weights in 4 bits and about 0.87 GB of weights; if not, such as Qwen/Qwen2.5-1.5B-Instruct, training is LoRA with frozen weights in bfloat16 and about 3.09 GB of weights; both cases train the same LoRA adapter shape in full precision." width="1030" height="1432" style="max-width: 515px;" loading="lazy" decoding="async"></a>
+          <figcaption>The mlx-lm package picks QLoRA or LoRA from the model folder, and the adapter it trains has the same shape either way.</figcaption>
+        </figure>
+        <p>
+          For the Swift tutor I use the 4-bit model, <code>mlx-community/Qwen2.5-1.5B-Instruct-4bit</code>. Its weights are 0.87 GB instead of 3.09 GB, which leaves more memory for training, and it is also the model I tested in course 6. The cost is that the frozen weights are a slightly less accurate copy of the original, and the QLoRA paper reports that 4-bit QLoRA matched 16-bit fine-tuning on the benchmarks it tested. On a Mac with 16 GB or more, the bfloat16 model <code>Qwen/Qwen2.5-1.5B-Instruct</code> is also a reasonable choice, and swapping the <code>--model</code> value is the only change.
+        </p>
+        <p>
+          <code>--fine-tune-type</code> chooses between <code>lora</code>, which is the default, <code>dora</code> and <code>full</code>. <strong>DoRA</strong> is a variant of LoRA that trains the size and the direction of each weight change separately, and <code>full</code> trains every weight of the chosen layers. I stay with plain LoRA, because it is what the rest of Knowledge University teaches and it produces the smallest adapter.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 1. Check the data folder</h2>
+        <p>
+          mlx-lm reads a folder that holds <code>train.jsonl</code>, <code>valid.jsonl</code> and <code>test.jsonl</code>, which is exactly the shape of the <code>data</code> folder from course 1. It accepts the same chat format, a <code>messages</code> list with system, user and assistant roles, and the mlx-lm documentation says each example must sit on a single line. Here is one line, shown across several lines for reading.
+        </p>
+<pre><code>{"messages": [
+  {"role": "system", "content": "You are a Swift tutor."},
+  {"role": "user", "content": "How do I make a value optional?"},
+  {"role": "assistant", "content": "Short answer: add a question mark after the type.\n\nvar nickname: String? = nil\n\nWatch out: read it with if let or guard let instead of force unwrapping."}
+]}</code></pre>
+        <p>
+          Two rules from the mlx-lm source matter here. Every file I use must hold at least as many examples as the <strong>batch size</strong>, the number of examples processed together, or training stops with the error <code>Dataset must have at least batch_size=4 examples</code>. If <code>valid.jsonl</code> is missing or empty, mlx-lm prints a warning and trains without validation, which I avoid because the validation loss is how I spot overfitting.
+        </p>
+        <p>
+          By default mlx-lm computes the loss on every token of the conversation, including the system message and the question. <strong>Prompt masking</strong>, turned on with <code>--mask-prompt</code>, computes the loss only on the answer. The mlx-lm documentation says that for chat data the last message in the list counts as the answer, so each of my conversations must end with the assistant message. I use prompt masking because I want the model to learn how to answer, and I have no reason to teach it to write questions.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 2. Run the first training</h2>
+<pre><code>mlx_lm.lora \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --train \
+  --data data \
+  --mask-prompt \
+  --batch-size 4 \
+  --num-layers 16 \
+  --iters 150 \
+  --steps-per-report 10 \
+  --steps-per-eval 50 \
+  --save-every 50 \
+  --adapter-path swift-tutor-adapters</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/training-flow.png"><img src="figures/training-flow.png" alt="Flowchart of mlx_lm.lora with --train: I bring the data folder with train.jsonl, valid.jsonl and test.jsonl in chat format and a base model, either mlx-community/Qwen2.5-1.5B-Instruct-4bit or Qwen/Qwen2.5-1.5B-Instruct; the command loads and freezes the model, adds LoRA matrices to the last --num-layers layers and repeats batch, loss, gradients and update for --iters iterations, reporting validation loss at iteration 1, every --steps-per-eval and at the end, and saving a checkpoint every --save-every iterations; it produces a swift-tutor-adapters folder with adapters.safetensors, adapter_config.json and numbered checkpoint files." width="2386" height="1894" style="max-width: 1193px;" loading="lazy" decoding="async"></a>
+          <figcaption>One mlx_lm.lora command loads the model, adds the adapter, trains it and writes the adapter folder with regular checkpoints.</figcaption>
+        </figure>
+        <p>
+          <code>--train</code> asks for training, and mlx-lm stops with an error if neither <code>--train</code> nor <code>--test</code> is given. <code>--data data</code> points at the folder. An <strong>iteration</strong> in mlx-lm is one batch, and <code>--iters</code> sets how many to run, with a default of 1,000. An <strong>epoch</strong> is one full pass over the training set, and course 1 trained for three. If I had 200 training examples, which is an illustrative number, a batch size of 4 would need 50 iterations per epoch, so 150 iterations would match the three epochs of course 1. I set <code>--iters</code> from my own example count in the same way.
+        </p>
+        <p>
+          <code>--steps-per-report 10</code> prints the training loss every 10 iterations. <code>--steps-per-eval 50</code> measures the loss on the validation set every 50 iterations, and the default for that is 200. <code>--save-every 50</code> saves a <strong>checkpoint</strong>, a snapshot of the adapter, every 50 iterations. <code>--adapter-path</code> names the output folder, which would otherwise be <code>adapters</code>.
+        </p>
+        <p>
+          I leave the <strong>learning rate</strong>, which sets how big each change is, at mlx-lm's default of 1e-5 for the first run, and the optimizer at its default, <code>adam</code>. The <strong>optimizer</strong> is the algorithm that applies each change. I do not copy course 1's learning rate of 2e-4, because mlx-lm's default scale of 20.0 already makes the adapter's effect ten times larger than course 1's scale of 2. If the validation loss barely moves after a few reports, my next try is a higher learning rate such as 1e-4, and that is a starting point I would tune rather than a measured recommendation.
+        </p>
+        <p>
+          When the run starts, mlx-lm prints a box that summarises the model, the LoRA type with the number of layers and the rank, the dataset, the optimizer and learning rate, the batch size and iterations, and the maximum sequence length. Under it a line reports the share of trainable parameters. My own arithmetic for rank 8 on all seven linear layers of the last 16 of Qwen2.5-1.5B's 28 layers gives 5,275,648 trainable numbers, so I expect the line to read <code>Trainable parameters: 0.342% (5.276M/1543.714M)</code>. I checked that arithmetic against my Linux test run on the smaller Qwen2.5-0.5B-Instruct with 2 layers, where the same method predicted 366,592 and mlx-lm printed <code>0.074% (0.367M/494.033M)</code>.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 3. Read the training log</h2>
+        <p>
+          Below the summary mlx-lm prints a table with four columns: the iteration, the training loss, the speed in tokens per second, and the total tokens trained so far in thousands. A downward arrow next to the loss means it fell since the last report, and an upward arrow means it rose. Validation lines show the iteration, the word <code>val</code>, the validation loss and how many seconds the validation took. This is the shape of the log with placeholder values, because I have no Mac numbers to show.
+        </p>
+<pre><code>  iter   train_loss     tok/s     tokens
+     1    val L.LLL    S.SSs
+    10    L.LLL ▼      NNN      N.Nk
+    20    L.LLL ▼      NNN      N.Nk
+   ...
+    50    val L.LLL    S.SSs
+  save  0000050_adapters.safetensors</code></pre>
+        <p>
+          The loss is printed with three decimals. Both the training loss and the validation loss should fall over the run. If the training loss keeps falling while the validation loss rises, the adapter is <strong>overfitting</strong>, which means it is memorising my examples instead of learning the style, and the fix is fewer iterations or more varied examples. The checkpoints help here, because I can pick the checkpoint from before the validation loss started to rise.
+        </p>
+        <p>
+          When training finishes, <code>swift-tutor-adapters</code> holds <code>adapters.safetensors</code>, which is the final adapter, <code>adapter_config.json</code>, which records every setting of the run including the LoRA rank and scale, and numbered checkpoints such as <code>0000050_adapters.safetensors</code> and <code>0000100_adapters.safetensors</code>. To use a checkpoint as the final adapter, I copy it over <code>adapters.safetensors</code> in a copy of the folder. <code>--resume-adapter-file</code> continues training from a saved adapter file if a run stops early.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 4. Set the rank, scale and layers in a config file</h2>
+        <p>
+          The rank, the scale, the dropout and the list of layers that get LoRA have no command-line options in mlx-lm 0.32.2. They can only be set in a <strong>YAML</strong> config file, YAML being a plain-text settings format that uses indentation for nesting. A <strong>learning rate schedule</strong>, which changes the learning rate during the run, can also only be set there. I pass the file with <code>-c</code> or <code>--config</code>, and options I also type on the command line override the file.
+        </p>
+<pre><code># swift-tutor.yaml
+model: "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
+train: true
+data: "data"
+fine_tune_type: lora
+mask_prompt: true
+num_layers: 16
+batch_size: 4
+iters: 150
+learning_rate: 1e-5
+steps_per_report: 10
+steps_per_eval: 50
+save_every: 50
+adapter_path: "swift-tutor-adapters"
+max_seq_length: 2048
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+  rank: 16
+  scale: 20.0
+  dropout: 0.0
+lr_schedule:
+  name: cosine_decay
+  warmup: 15
+  warmup_init: 1e-7
+  arguments: [1e-5, 150, 1e-7]</code></pre>
+<pre><code>mlx_lm.lora -c swift-tutor.yaml</code></pre>
+        <p>
+          The keys in the file use underscores where the command-line options use hyphens, so <code>--mask-prompt</code> becomes <code>mask_prompt</code>. Under <code>lora_parameters</code>, <code>keys</code> lists the layers by their path inside one model layer, and these seven names are the full set, written out to match course 1. <code>rank: 16</code> matches course 1's rank, and I keep mlx-lm's own default scale rather than translating course 1's lora_alpha, for the reason in step 2.
+        </p>
+        <p>
+          The <code>lr_schedule</code> block follows the commented example in mlx-lm's <code>examples/lora_config.yaml</code>. <code>cosine_decay</code> lowers the learning rate along a smooth curve from 1e-5 to 1e-7 over 150 iterations, and <code>warmup: 15</code> first raises it in a straight line from 1e-7 over 15 iterations, which avoids large changes while the adapter is still random. The 15 is my own choice of one tenth of the run.
+        </p>
+        <p>
+          <code>max_seq_length</code> is the longest example, in tokens, that training will use, and the mlx-lm default is 2,048. My Swift conversations are far shorter than that. A rank of 16 doubles the trainable numbers compared with rank 8, which stays tiny next to the model.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 5. Measure the test loss</h2>
+<pre><code>mlx_lm.lora \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --adapter-path swift-tutor-adapters \
+  --data data \
+  --mask-prompt \
+  --test</code></pre>
+        <p>
+          <code>--test</code> without <code>--train</code> loads the saved adapter, runs the model over <code>data/test.jsonl</code> and prints one line in the form <code>Test loss L.LLL, Test ppl P.PPP.</code>, where ppl is the <strong>perplexity</strong>. Perplexity is the exponential of the average loss, and it can be read as roughly how many tokens the model is choosing between at each step, so lower is better. I pass <code>--mask-prompt</code> again so the test measures the answers only, the same way training did. mlx-lm stops with an error if <code>test.jsonl</code> is missing or empty.
+        </p>
+        <p>
+          The number is only useful as a comparison, so I also run the same command with <code>--adapter-path ""</code> to get the base model's test loss. The empty value matters, because leaving the option out makes mlx-lm look for its default folder named <code>adapters</code>, and the source treats an empty path as a request to test without any adapter. The <a href="/knowledge-university/evaluation/">evaluation course</a> explains perplexity in more detail and adds two more kinds of evidence, a general benchmark and side-by-side answers. This test runs inside MLX, while the evaluation course measures GGUF files with llama.cpp, so the two sets of numbers are not directly comparable.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Step 6. Ask the trained model a question</h2>
+<pre><code>mlx_lm.generate \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --adapter-path swift-tutor-adapters \
+  --system-prompt "You are a Swift tutor." \
+  --prompt "How do I loop over a dictionary?" \
+  --max-tokens 200</code></pre>
+        <p>
+          <code>--adapter-path</code> loads the adapter on top of the frozen model, so this is the fine-tuned Swift tutor. I compare its answer with the before picture I saved in course 6. If training worked, the answer starts with "Short answer:", includes a short Swift sample such as a <code>for (key, value) in dictionary</code> loop, and ends with a "Watch out:" line. One question proves little, so I also try a few questions that are not in the training data, for example about closures and about <code>async</code> functions.
+        </p>
+        <p>
+          The same option works with <code>mlx_lm.chat</code> for an interactive check. If the answers ignore the style, I look at the log first. A validation loss that barely fell points to too few iterations or too low a learning rate, and answers that copy training examples word for word point to overfitting.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>Memory and speed on Apple Silicon</h2>
+        <p>
+          Training needs more memory than running the model. On top of the frozen weights it keeps the adapter, its <strong>gradients</strong>, which say how to change each trainable number, the optimizer's state, and the activations of every example in the batch so the backward pass can use them. Long examples and large batches make the activations the biggest part. The mlx-lm documentation lists five ways to cut memory, and I try them in this order.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/memory-levers.png"><img src="figures/memory-levers.png" alt="Diagram of five ways to reduce memory when training is slow, swaps or runs out of memory: use a 4-bit base model so the run becomes QLoRA; lower --batch-size to 1 or 2 and raise --grad-accumulation-steps to keep the same examples per update; lower --num-layers from 16 to 8 or 4; lower --max-seq-length or shorten the longest examples; and add --grad-checkpoint to trade extra compute for memory; after any of them, watch the Memory Pressure graph in Activity Monitor and rerun." width="1826" height="1264" style="max-width: 913px;" loading="lazy" decoding="async"></a>
+          <figcaption>The mlx-lm documentation lists five settings that reduce training memory, and each one costs either speed or some quality.</figcaption>
+        </figure>
+        <p>
+          The 4-bit model is already in use. Lowering <code>--batch-size</code> to 1 or 2 cuts activation memory, and <code>--grad-accumulation-steps 4</code> adds up the gradients of four batches before each update, so a batch size of 1 with four accumulation steps still learns from four examples per update. In that setup each update takes four iterations, so I multiply <code>--iters</code> by four to keep the same number of updates. Lowering <code>--num-layers</code> to 8 or 4 trains fewer layers, which the documentation says reduces the memory for backpropagation and may reduce quality when there is a lot of data. <code>--grad-checkpoint</code> turns on <strong>gradient checkpointing</strong>, which recomputes intermediate values during the backward pass instead of storing them.
+        </p>
+        <p>
+          For scale, the mlx-lm documentation gives one measured example, a 7B model trained with batch size 1 and 4 layers on an M1 Max with 32 GB at about 250 tokens per second. The Swift tutor model is less than a quarter of that size. My estimate is that the command in step 2 fits on a 16 GB Mac and that an 8 GB Mac needs batch size 1 or 2, and I have not measured either. On any Mac I keep Activity Monitor's Memory Pressure graph open during the first run, and I close large apps first because training shares unified memory with everything else.
+        </p>
+        <p>
+          <code>--report-to wandb</code> or <code>--report-to swanlab</code> sends the losses to an online dashboard. I do not need one for a run this small.
+        </p>
+      </div>
+    </section>
+    <section id="s11" class="section">
+      <div class="container">
+        <h2>What I ran and what I did not</h2>
+        <p>
+          The box where I wrote this course is a Linux machine without Apple Silicon. On it I installed the CPU build of mlx 0.32.5 with mlx-lm 0.32.2 and wrote a small set of Swift tutor conversations in the chat format, 16 for training, 4 for validation and 4 for testing. I then ran <code>mlx_lm.lora</code> with <code>--mask-prompt</code> on <code>mlx-community/Qwen2.5-0.5B-Instruct-4bit</code>, the smaller sibling of the course model, twice. The first run used 2 layers and batch size 1, and I stopped it after 3 iterations because the CPU build needed several minutes per iteration. The second run did a single iteration on 1 layer and wrote <code>adapters.safetensors</code> and <code>adapter_config.json</code>. I also ran <code>mlx_lm.generate</code> with that adapter.
+        </p>
+        <p>
+          Those runs confirmed the command lines, the data format, the summary box, the trainable parameter line, the log columns with their arrows and validation lines, and the two files in the adapter folder. The numbered checkpoint names come from the mlx-lm source, because neither short run reached a checkpoint. The losses and timings from the Linux CPU build are not shown on this page, because they say nothing about a Mac. I did not run the full 1.5B training, the YAML config, gradient accumulation, gradient checkpointing or the test command, and I have no Mac memory or speed measurements.
+        </p>
+      </div>
+    </section>
+    <section id="s12" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can explain how mlx-lm decides between LoRA and QLoRA.</li>
+          <li>I can say why mlx-lm's scale of 20.0 is not the same setting as course 1's lora_alpha of 32.</li>
+          <li>I can set the rank, the layers that get LoRA and a learning rate schedule in a YAML config.</li>
+          <li>I can read the training log and tell whether the validation loss shows overfitting.</li>
+          <li>I have a <code>swift-tutor-adapters</code> folder with <code>adapters.safetensors</code> and <code>adapter_config.json</code>, and the model answers in the house style with it.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md">mlx-lm LoRA documentation</a>, the <a href="https://github.com/ml-explore/mlx-lm/blob/main/examples/lora_config.yaml">example LoRA config</a>, the <a href="https://github.com/ml-explore/mlx-lm">mlx-lm repository</a>, the <a href="https://arxiv.org/abs/2106.09685">LoRA paper</a> and the <a href="https://arxiv.org/abs/2305.14314">QLoRA paper</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next course is fusing, converting and serving with mlx-lm, which merges this adapter into the model and puts the result behind a local web address.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/mlx-fuse-serve/">Next: Fusing, converting and serving</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

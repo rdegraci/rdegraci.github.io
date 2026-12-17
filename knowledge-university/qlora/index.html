@@ -333,7 +333,7 @@
         <h1>QLoRA fine-tuning</h1>
         <p class="lede">Training a tiny add-on instead of the whole model lets a small open model learn to answer Swift questions in my house style.</p>
         <p class="meta">
-          QLoRA fine-tuning is course 1 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match transformers 5.27.1, PEFT 0.22.0 and bitsandbytes 0.51.0, which were the current releases in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+          QLoRA fine-tuning is course 1 of 8 in <a href="/knowledge-university/">Knowledge University</a>. The commands match transformers 5.27.1, PEFT 0.22.0 and bitsandbytes 0.51.0, which were the current releases in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
         </p>
       </div>
     </section>
@@ -397,7 +397,7 @@
           <strong>CUDA</strong> is NVIDIA's platform for running computation on NVIDIA GPUs, and it is where this recipe is documented and widely used. I treat a CUDA GPU in <strong>Google Colab</strong>, a hosted notebook service where you rent GPU time from a browser, as the reference machine for this course.
         </p>
         <p>
-          On my Apple Silicon Mac the picture is different. <strong>Metal</strong> is Apple's framework for running work on the GPU, and <strong>MPS</strong> is the name PyTorch gives its Metal backend. The bitsandbytes 0.51.0 support table lists Apple Silicon on macOS 14 or newer with 4-bit QLoRA marked as supported and 8-bit optimizers marked as under construction. The <code>paged_adamw_8bit</code> optimizer used below is an 8-bit optimizer, and the bitsandbytes documentation says paged optimizers are built on a CUDA memory feature, so it needs CUDA. I have not run this exact script on a Mac. The last section of this page shows a Mac-native route with Apple's MLX framework instead.
+          On my Apple Silicon Mac the picture is different. <strong>Metal</strong> is Apple's framework for running work on the GPU, and <strong>MPS</strong> is the name PyTorch gives its Metal backend. The bitsandbytes 0.51.0 support table lists Apple Silicon on macOS 14 or newer with 4-bit QLoRA marked as supported and 8-bit optimizers marked as under construction. The <code>paged_adamw_8bit</code> optimizer used below is an 8-bit optimizer, and the bitsandbytes documentation says paged optimizers are built on a CUDA memory feature, so it needs CUDA. I have not run this exact script on a Mac. The last section of this page points to courses 6 to 8, which train on the Mac with Apple's MLX framework instead.
         </p>
       </div>
     </section>
@@ -615,7 +615,10 @@ mlx_lm.generate --model Qwen/Qwen2.5-1.5B-Instruct --adapter-path adapters \
 
 mlx_lm.fuse --model Qwen/Qwen2.5-1.5B-Instruct</code></pre>
         <p>
-          <code>mlx_lm.lora</code> saves its adapter in a folder named <code>adapters</code> by default. The mlx-lm documentation says training uses QLoRA when <code>--model</code> points at a quantized model and plain LoRA otherwise, so this command does plain LoRA on the <strong>unquantized</strong> 16-bit model, which a 1.5B model can afford. <code>mlx_lm.fuse</code> merges the adapter and writes the result to <code>fused_model</code>. Its built-in GGUF export is documented only for Mistral, Mixtral and Llama models, and I have not verified that its output converts with llama.cpp, so the rest of Knowledge University follows the PEFT adapter from step 7.
+          <code>mlx_lm.lora</code> saves its adapter in a folder named <code>adapters</code> by default. The mlx-lm documentation says training uses QLoRA when <code>--model</code> points at a quantized model and plain LoRA otherwise, so this command does plain LoRA on the <strong>unquantized</strong> 16-bit model, which a 1.5B model can afford. <code>mlx_lm.fuse</code> merges the adapter and writes the result to <code>fused_model</code>. Its built-in GGUF export only accepts Llama, Mistral and Mixtral models, so for Qwen2.5 the route to a GGUF file goes through llama.cpp's converter instead.
+        </p>
+        <p>
+          These four commands are only a preview. The Mac-native path in Knowledge University covers them properly in three courses. <a href="/knowledge-university/mlx-setup/">MLX on Apple Silicon</a> installs the tools and explains unified memory and MLX quantization, <a href="/knowledge-university/mlx-lora/">LoRA and QLoRA fine-tuning with mlx-lm</a> trains this same data on the Mac with a 4-bit base model, and <a href="/knowledge-university/mlx-fuse-serve/">fusing, converting and serving with mlx-lm</a> merges the adapter, serves it and converts it to GGUF for the shared courses. mlx-lm's scale setting works differently from lora_alpha on this page, and course 7 explains the difference.
         </p>
       </div>
     </section>
