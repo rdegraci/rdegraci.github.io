@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Before you change a weight, you need a reason to believe it does what you think, and the reading tools are how you get that reason. A weight-only view is cheap and works even on a model you cannot run, but it ignores the context the weights operate in. An activation view shows what actually happens on a prompt, at the cost of a forward pass. Using both is how you avoid editing a unit that only looked important on paper.
+        </p>
+        <p>
+          The atlas and probes exist for scale. A large model has hundreds of thousands of neurons, far too many to inspect one at a time, so the atlas maps all of them once and probes return only the few numbers you asked about.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           A <strong>weight-only view</strong> is any analysis computed from the parameters alone, without running the model, such as a neuron's read and write directions read as tokens through the embedding and unembedding (<a href="/weight-space-ide/learn/05-embeddings-and-vectors/">lesson 5</a>). An <strong>activation view</strong> runs the model on a prompt and reports activations at hook points, as the logit lens, direct logit attribution, activation patching and ablation of <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a> do. A <strong>card</strong> is the IDE's summary of one unit, such as <code>head_card</code> for the QK and OV circuits of a head (<a href="/weight-space-ide/learn/08-attention-and-heads/">lesson 8</a>) or <code>neuron_card</code> for a neuron's read and write vectors (<a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7</a>).
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Views from the weights alone</h2>
         <p>
@@ -331,7 +342,7 @@
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Views from a forward pass</h2>
         <p>
@@ -339,7 +350,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>The atlas</h2>
         <p>
@@ -350,7 +361,26 @@ python -m wsp atlas --model NAME --show overview
 python -m wsp atlas --model NAME --stages weights --fetch</code></pre>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>A worked example: from a weight reading to a confirmed hypothesis</h2>
+        <p>
+          In the facts task you might look for layer-1 neurons that push towards Delhi, the city Alice lives in before the edit. The sketch below uses only functions listed in FUNCTION_DOC, and it has not been run for this page, so it shows the method rather than a result.
+        </p>
+        <pre aria-label="A weight reading followed by an activation check, as a weight script"><code style="background: none; padding: 0; color: inherit;">scores = mlp(1).W_out @ U("Delhi")          # [256]: each neuron's push on Delhi per unit of activation
+vals, idx = topk(scores, 5)                 # the five strongest pushers, from the weights alone
+a = act("&lt;bos&gt; Alice lives in", "blocks.1.mlp.hook_post")   # [256]: activations on the real prompt
+for i in idx:
+    print(int(i), float(scores[int(i)]), float(a[int(i)]))</code></pre>
+        <p>
+          The first two lines are a weight-only view. mlp(1).W_out has shape [256, 64] and U("Delhi") has 64 numbers, so the product is 256 dot products of 64 numbers each, 16,384 multiply-adds, with no forward pass. The third line runs the model once and reads the neuron activations at the last position. A neuron with a large score and a large positive activation on the Alice prompt is a strong candidate for carrying the fact, while one with a large score and an activation near zero writes towards Delhi in principle but does not fire on this prompt.
+        </p>
+        <p>
+          The same pattern scales up through the IDE's own tools. neuron_card and the atlas weights stage play the role of the first two lines across a whole model, and probes or the atlas observed stage play the role of the third.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

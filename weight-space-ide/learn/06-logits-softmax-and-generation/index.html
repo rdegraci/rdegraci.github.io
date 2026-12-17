@@ -307,13 +307,24 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Logits are the model's raw answer, and almost every test in the app is a statement about them. A next-token test passes when the expected token has the highest logit, and the margin says by how much, so learning to read logits and margins is learning to read the report the app gives after every edit.
+        </p>
+        <p>
+          Softmax and temperature turn logits into probabilities and choices. They explain why a small change to a logit can flip greedy generation while hardly moving the probabilities, and why the same model can look more or less certain depending on the sampling settings. Programs that serve a model to other software expose those settings, and the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/local-serving/">serving a model locally</a> shows where temperature appears in a request.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Logits</h2>
         <p>
           The final step of the forward pass produces a vector with one number per vocabulary entry. Those numbers are called <strong>logits</strong>. A logit can be any real number, positive or negative, and only the differences between logits matter for the prediction. Grokipedia's article on the <a href="https://grokipedia.com/page/Logit" target="_blank" rel="noopener noreferrer">logit</a> gives the statistical origin of the word. In the app, <code>forward</code> returns logits with shape <code>[batch, pos, d_vocab]</code>, and the row at the last position is the prediction for the next token.
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Softmax and probability distributions</h2>
         <p>
@@ -327,7 +338,7 @@ probabilities = [0.659, 0.242, 0.099]     (each exp divided by the sum)</code></
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Picking the next token</h2>
         <p>
@@ -345,7 +356,7 @@ probabilities = [0.659, 0.242, 0.099]     (each exp divided by the sum)</code></
         </figure>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Margins and differences between logits</h2>
         <p>
@@ -353,7 +364,30 @@ probabilities = [0.659, 0.242, 0.099]     (each exp divided by the sum)</code></
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>A worked example: reading a next-token test result</h2>
+        <p>
+          Suppose the facts model gives these logits after <code>&lt;bos&gt; Alice lives in</code>. The values are illustrative, chosen so the arithmetic is easy to follow, and every one of the other 47 tokens has a logit of 0.
+        </p>
+        <pre aria-label="Illustrative logits after &quot;&lt;bos&gt; Alice lives in&quot;"><code style="background: none; padding: 0; color: inherit;">Delhi  6.0     Oslo  3.5     Rome  2.0     every other token  0.0
+
+softmax: total = e^6.0 + e^3.5 + e^2.0 + 47 * e^0
+               = 403.43 + 33.12 + 7.39 + 47 = 490.93
+P(Delhi) = 403.43 / 490.93 = 0.822
+P(Oslo)  =  33.12 / 490.93 = 0.067
+
+next_token case, expect Delhi:  rank 0, margin 6.0 - 3.5 = 2.5, pass
+next_token case, expect Paris:  rank 49, margin 0.0 - 6.0 = -6.0, fail</code></pre>
+        <p>
+          <code>run_case</code> in <code>wsp/testsuite.py</code> computes exactly these fields. The rank of the expected token is the number of tokens whose logit is at least as high, minus one, so the top token has rank 0, and ties count against the expected token, which is why Paris, tied at 0 with 46 other tokens, has rank 49. The margin is the expected token's logit minus the largest logit among all other tokens, and the case reports the expected token's probability as well. A case passes when the rank is below <code>top_k</code>, which defaults to 1.
+        </p>
+        <p>
+          The margin is the useful number while you work. Paris here is 6.0 below Delhi, so an edit has to raise Paris by more than 6.0 relative to Delhi before the edited test passes, and a later edit that moves the margin from -6.0 to -2.0 is progress even though the test still fails. Lowering the temperature to 0.5 would double every logit before softmax and push P(Delhi) closer to 1, but greedy generation would still pick Delhi, because dividing by a temperature never changes which logit is largest.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>

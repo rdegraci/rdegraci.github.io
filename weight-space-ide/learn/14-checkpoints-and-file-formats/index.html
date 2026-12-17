@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Before the IDE can show or edit anything, it has to find the numbers inside a set of files, so the file formats decide what is possible. A safetensors header tells the IDE every tensor's name, dtype, shape and position without reading the data, which is the property that lets it open a model of any size in a moment. The dtype in that header decides whether a tensor can be edited at all, and the names and layouts decide which axis of a matrix means a neuron.
+        </p>
+        <p>
+          Quantized files matter because many people run models in that form on their own machines. A GGUF file packs weights into small integer codes to save memory, and the IDE has to decode those codes on demand and keep its own edits in float32 beside them. the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/gguf/">converting a model to GGUF</a> shows how such files are made with llama.cpp, so this lesson concentrates on what the IDE does with them once they exist.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>What a checkpoint contains</h2>
         <p>
           <a href="/weight-space-ide/learn/01-what-a-model-is/">Lesson 1</a> defined a checkpoint as the files that hold a model's parameters. A Hugging Face style checkpoint is a directory. <code>config.json</code> records the architecture and its sizes, such as the number of layers, the hidden size and the number of heads, and names the architecture class in its <code>architectures</code> field. The tokenizer files, usually <code>tokenizer.json</code> and <code>tokenizer_config.json</code>, describe the vocabulary of <a href="/weight-space-ide/learn/04-tokens-and-tokenizers/">lesson 4</a>. The parameters themselves live in one or more weight files.
@@ -332,7 +343,7 @@ offset 8 + N    the tensor bytes, each tensor at its data_offsets</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>What is in a safetensors file</h2>
         <p>
@@ -343,7 +354,7 @@ offset 8 + N    the tensor bytes, each tensor at its data_offsets</code></pre>
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Names and layouts</h2>
         <p>
@@ -354,7 +365,7 @@ offset 8 + N    the tensor bytes, each tensor at its data_offsets</code></pre>
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Number formats</h2>
         <p>
@@ -365,7 +376,7 @@ offset 8 + N    the tensor bytes, each tensor at its data_offsets</code></pre>
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Quantization and GGUF</h2>
         <p>
@@ -387,7 +398,27 @@ decode = code * scale         = [0.50, -1.27, 0.02, ...]</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: the facts checkpoint and one block of Q8_0</h2>
+        <p>
+          The facts workspace stores its trained parameters in <code>base.safetensors</code>. <code>Workspace.create</code> saves the float32 tensors that training produced, so every entry in the header has dtype F32, and the data area holds 108,594 x 4 = 434,376 bytes. One entry of that header would describe the first layer's MLP input matrix as below. The two offsets are illustrative, because they depend on where the tensor falls in the file, but their difference is fixed by the shape.
+        </p>
+        <pre aria-label="One header entry of the facts checkpoint, with illustrative offsets"><code style="background: none; padding: 0; color: inherit;">"blocks.0.mlp.W_in": {"dtype": "F32", "shape": [64, 256],
+                      "data_offsets": [O, O + 65536]}
+64 x 256 values x 4 bytes = 65,536 bytes</code></pre>
+        <p>
+          Q8_0 shows what quantization saves and costs. A block of 32 values is stored as one 2-byte float16 scale and 32 one-byte codes, which is 34 bytes for 32 values, or 8.5 bits per weight. A 4,096 by 4,096 matrix then takes 524,288 blocks of 34 bytes, which is 17,825,792 bytes, against 33,554,432 bytes in bf16 and 67,108,864 bytes in float32.
+        </p>
+        <pre aria-label="Sizes of a 4,096 by 4,096 matrix in three formats"><code style="background: none; padding: 0; color: inherit;">float32   16,777,216 x 4 bytes           67,108,864 bytes
+bf16      16,777,216 x 2 bytes           33,554,432 bytes
+Q8_0      524,288 blocks x 34 bytes      17,825,792 bytes   (8.5 bits per weight)</code></pre>
+        <p>
+          The rounding error is easy to see with the example earlier in this lesson. With its scale of 0.01, a value of 0.024 would be stored as code 2, the same code as 0.02, and decoded as 0.02, an error of 0.004. Every value in a block can be off by up to about half a scale step, which is why an edit to a GGUF model is kept in float32 beside the packed base and is not written into the codes unless you ask for a standalone GGUF (<a href="/weight-space-ide/learn/25-exporting-and-next-steps/">lesson 25</a>).
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

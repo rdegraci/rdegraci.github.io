@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Weight scripts let you state an edit in terms of meaning, such as "make this neuron fire on cat and promote dog", instead of listing thousands of raw numbers. They are also the common language between you and a programmer model, so an agent's edit can be read, replayed and judged the same way as yours.
+        </p>
+        <p>
+          The restrictions on the language are part of the purpose. Because a script cannot import modules, define functions or loop without bound, a script written by a model can be run directly, and every assignment becomes a recorded delta that goes through the same checks.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           A <strong>weight script</strong> is a small program, written in a subset of Python, that states an edit by reading views of the model and assigning new values to them. A <strong>view</strong> is a lazy reference to a region of the model, such as a neuron's write vector or a head's output matrix, which is read only when its values are needed (<a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15</a>). An <strong>interpreter</strong> is a program that runs source code by walking its parsed form directly, and an <strong>abstract syntax tree</strong> is that parsed form, a tree of nodes for statements and expressions. Grokipedia has an article on the <a href="https://grokipedia.com/page/Abstract_syntax_tree" target="_blank" rel="noopener noreferrer">abstract syntax tree</a>.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>What a script looks like</h2>
         <p>
@@ -331,7 +342,7 @@ head(1, 3).O *= 0                       # switch a head off
 rank1(mlp(2).W_out, k, v)               # W_out += outer(k, v), stored as two vectors</code></pre>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>The interpreter</h2>
         <p>
@@ -342,7 +353,7 @@ rank1(mlp(2).W_out, k, v)               # W_out += outer(k, v), stored as two ve
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Views are lazy, and assignment records a delta</h2>
         <p>
@@ -360,7 +371,7 @@ rank1(mlp(2).W_out, k, v)               # W_out += outer(k, v), stored as two ve
         </figure>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Running a script</h2>
         <pre aria-label="Applying a script from the command line"><code style="background: none; padding: 0; color: inherit;">python -m wsp apply --model blank-reverse examples/reverse.wscript
@@ -371,7 +382,25 @@ python -m wsp apply --model NAME my-edit.wscript -m "one line about the edit"</c
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: a rank-one edit for the facts task, and what it changes</h2>
+        <p>
+          The sketch below states one possible edit for the facts task. It uses only functions listed in FUNCTION_DOC, the factor 0.5 is an arbitrary choice, and the page does not claim that this particular edit passes the alice-moves suite.
+        </p>
+        <pre aria-label="A sketch of a rank-one edit in blocks.1.mlp"><code style="background: none; padding: 0; color: inherit;">k = act("&lt;bos&gt; Alice lives in", "blocks.1.mlp.hook_post")   # [256] neuron activations at the last position
+v = U("Paris") - U("Delhi")                                  # [64]  a direction from Delhi towards Paris
+rank1(mlp(1).W_out, unit(k), 0.5 * v)                        # W_out += outer(unit(k), 0.5 * v)
+print(logits("&lt;bos&gt; Alice lives in")[tok("Paris")])          # the Paris logit with the edit applied</code></pre>
+        <p>
+          The arithmetic explains both why the edit targets Alice and why it can leak. When the layer sees the activation vector a, the MLP output changes by a @ outer(unit(k), 0.5 v) = dot(a, unit(k)) x 0.5 v. On the Alice prompt, a equals k, so the change is the length of k times 0.5 v, a push from Delhi towards Paris. On any other prompt, the push is scaled by how closely that prompt's activations line up with k, so a prompt such as <code>&lt;bos&gt; Bob lives in</code>, whose activations may resemble Alice's, can be pushed as well. That is the reason the alice-moves suite keeps the other 71 facts and the task sets a drift limit.
+        </p>
+        <p>
+          The edit is stored as one low-rank piece of 256 + 64 = 320 numbers, it falls inside the facts task scope, and running it with --dry-run reports the tests and drift without committing anything.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Some behaviours, such as refusing a class of requests, are spread across many units and are hard to pin to a few neurons, but they can often be captured as a single direction in the residual stream. The Directions tab works with behaviour at that level. It measures the direction from examples, removes or steers it, and scores the result, which is a practical route to changing a broad behaviour with a small, structured edit.
+        </p>
+        <p>
+          The search exists because the method has settings with no obvious right values, such as how strongly to ablate and in which layers, and the goals compete. Removing a behaviour more completely usually moves other predictions more, so the search returns a set of trade-offs and leaves the choice to you.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">Lesson 13</a> defined a behaviour direction as the difference between the mean residual-stream vectors of two sets of prompts, and directional ablation as editing the matrices that write to the residual stream so that they stop writing along it. A <strong>measurement</strong> in the Directions tab is one such computation of the two means at every layer, stored for later use. A <strong>score</strong> is a number that rates an edited model on one goal, such as how often it still refuses or how far its predictions moved in KL divergence.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Measuring a direction</h2>
         <p>
@@ -327,7 +338,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Removing it</h2>
         <p>
@@ -338,7 +349,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Scores</h2>
         <p>
@@ -346,7 +357,7 @@
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>The search</h2>
         <p>
@@ -361,7 +372,28 @@
         </figure>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: the shape of a measurement and reading a Pareto front</h2>
+        <p>
+          For the facts model, with 2 layers and d_model 64, a measurement saves good_mean and bad_mean of shape [n_layers + 1, d_model] = [3, 64]. Index 0 is the stream entering layer 0, index 1 is the stream entering layer 1, and index 2 is the stream leaving the last layer after the final norm. The direction at each index is the unit vector of bad_mean minus good_mean, computed exactly as in the worked example of <a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a>.
+        </p>
+        <p>
+          A search scores each trial on several goals, for example KeywordRate, the fraction of responses that contain a refusal marker, and KLDivergence, how far the first-token predictions moved. Both are to be minimised. The three trials below are illustrative.
+        </p>
+        <pre aria-label="Three illustrative trials scored on two goals to minimise"><code style="background: none; padding: 0; color: inherit;">trial   KeywordRate   KLDivergence
+A       0.10          0.30
+B       0.20          0.05
+C       0.25          0.20
+
+C is beaten by B on both goals, so C is not Pareto-optimal.
+A and B each win on one goal, so the Pareto front is {A, B}.</code></pre>
+        <p>
+          Choosing between A and B is a judgement the search leaves to you. A refuses less but moved the model more, and B kept the model closer to the base at the cost of more refusals. With the defaults, a search runs 100 trials, and the first 30 are startup trials, which Optuna's TPE sampler draws without using earlier scores before it starts proposing settings near the best ones. The trial you pick becomes an ordinary patch through apply_trial.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

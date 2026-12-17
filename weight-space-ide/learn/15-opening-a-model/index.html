@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Models on the Hub can be many gigabytes, often more than the memory of the machine you are using. If the IDE had to load a model before showing it, most large models could never be opened. Reading headers first and touching only the bytes a view needs means you can open, browse and edit a model that you could never run locally.
+        </p>
+        <p>
+          Knowing how reads work also tells you what to expect from each action. Opening a model and expanding its tree cost almost nothing, a view of one head costs a few kilobytes, and only actions that need a whole large tensor, or a forward pass, cost real time and memory.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           <strong>Lazy loading</strong> means reading data only when something needs it, instead of reading all of it up front. A <strong>header</strong> is the small table at the start of a file that says where everything else is, as in the safetensors layout of <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14</a>. A <strong>memory-mapped file</strong> is a file that the operating system makes appear as an array in a process's address space, loading each page from disk the first time the process touches it.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Opening reads headers only</h2>
         <p>
@@ -328,7 +339,7 @@
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Local files are memory-mapped</h2>
         <p>
@@ -336,7 +347,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Hub files are read with range requests</h2>
         <p>
@@ -353,7 +364,7 @@ python -m wsp pull NAME</code></pre>
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Caches and slabs</h2>
         <p>
@@ -364,7 +375,28 @@ python -m wsp pull NAME</code></pre>
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: reading 100 rows of a large tensor from the Hub</h2>
+        <p>
+          Take the illustrative embedding entry from <a href="/weight-space-ide/learn/14-checkpoints-and-file-formats/">lesson 14</a>, a bf16 tensor of shape [49152, 576] whose data runs from byte 0 to byte 56,623,104 of the data area. The IDE has already read the 8-byte length N and the N bytes of header, so the data area starts at byte 8 + N of the file.
+        </p>
+        <pre aria-label="What RemoteFile does for rows 100 to 199 of the illustrative tensor"><code style="background: none; padding: 0; color: inherit;">tensor size      56,623,104 bytes  &gt;  WHOLE = 48 * 1024 * 1024 = 50,331,648 bytes
+rows asked for   100, and 100 * 4 = 400 &lt; 49,152 rows, so only those rows are fetched
+bytes per row    576 values * 2 bytes = 1,152 bytes
+first byte       (8 + N) + 0 + 100 * 1,152 = 8 + N + 115,200
+last byte        8 + N + 200 * 1,152 - 1  = 8 + N + 230,399
+request header   Range: bytes=&lt;8 + N + 115,200&gt;-&lt;8 + N + 230,399&gt;
+bytes fetched    115,200, about 0.2 percent of the tensor</code></pre>
+        <p>
+          A tensor of 48 MiB or less would have been fetched whole and cached on disk on the first read. A read of 12,288 rows or more, a quarter of the first axis, would instead fetch the whole tensor once in a single streamed request and cache it for later reads.
+        </p>
+        <p>
+          The memory limits follow the same arithmetic. With the default WSP_CACHE_MB of 1,500, a whole-tensor read goes through the least-recently-used cache only when its float32 copy fits in a quarter of it, 375 MB. The float32 copy of this embedding is 49,152 x 576 x 4 = 113,246,208 bytes, so it fits. An operation that walks the whole tensor does it in slabs of at most STREAM_ELEMS = 16,000,000 values, which for rows of 576 values is 16,000,000 // 576 = 27,777 rows per slab, so the tensor is walked in two slabs.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Every model family names and arranges the same parts differently, and without a common map you would have to relearn the tensor names of each family before you could do anything. The structure detection in wsp/arch.py is that map. It is the reason a head is always head(L, h) and a neuron is always neuron(L, n), and the reason a weight script written for one family can run on another.
+        </p>
+        <p>
+          The canonical layout matters most when you write or read an edit. If a neuron's write vector were a row in one family and a column in another, every script would need family-specific code, and a mistake would silently edit the wrong weights. Presenting every role in one orientation removes that class of mistake.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Words this lesson uses</h2>
         <p>
           A <strong>model family</strong> is a group of architectures that name and arrange their tensors the same way, such as GPT-2 or the llama-like models. Lessons 3, 7 and 8 introduced the parts every family has, namely the embedding, the attention heads with their query, key, value and output matrices, the MLP with its neurons, the norms and the unembedding. Families differ in the names of those tensors, in whether a matrix is stored as <code>[in, out]</code> or <code>[out, in]</code> (<a href="/weight-space-ide/learn/03-matrix-multiplication-and-linear-layers/">lesson 3</a>), and in whether several matrices are <strong>fused</strong>, meaning stored side by side in one tensor.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>A structure is a list of parts</h2>
         <p>
@@ -331,7 +342,7 @@
         </figure>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Detection is per layer</h2>
         <p>
@@ -339,7 +350,7 @@
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>One canonical layout</h2>
         <p>
@@ -347,7 +358,7 @@
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Seven levels</h2>
         <p>
@@ -355,7 +366,25 @@
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: one GPT-2 head and one GPT-2 neuron in the canonical layout</h2>
+        <p>
+          GPT-2 small has a hidden size of 768, 12 heads of 64 dimensions each and an MLP width of 3,072. It stores the query, key and value matrices of a layer side by side in one fused tensor, attn.c_attn.weight, of shape [768, 2304], in the [in, out] orientation of its Conv1D layers. The slices below follow from that standard layout.
+        </p>
+        <pre aria-label="Where head 5 of a GPT-2 layer lives in the fused tensor"><code style="background: none; padding: 0; color: inherit;">attn.c_attn.weight     [768, 2304] = [d_model, 3 * d_model]
+  columns    0 to  767   all queries      head h: columns 64h to 64h + 63
+  columns  768 to 1535   all keys         head h: columns 768 + 64h to 768 + 64h + 63
+  columns 1536 to 2303   all values       head h: columns 1536 + 64h to 1536 + 64h + 63
+
+head 5:  W_Q = c_attn[:, 320:384]    W_K = c_attn[:, 1088:1152]    W_V = c_attn[:, 1856:1920]
+canonical shapes presented by Semantic:  W_Q, W_K, W_V [768, 64]   W_O [64, 768]</code></pre>
+        <p>
+          Neuron 17 shows the orientation problem. GPT-2 stores mlp.c_fc as [768, 3072], so neuron 17's read vector is column 17. GPT-Neo stores the same role as [3072, 768], so its read vector would be row 17. In the canonical layout both are presented as W_in[:, 17], a vector of 768 numbers, and a script that writes neuron(L, 17).w_in does not need to know which family it is editing.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>Why this matters when you operate the app</h2>
         <p>

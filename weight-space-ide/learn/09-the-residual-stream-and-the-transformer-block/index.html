@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          The residual stream is the shared workspace that every layer reads from and adds to, and that single fact explains why so many of the app's tools work. Because each sublayer adds its output to a running sum, the final vector is literally the sum of what every component wrote, so the contribution of one head or one neuron can be measured on its own, and an edit to one component changes only its own term in that sum.
+        </p>
+        <p>
+          Layer norm and the block structure explain where the sum is read. Each sublayer reads a normalised copy of the stream, so the size of what earlier layers wrote matters less than its direction, and the hooks are the named places where the app can look at the sum or change it during a run.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>The residual stream</h2>
         <p>
           Each position carries one vector of length <code>d_model</code> from the embedding to the final scores. That vector is the <strong>residual stream</strong>. Each sublayer reads the stream, computes something, and adds its result back with <code>x = x + sublayer(x)</code>, instead of replacing it. The addition is a <strong>residual connection</strong>, which Grokipedia describes in its article on the <a href="https://grokipedia.com/page/Residual_neural_network" target="_blank" rel="noopener noreferrer">residual neural network</a>.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Layer normalisation</h2>
         <p>
@@ -332,7 +343,7 @@ output     = normalised * gain + bias</code></pre>
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>The transformer block</h2>
         <p>
@@ -349,7 +360,7 @@ logits = layer_norm_final(x) @ W_U + b_U</code></pre>
         </figure>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Hooks</h2>
         <p>
@@ -360,7 +371,34 @@ logits = layer_norm_final(x) @ W_U + b_U</code></pre>
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>A worked example: shapes along one forward pass of the facts model</h2>
+        <p>
+          For the prompt <code>&lt;bos&gt; Alice lives in</code>, which is 4 tokens, the facts model's forward pass produces activations with the shapes below. The first axis is the batch, here a single prompt. The shapes follow from the einsum strings and Config in wsp/model.py.
+        </p>
+        <pre aria-label="Activation shapes for one 4-token prompt in the facts model"><code style="background: none; padding: 0; color: inherit;">hook                               shape            meaning
+hook_embed + hook_pos_embed        [1, 4, 64]       token rows + position rows
+blocks.0.hook_resid_pre            [1, 4, 64]       stream entering layer 0
+blocks.0.attn.hook_q               [1, 4, 4, 16]    batch, position, head, d_head
+blocks.0.attn.hook_pattern         [1, 4, 4, 4]     batch, head, query, key
+blocks.0.attn.hook_z               [1, 4, 4, 16]    each head's mixed values
+blocks.0.hook_attn_out             [1, 4, 64]       added to the stream
+blocks.0.hook_resid_mid            [1, 4, 64]       stream after attention
+blocks.0.mlp.hook_post             [1, 4, 256]      neuron activations
+blocks.0.hook_mlp_out              [1, 4, 64]       added to the stream
+blocks.0.hook_resid_post           [1, 4, 64]       = blocks.1.hook_resid_pre
+... the same again for layer 1 ...
+ln_final, then unembed             [1, 4, 50]       one logit per token per position</code></pre>
+        <p>
+          Every hook whose last axis is 64 lives in the residual stream, and the stream at the end of layer 1 is an exact sum of six terms, the embedding, the position embedding, and the attention and MLP outputs of each of the two layers. Direct logit attribution splits the Delhi logit along that sum, and steering adds a seventh term at a chosen hook.
+        </p>
+        <p>
+          Layer norm then rescales the sum before the next sublayer reads it. Using the numbers from the layer norm example above, a stream entry of [1, 2, 3, 4] and the same entry doubled to [2, 4, 6, 8] both normalise to [-1.342, -0.447, 0.447, 1.342], apart from the tiny effect of eps. A sublayer that reads after the norm therefore sees the pattern of the stream with its mean and overall size removed, which is why the app's readings speak of directions in the stream more than of sizes.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>

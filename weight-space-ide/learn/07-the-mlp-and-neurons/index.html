@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          The MLP sublayers hold most of a transformer's parameters, and interpretability research, including the work of Geva et al. that neuron_card follows and the ROME method that the app implements, treats them as a place where a model stores associations such as "Alice lives in Delhi". The facts task reflects that view directly, because its scope allows edits only to blocks.0.mlp and blocks.1.mlp. Understanding the MLP tells you where such an edit would go and why it can stay local.
+        </p>
+        <p>
+          Neurons are the unit that makes the MLP readable. Each neuron has one read vector that decides when it fires and one write vector that decides what it adds, and no other neuron shares them. That is why the app can address, read, scale or rewrite a single neuron, and why changing one neuron changes nothing else in the layer's weights.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>Activation functions</h2>
         <p>
           An <strong>activation function</strong> is a simple non-linear function applied to every element of a vector separately. Grokipedia covers the family in its article on the <a href="https://grokipedia.com/page/Activation_function" target="_blank" rel="noopener noreferrer">activation function</a>. The two used by the project's own models are <strong>ReLU</strong>, which returns <code>max(0, x)</code>, and <strong>GELU</strong>, a smooth curve that is close to 0 for negative inputs and close to <code>x</code> for large positive ones. <code>_act</code> in <code>wsp/model.py</code> selects <code>relu</code>, <code>gelu</code> or <code>gelu_new</code> (the tanh approximation of GELU) from the model's configuration.
@@ -316,7 +327,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>The MLP</h2>
         <p>
@@ -327,7 +338,7 @@ post = act(pre)                 # the neuron activations
 out  = post @ W_out + b_out     # [pos, d_model], added to the residual stream</code></pre>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Neurons</h2>
         <p>
@@ -346,7 +357,7 @@ for n in range(d_mlp):
         </figure>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>Gated MLPs</h2>
         <p>
@@ -354,7 +365,30 @@ for n in range(d_mlp):
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>A worked example: one neuron firing and writing</h2>
+        <p>
+          The GELU values below are computed from the exact formula that _act uses for gelu, x times the standard normal cumulative distribution at x. They show the shape of the curve, which passes small negative values through as small negative outputs, unlike ReLU, which returns 0 for every negative input.
+        </p>
+        <pre aria-label="GELU at a few inputs"><code style="background: none; padding: 0; color: inherit;">x        -2.0     -1.0     -0.5     0.0     0.5      1.0      1.5      2.0
+gelu(x)  -0.0455  -0.1587  -0.1543  0.0     0.3457   0.8413   1.3998   1.9545
+relu(x)   0.0      0.0      0.0     0.0     0.5      1.0      1.5      2.0</code></pre>
+        <p>
+          Take one neuron and suppose, as an illustration, that the dot product of the residual vector with its read vector plus its bias comes to 1.5. Its activation is gelu(1.5) = 1.3998, and the MLP adds 1.3998 times the neuron's write vector, a list of 64 numbers in the facts model, to the residual stream. If the same neuron sees a pre-activation of -1.0 on another prompt, it adds -0.1587 times the same write vector, a small push in the opposite direction.
+        </p>
+        <p>
+          In the facts model each layer has 256 neurons, so the model has 512. Each neuron owns 64 read weights in a column of W_in, one bias in b_in and 64 write weights in a row of W_out, which is 129 parameters, and the 512 neurons together own 66,048 parameters. The output bias b_out is shared by the whole layer, so it belongs to no single neuron.
+        </p>
+        <pre aria-label="Reading what one neuron writes, in a weight script"><code style="background: none; padding: 0; color: inherit;">n = neuron(1, 7)                      # neuron 7 of layer 1, an arbitrary choice
+print(dot(n.w_out, U("Delhi")))       # push on the Delhi score per unit of activation
+print(dot(n.w_out, U("Paris")))       # push on the Paris score per unit of activation</code></pre>
+        <p>
+          Both lines use only functions listed in FUNCTION_DOC in wsp/wscript.py, and they read the weights without running the model. As <a href="/weight-space-ide/learn/19-reading-a-model/">lesson 19</a> notes, such readings ignore the final norm, so they are a hypothesis about the neuron until a run confirms it.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>

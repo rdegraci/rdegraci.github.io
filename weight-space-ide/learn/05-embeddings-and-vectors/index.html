@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Embeddings are where a token id becomes something the model can compute with, a vector of d_model numbers, and the unembedding is where the model's final vector becomes one score per token. Most of the app's readings use these two matrices as a dictionary. To ask what a neuron writes, the app compares its write vector with the unembedding columns, and to make a neuron fire on a word, a script points its read vector along that word's embedding.
+        </p>
+        <p>
+          Directions carry the meaning, and dot products measure it. Two vectors that point the same way have a large positive dot product, and perpendicular vectors have a dot product of zero, which is the arithmetic behind direct logit attribution, behaviour directions and steering in later lessons.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>The embedding table</h2>
         <p>
           An <strong>embedding</strong> is a vector of numbers that stands for a token. The model stores one embedding per vocabulary entry in an <strong>embedding matrix</strong>, written <code>W_E</code>, of shape <code>[d_vocab, d_model]</code>. Looking up a token is just indexing a row, and <code>forward</code> in <code>wsp/model.py</code> does it as <code>p["embed.W_E"][tokens]</code>. Grokipedia covers the idea in its articles on the <a href="https://grokipedia.com/page/Embedding_(machine_learning)" target="_blank" rel="noopener noreferrer">embedding</a> and on the <a href="https://grokipedia.com/page/Word_embedding" target="_blank" rel="noopener noreferrer">word embedding</a>.
@@ -320,7 +331,7 @@
         </figure>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Position</h2>
         <p>
@@ -328,7 +339,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Directions, lengths and dot products</h2>
         <p>
@@ -346,7 +357,7 @@ def cossim(a, b): return dot(unit(a), unit(b))</code></pre>
         </p>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>The unembedding</h2>
         <p>
@@ -357,7 +368,25 @@ def cossim(a, b): return dot(unit(a), unit(b))</code></pre>
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>A worked example: the vector the facts model starts from, and exact directions in a hand-built model</h2>
+        <p>
+          For the prompt <code>&lt;bos&gt; Alice lives in</code>, Alice is token 2 at position 1. The vector that enters the first block at that position is row 2 of <code>embed.W_E</code> plus row 1 of <code>pos_embed.W_pos</code>, each 64 numbers long, which is exactly what <code>forward</code> computes with <code>p["embed.W_E"][tokens]</code> and the position rows. Before training, <code>init_params</code> fills these matrices with random values of standard deviation 0.02, so the vectors carry no meaning until training shapes them.
+        </p>
+        <p>
+          At the other end, the score for Delhi at the last position is the dot product of the final 64-number vector with column 36 of <code>unembed.W_U</code>, plus <code>b_U[36]</code>. A weight script can make the same comparison directly, for example <code>dot(neuron(1, 7).w_out, U("Delhi"))</code>, which says how much neuron 7 of layer 1 pushes the Delhi score per unit of activation, ignoring the final norm. Neuron 7 is an arbitrary choice for the example, and the value depends on the trained weights, so the page does not quote one.
+        </p>
+        <p>
+          The hand-built blank-reverse model shows directions with no noise at all. examples/reverse.wscript sets W_E[t, t] = 1, so token t is the vector with a 1 in coordinate t and zeros elsewhere. Any two different tokens then have a dot product of 0 and a cosine similarity of 0, which means their directions are perfectly separate, and W_U[17 + t, t] = 10 turns a 1 in coordinate 17 + t into a score of 10 for token t.
+        </p>
+        <pre aria-label="Directions in examples/reverse.wscript (residual stream of 24 coordinates)"><code style="background: none; padding: 0; color: inherit;">token 3      -&gt; [0, 0, 0, 1, 0, ..., 0]      (coordinate 3)
+position 5   -&gt; coordinate 7 + 5 = 12
+output 3     -&gt; coordinate 17 + 3 = 20,  score of token 3 = 10 * 1 = 10
+dot(token 3, token 4) = 0                 cossim = 0</code></pre>
+      </div>
+    </section>
+    <section id="s7" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>

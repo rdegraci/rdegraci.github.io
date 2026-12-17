@@ -307,6 +307,17 @@
     </section>
     <section id="s1" class="section">
       <div class="container">
+        <h2>What this is for and why it matters</h2>
+        <p>
+          Every tool in Weight Space IDE works on the stored numbers of a model, so the first thing to understand is what those numbers are and what job they do. A model can look like a program nobody can read. It becomes much easier to reason about once you see it as a short, fixed piece of arithmetic driven by a large table of numbers, because an edit is then a change to particular entries of that table, and the app's views and patches are ways of reading and recording those changes.
+        </p>
+        <p>
+          The difference between inference and training tells you which parts of the app read a model and which part changes it. Inference only reads the parameters, so the app can run a model as often as it needs to test an edit without altering anything. Training is the expensive process that set the numbers in the first place, and the app replaces it with small, direct edits that you can inspect and undo. When you later want to change a model the conventional way, by training a small add-on, the Knowledge University course <a href="https://rodneydegracia.com/knowledge-university/qlora/">QLoRA fine-tuning</a> walks through that route step by step.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
         <h2>A function driven by stored numbers</h2>
         <p>
           In this app, a <strong>model</strong> is a mathematical function that turns an input into an output, where the exact behaviour of the function is set by a large collection of stored numbers. The code of the function is short and generic. It multiplies arrays of numbers, adds them, and applies a few simple non-linear functions. Almost everything that makes one model behave differently from another lives in the stored numbers.
@@ -319,7 +330,7 @@
         </p>
       </div>
     </section>
-    <section id="s2" class="section">
+    <section id="s3" class="section">
       <div class="container">
         <h2>Neural networks and architectures</h2>
         <p>
@@ -327,7 +338,7 @@
         </p>
       </div>
     </section>
-    <section id="s3" class="section">
+    <section id="s4" class="section">
       <div class="container">
         <h2>Language models and next-token prediction</h2>
         <p>
@@ -350,7 +361,7 @@ for _ in range(max_new_tokens):
         </figure>
       </div>
     </section>
-    <section id="s4" class="section">
+    <section id="s5" class="section">
       <div class="container">
         <h2>The forward pass, inference and training</h2>
         <p>
@@ -361,7 +372,7 @@ for _ in range(max_new_tokens):
         </p>
       </div>
     </section>
-    <section id="s5" class="section">
+    <section id="s6" class="section">
       <div class="container">
         <h2>Checkpoints and sizes</h2>
         <p>
@@ -372,7 +383,39 @@ for _ in range(max_new_tokens):
         </p>
       </div>
     </section>
-    <section id="s6" class="section">
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>A worked example: counting the facts model's parameters</h2>
+        <p>
+          The <code>facts</code> model that the <a href="/weight-space-ide/quick-start/">Quick Start</a> trains is small enough to count by hand, and counting it shows where a model's numbers live. <code>build_facts</code> in <code>wsp/zoo.py</code> configures it with a vocabulary of 50 tokens, a context of 32 positions, a hidden size <code>d_model</code> of 64, 2 layers, 4 attention heads and an MLP width <code>d_mlp</code> of 256. <code>param_shapes</code> in <code>wsp/model.py</code> lists every tensor with its shape, the size of each tensor is the product of its shape, and the parameter count is the sum of those sizes.
+        </p>
+        <pre aria-label="Every tensor of the facts model, from param_shapes in wsp/model.py"><code style="background: none; padding: 0; color: inherit;">tensor                         shape            numbers
+embed.W_E                      [50, 64]           3,200
+pos_embed.W_pos                [32, 64]           2,048
+blocks.L  (L = 0 and 1)                          49,984 each
+  ln1.w, ln1.b                 [64], [64]           128
+  attn.W_Q, attn.W_K, attn.W_V 3 x [4, 64, 16]   12,288
+  attn.b_Q, attn.b_K, attn.b_V 3 x [4, 16]          192
+  attn.W_O                     [4, 16, 64]        4,096
+  attn.b_O                     [64]                  64
+  ln2.w, ln2.b                 [64], [64]           128
+  mlp.W_in                     [64, 256]         16,384
+  mlp.b_in                     [256]                256
+  mlp.W_out                    [256, 64]         16,384
+  mlp.b_out                    [64]                  64
+ln_final.w, ln_final.b         [64], [64]           128
+unembed.W_U                    [64, 50]           3,200
+unembed.b_U                    [50]                  50
+total                                           108,594</code></pre>
+        <p>
+          The two blocks hold 99,968 of the 108,594 numbers, about 92 percent, and inside each block the two MLP matrices hold 32,768, about two thirds of the block. That share is one reason so much of the app's reading and editing is about MLP neurons. The module docstring at the top of wsp/zoo.py describes the facts model as having about 70k parameters, but the shapes add up to 108,594, so the shapes are the figure to rely on.
+        </p>
+        <p>
+          Each parameter is stored in 4 bytes in float32, so the whole facts model takes 434,376 bytes, less than half a megabyte. The same arithmetic for the bundled gpt2 model, with about 124 million parameters, gives about 496 MB in float32, and for the 9.65 billion weights of Qwen3.5-9B it gives about 38.6 GB in float32 and 19.3 GB in bf16. <a href="/weight-space-ide/learn/02-arrays-tensors-and-number-formats/">Lesson 2</a> explains those formats, and the size of the numbers is the reason the app reads only the parts of a large model that it needs (<a href="/weight-space-ide/learn/15-opening-a-model/">lesson 15</a>).
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
       <div class="container">
         <h2>How this connects to the app</h2>
         <p>
