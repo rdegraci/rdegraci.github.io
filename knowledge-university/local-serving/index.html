@@ -333,7 +333,7 @@
         <h1>Local serving</h1>
         <p class="lede">A local server keeps the Swift tutor loaded on my Mac so any script or app can ask it questions over HTTP.</p>
         <p class="meta">
-          Local serving is course 4 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 and Ollama v0.40.22, both current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+          Local serving is course 4 of 8 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 and Ollama v0.40.22, both current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
         </p>
       </div>
     </section>
@@ -492,7 +492,7 @@ ollama run swift-tutor "How do I loop over a dictionary?"</code></pre>
       <div class="container">
         <h2>Which server I use when</h2>
         <p>
-          I use llama-server when I want to control every setting from the command line, compare two GGUF files quickly, or load a separate adapter with <code>--lora</code>. I use Ollama when I want a model that is always available under a name, without keeping a Terminal window open. Both serve the same GGUF file, so the choice can change later without redoing any earlier course.
+          I use llama-server when I want to control every setting from the command line, compare two GGUF files quickly, or load a separate adapter with <code>--lora</code>. I use Ollama when I want a model that is always available under a name, without keeping a Terminal window open. Both serve the same GGUF file, so the choice can change later without redoing any earlier course. For a model that stays in MLX format, <a href="/knowledge-university/mlx-fuse-serve/">fusing, converting and serving with mlx-lm</a> shows <code>mlx_lm.server</code>, which answers the same OpenAI-compatible requests on the same default port, 8080.
         </p>
       </div>
     </section>

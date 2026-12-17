@@ -333,7 +333,7 @@
         <h1>Evaluation</h1>
         <p class="lede">I check whether the Swift tutor is better than the model it came from with three different kinds of evidence.</p>
         <p class="meta">
-          Evaluation is course 5 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 and lm-evaluation-harness 0.4.13, both current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+          Evaluation is course 5 of 8 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 and lm-evaluation-harness 0.4.13, both current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
         </p>
       </div>
     </section>
@@ -342,6 +342,9 @@
         <h2>What evaluation means here</h2>
         <p>
           A <strong>model</strong> is a fixed computation whose behaviour is set by stored numbers, and <strong>fine-tuning</strong> is the short extra training that course 1 used to change those numbers with my own examples. <strong>Evaluation</strong> is measuring how well a model performs on examples it did not train on. The <strong>base model</strong> is the model I started from, Qwen/Qwen2.5-1.5B-Instruct, and every measurement on this page compares the base model with the tuned Swift tutor under the same conditions.
+        </p>
+        <p>
+          The steps below measure GGUF files with llama.cpp, so a model trained on the Mac with mlx-lm comes here after its GGUF conversion in <a href="/knowledge-university/mlx-fuse-serve/">fusing, converting and serving with mlx-lm</a>. That course also mentions quicker checks that stay inside MLX, such as the test loss from <a href="/knowledge-university/mlx-lora/">course 7</a>.
         </p>
         <p>
           Testing on training examples proves very little, because a model can repeat what it saw without learning the pattern. That failure is called <strong>overfitting</strong>, which means the model fits its training examples so closely that it does worse on new ones. The defence is a <strong>held-out set</strong>, a group of examples kept out of training on purpose.
@@ -359,7 +362,7 @@
       <div class="container">
         <h2>Three kinds of evidence</h2>
         <figure class="lesson-figure">
-          <a href="figures/three-checks.png"><img src="figures/three-checks.png" alt="Diagram of the swift-tutor model checked three ways: perplexity on my held-out answers checks that it learned my examples, lm_eval on a public task such as arc_easy checks that general skill held up, and side-by-side answers to new prompts check that it answers the way I want; all three feed one decision to keep this version or change the data and train again." width="1942" height="624" style="max-width: 971px;" loading="lazy" decoding="async"></a>
+          <a href="figures/three-checks.png"><img src="figures/three-checks.png" alt="Diagram of the swift-tutor model checked three ways: perplexity on my held-out answers checks that it learned my examples, lm_eval on a public task such as arc_easy checks that general skill held up, and side-by-side answers to new prompts check that it answers the way I want; all three feed one decision to keep this version or change the data and train again." width="1944" height="672" style="max-width: 972px;" loading="lazy" decoding="async"></a>
           <figcaption>Each check answers a different question, so I look at all three before deciding whether to keep a fine-tuned model.</figcaption>
         </figure>
         <p>

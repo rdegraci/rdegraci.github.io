@@ -333,13 +333,16 @@
         <h1>Adapter merging</h1>
         <p class="lede">Folding the small adapter from course 1 back into the original model gives one ordinary model that other tools can load.</p>
         <p class="meta">
-          Adapter merging is course 2 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The code matches PEFT 0.22.0 and transformers 5.27.1, and the llama.cpp details match release v1.2.0, all current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+          Adapter merging is course 2 of 8 in <a href="/knowledge-university/">Knowledge University</a>. The code matches PEFT 0.22.0 and transformers 5.27.1, and the llama.cpp details match release v1.2.0, all current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
         </p>
       </div>
     </section>
     <section id="s1" class="section">
       <div class="container">
         <h2>What I have after course 1</h2>
+        <p>
+          This course merges a PEFT adapter from course 1. If I trained on the Mac with mlx-lm instead, its adapter is in mlx-lm's own format and <a href="/knowledge-university/mlx-fuse-serve/">fusing, converting and serving with mlx-lm</a> does this job with <code>mlx_lm.fuse</code>.
+        </p>
         <p>
           A <strong>model</strong> is a fixed computation whose behaviour is set by stored numbers called <strong>parameters</strong>, and the parameters that multiply an input are called <strong>weights</strong>. The <strong>base model</strong> is the model I started from, Qwen/Qwen2.5-1.5B-Instruct, and its weights sit on the <strong>Hugging Face Hub</strong>, the website that hosts models under ids like that one.
         </p>
