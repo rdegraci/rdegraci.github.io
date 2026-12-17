@@ -1,0 +1,18 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph S1["1. describe the model"]
+    direction TB
+    MF["Modelfile<br/>FROM ./swift-tutor-Q4_K_M.gguf<br/>PARAMETER num_ctx 4096"]
+  end
+  subgraph S2["2. register it with Ollama"]
+    direction TB
+    CR["ollama create swift-tutor -f Modelfile"]
+  end
+  subgraph S3["3. use it"]
+    direction TB
+    RUN["ollama run swift-tutor"]
+    API["POST localhost:11434/api/chat"]
+    OAI["POST localhost:11434/v1/chat/completions"]
+  end
+  S1 --> S2 --> S3

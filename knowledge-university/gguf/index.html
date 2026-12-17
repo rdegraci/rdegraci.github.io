@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GGUF conversion and quantization | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to convert a Hugging Face model to GGUF with llama.cpp, quantize it to Q8_0 and Q4_K_M, and test it with llama-cli on an Apple Silicon Mac.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/gguf/">
+  <meta property="og:title" content="GGUF conversion and quantization | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to convert a Hugging Face model to GGUF with llama.cpp, quantize it to Q8_0 and Q4_K_M, and test it with llama-cli on an Apple Silicon Mac.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/gguf/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GGUF conversion and quantization | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to convert a Hugging Face model to GGUF with llama.cpp, quantize it to Q8_0 and Q4_K_M, and test it with llama-cli on an Apple Silicon Mac.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>GGUF conversion and quantization</h1>
+        <p class="lede">Converting the merged Swift tutor to GGUF gives me a single file that llama.cpp runs on my Mac's GPU, and quantizing it makes that file smaller.</p>
+        <p class="meta">
+          GGUF conversion and quantization is course 3 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 from December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What GGUF is</h2>
+        <p>
+          A <strong>model</strong> is a fixed computation whose behaviour is set by stored numbers called <strong>parameters</strong>, and the parameters that multiply an input are called <strong>weights</strong>. After course 2, my model lives in a Hugging Face model folder named <code>swift-tutor-merged</code>. That folder holds <code>config.json</code>, which describes the architecture, the <strong>tokenizer</strong> files, which describe how text turns into tokens, and <code>model.safetensors</code>, which holds the weights. A <strong>token</strong> is a small piece of text, often part of a word, that the model reads and writes as a number.
+        </p>
+        <p>
+          <strong>GGUF</strong> is a single-file format that holds all of that in one place. The file starts with a header of key and value <strong>metadata</strong>, which is descriptive information such as the architecture name, the context length, the tokenizer and the <strong>chat template</strong>, the model's recipe for turning a list of chat messages into the exact text it was trained on. The weights follow the header. <strong>llama.cpp</strong> is the open-source C and C++ project that runs GGUF models and ships the tools that create them, and Ollama, which course 4 uses, loads the same files.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/gguf-file.png"><img src="figures/gguf-file.png" alt="Diagram of conversion from a Hugging Face model folder, swift-tutor-merged, containing config.json, the tokenizer files and model.safetensors, through convert_hf_to_gguf.py into one GGUF file, swift-tutor-bf16.gguf, which holds a metadata header with the architecture, context length, tokenizer and chat template, followed by the tensor data." width="2014" height="758" style="max-width: 1007px;" loading="lazy" decoding="async"></a>
+          <figcaption>The converter packs the architecture settings, the tokenizer, the chat template and the weights from a Hugging Face folder into one GGUF file.</figcaption>
+        </figure>
+        <p>
+          For an iOS engineer, the closest comparison I know is a compiled asset catalog. Many source files go in, and one file comes out that the runtime can load directly without any Python.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>What quantization buys</h2>
+        <p>
+          <strong>Quantization</strong> stores each weight with fewer bits, which makes the file smaller and usually faster to run, at some cost in accuracy. llama.cpp names its formats with short codes. I use two of them, <strong>Q8_0</strong> and <strong>Q4_K_M</strong>, and starts from <strong>BF16</strong>, which is the 16-bit bfloat16 format with no quantization.
+        </p>
+        <p>
+          <strong>Bits per weight</strong> is the average storage cost of one weight, including the small scale values each format stores next to the weights. The llama.cpp quantize documentation measures Llama-3.1-8B, a larger model, at 8.5008 bits per weight for Q8_0 and 4.8944 for Q4_K_M, and on its test machine the Q4_K_M copy generated text at 71.93 tokens per second against 50.93 for Q8_0. The quantize tool also prints a reference table measured on Llama-3-8B, where Q8_0 raised perplexity by 0.0026 and Q4_K_M raised it by 0.1754. <strong>Perplexity</strong> is a score for how surprised a model is by text, where lower is better, and course 5 explains it fully. Those reference numbers say Q8_0 is almost lossless and Q4_K_M loses a little.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/quant-sizes.png"><img src="figures/quant-sizes.png" alt="Diagram estimating file sizes for 1,543,714,304 parameters: BF16 at 16 bits per weight is about 3.1 GB, Q8_0 at 8.5 bits per weight is about 1.6 GB, and Q4_K_M at about 4.9 bits per weight is about 0.9 GB." width="1398" height="400" style="max-width: 699px;" loading="lazy" decoding="async"></a>
+          <figcaption>These sizes are estimates from parameter count times bits per weight, so the real files will differ a little because some tensors are stored differently.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 1. Build llama.cpp on the Mac</h2>
+        <p>
+          Everything in this course runs on my Apple Silicon Mac. llama.cpp builds with CMake, a build tool you can install with Homebrew, and on macOS its build turns on <strong>Metal</strong>, Apple's framework for running work on the GPU, by default.
+        </p>
+<pre><code>git clone https://github.com/ggml-org/llama.cpp
+cd llama.cpp
+cmake -B build
+cmake --build build --config Release -j 8</code></pre>
+        <p>
+          The programs land in <code>build/bin</code>, including <code>llama-quantize</code>, <code>llama-cli</code>, <code>llama-server</code> and <code>llama-perplexity</code>. llama.cpp version 1 also ships a single <code>llama</code> program with subcommands such as <code>llama cli</code> and <code>llama serve</code>, and I use the separate programs here because their names match the documentation for each tool.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 2. Set up the converter's Python packages</h2>
+        <p>
+          The converter is a Python script inside the repository. Its requirements pin their own version of transformers, which is older than the one used in courses 1 and 2, so I give it a separate <strong>virtual environment</strong>, which is a folder with its own Python packages. Run this inside the <code>llama.cpp</code> folder.
+        </p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt</code></pre>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 3. Convert the merged model to GGUF</h2>
+        <figure class="lesson-figure">
+          <a href="figures/gguf-pipeline.png"><img src="figures/gguf-pipeline.png" alt="Flowchart in three stages: convert swift-tutor-merged with convert_hf_to_gguf.py and --outtype bf16 into swift-tutor-bf16.gguf; quantize it with llama-quantize into swift-tutor-Q8_0.gguf and swift-tutor-Q4_K_M.gguf; then try it with llama-cli, a Swift question and the -st flag." width="1490" height="1218" style="max-width: 745px;" loading="lazy" decoding="async"></a>
+          <figcaption>The GGUF workflow converts once to a 16-bit file, quantizes that file into smaller copies, and tests a copy with llama-cli.</figcaption>
+        </figure>
+        <p>
+          The examples assume <code>swift-tutor-merged</code> sits next to the <code>llama.cpp</code> folder.
+        </p>
+<pre><code>python convert_hf_to_gguf.py ../swift-tutor-merged --outfile ../swift-tutor-bf16.gguf --outtype bf16</code></pre>
+        <p>
+          The first argument is the model folder. <code>--outfile</code> names the result, and <code>--outtype</code> picks the number format. The script accepts <code>f32</code>, <code>f16</code>, <code>bf16</code>, <code>q8_0</code>, <code>tq1_0</code>, <code>tq2_0</code> and <code>auto</code>, and its default, <code>auto</code>, picks the highest-fidelity 16-bit type. I ask for bf16 explicitly because Qwen2.5 was published in bf16, so nothing is lost. The script recognises Qwen2.5 through the <code>Qwen2ForCausalLM</code> architecture name in <code>config.json</code>.
+        </p>
+        <p>
+          The converter installs the <code>gguf</code> Python package, which includes a <code>gguf-dump</code> command for reading a GGUF header.
+        </p>
+<pre><code>gguf-dump --no-tensors ../swift-tutor-bf16.gguf</code></pre>
+        <p>
+          The output lists the metadata keys, and <code>general.architecture</code> should be <code>qwen2</code> and <code>tokenizer.chat_template</code> should hold the Qwen chat template.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 4. Quantize</h2>
+<pre><code>./build/bin/llama-quantize ../swift-tutor-bf16.gguf ../swift-tutor-Q8_0.gguf Q8_0
+./build/bin/llama-quantize ../swift-tutor-bf16.gguf ../swift-tutor-Q4_K_M.gguf Q4_K_M</code></pre>
+        <p>
+          <code>llama-quantize</code> takes the input file, the output file and the type, in that order. Q8_0 is the copy I use for careful measurement in course 5, and Q4_K_M is the copy I use day to day. Quantization only reads the 16-bit file, so it is safe to try other types later and compare them.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 5. Make a GGUF of the original model too</h2>
+        <p>
+          Course 5 compares the tuned model with the original one, so I need the original model in the same format. In the Python environment from course 2, save the base model as a plain folder.
+        </p>
+<pre><code>import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_id = "Qwen/Qwen2.5-1.5B-Instruct"
+AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.bfloat16).save_pretrained("qwen2.5-1.5b-instruct")
+AutoTokenizer.from_pretrained(model_id).save_pretrained("qwen2.5-1.5b-instruct")</code></pre>
+        <p>
+          Then convert and quantize it exactly as before, from the llama.cpp folder with its own environment active.
+        </p>
+<pre><code>python convert_hf_to_gguf.py ../qwen2.5-1.5b-instruct --outfile ../qwen2.5-1.5b-instruct-bf16.gguf --outtype bf16
+./build/bin/llama-quantize ../qwen2.5-1.5b-instruct-bf16.gguf ../qwen2.5-1.5b-instruct-Q8_0.gguf Q8_0</code></pre>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 6. Ask the model a question</h2>
+<pre><code>./build/bin/llama-cli -m ../swift-tutor-Q4_K_M.gguf \
+  -sys "You are a Swift tutor." \
+  -p "How do I loop over a dictionary?" -st</code></pre>
+        <p>
+          <code>-m</code> picks the model file. <code>-sys</code> sets the system message and <code>-p</code> the first user message, and llama-cli wraps them with the chat template stored in the GGUF file. <code>-st</code>, short for single turn, makes llama-cli answer once and exit, and without it the program stays open as an interactive chat. <strong>Inference</strong>, which is running the model to get an answer, uses the Mac's GPU through Metal by default, and the reply should start with "Short answer:".
+        </p>
+        <p>
+          Two more flags are worth knowing. <code>--temp</code> sets the <strong>temperature</strong>, which controls randomness and defaults to 0.80, and lower values make answers more repeatable. <code>-n</code> caps the number of tokens in the reply, and its default of -1 means no cap.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can name what a GGUF header holds and why one file is convenient.</li>
+          <li>I can explain bits per weight and estimate a file size from a parameter count.</li>
+          <li>I can choose between Q8_0 and Q4_K_M and say what each costs.</li>
+          <li>I have <code>swift-tutor-Q8_0.gguf</code>, <code>swift-tutor-Q4_K_M.gguf</code> and <code>qwen2.5-1.5b-instruct-Q8_0.gguf</code>.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://github.com/ggml-org/llama.cpp">llama.cpp repository</a>, its <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md">build guide</a> and its <a href="https://github.com/ggml-org/llama.cpp/tree/master/tools/quantize">quantize documentation</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next course is local serving, which keeps the model loaded and answers requests from apps and scripts.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/local-serving/">Next: Local serving</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. convert"]
+    direction LR
+    M["swift-tutor-merged/"] --> CV["python convert_hf_to_gguf.py<br/>--outtype bf16"] --> BF["swift-tutor-bf16.gguf"]
+  end
+  subgraph S2["2. quantize"]
+    direction LR
+    Q8["llama-quantize ... Q8_0"] --> F8["swift-tutor-Q8_0.gguf"]
+    Q4["llama-quantize ... Q4_K_M"] --> F4["swift-tutor-Q4_K_M.gguf"]
+  end
+  subgraph S3["3. try it"]
+    direction LR
+    CLI["llama-cli -m swift-tutor-Q4_K_M.gguf<br/>-p a Swift question -st"]
+  end
+  S1 --> S2 --> S3

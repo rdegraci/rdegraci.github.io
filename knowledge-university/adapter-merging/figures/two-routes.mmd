@@ -1,0 +1,14 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  AD["swift-tutor-adapter/"]
+  subgraph R1["route 1, merge first, used in these courses"]
+    direction TB
+    M["merge_and_unload<br/>save_pretrained"] --> C1["convert_hf_to_gguf.py"] --> G1["one GGUF file<br/>that already behaves like the tuned model"]
+  end
+  subgraph R2["route 2, keep the adapter separate"]
+    direction TB
+    C2["convert_lora_to_gguf.py --base"] --> G2["adapter GGUF"] --> RUN["llama-server -m base.gguf<br/>--lora adapter.gguf"]
+  end
+  AD --> R1
+  AD --> R2

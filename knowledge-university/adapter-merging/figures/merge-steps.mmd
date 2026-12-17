@@ -1,0 +1,16 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph S1["1. load"]
+    direction LR
+    L1["AutoModelForCausalLM.from_pretrained<br/>dtype=torch.bfloat16"] --> L2["PeftModel.from_pretrained<br/>base, swift-tutor-adapter"]
+  end
+  subgraph S2["2. merge"]
+    direction LR
+    M1["merged = model.merge_and_unload()<br/>returns a new model, keep it"]
+  end
+  subgraph S3["3. save"]
+    direction LR
+    V1["merged.save_pretrained"] --> V2["tokenizer.save_pretrained"] --> V3["swift-tutor-merged/"]
+  end
+  S1 --> S2 --> S3

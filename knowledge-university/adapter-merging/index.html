@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adapter merging | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to merge a trained LoRA adapter into its base model with PEFT, and why the merge happens before GGUF conversion.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/adapter-merging/">
+  <meta property="og:title" content="Adapter merging | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to merge a trained LoRA adapter into its base model with PEFT, and why the merge happens before GGUF conversion.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/adapter-merging/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Adapter merging | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to merge a trained LoRA adapter into its base model with PEFT, and why the merge happens before GGUF conversion.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Adapter merging</h1>
+        <p class="lede">Folding the small adapter from course 1 back into the original model gives one ordinary model that other tools can load.</p>
+        <p class="meta">
+          Adapter merging is course 2 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The code matches PEFT 0.22.0 and transformers 5.27.1, and the llama.cpp details match release v1.2.0, all current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What I have after course 1</h2>
+        <p>
+          A <strong>model</strong> is a fixed computation whose behaviour is set by stored numbers called <strong>parameters</strong>, and the parameters that multiply an input are called <strong>weights</strong>. The <strong>base model</strong> is the model I started from, Qwen/Qwen2.5-1.5B-Instruct, and its weights sit on the <strong>Hugging Face Hub</strong>, the website that hosts models under ids like that one.
+        </p>
+        <p>
+          Course 1 produced an <strong>adapter</strong>, which is a small set of extra trained numbers that changes the base model's behaviour without touching its weights. The adapter was made with <strong>LoRA</strong>, short for low-rank adaptation, which places two small matrices named A and B beside chosen layers. The <strong>rank</strong>, written r, is the inner size of A and B, and <strong>lora_alpha</strong> is a setting that scales their effect. The adapter lives in the folder <code>swift-tutor-adapter</code> as two files. <code>adapter_config.json</code> holds the settings and the base model id, and <code>adapter_model.safetensors</code> holds the numbers in the <strong>safetensors</strong> file format.
+        </p>
+        <p>
+          The adapter cannot run on its own. Any program that wants to use it has to load the base model, then load the adapter, then add the two outputs together on every forward pass. That is fine inside Python with the <strong>PEFT</strong> library, which is the Hugging Face library that implements LoRA, but most other tools expect one complete model.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>What merging does</h2>
+        <p>
+          <strong>Merging</strong> computes the adapter's change once and adds it straight into the base weights. For every layer that has an adapter, PEFT multiplies B by A, scales the product by lora_alpha divided by r, and adds the result to the original weight matrix. The merged matrix has exactly the same shape as the original, so the merged model has the same architecture as the base model and no adapter is left.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/merge-math.png"><img src="figures/merge-math.png" alt="Flowchart of a merge for one layer: the base weight W from Qwen2.5-1.5B-Instruct is added to B times A from swift-tutor-adapter, multiplied by lora_alpha divided by r, giving a merged weight with the same shape as W and no adapter left." width="1684" height="376" style="max-width: 842px;" loading="lazy" decoding="async"></a>
+          <figcaption>Merging adds the scaled product of the two LoRA matrices into each targeted weight matrix, so the merged weight has the same shape as the original.</figcaption>
+        </figure>
+        <p>
+          A small Swift analogy helps me here. Running with an adapter is like applying a patch at runtime on every call, while merging is like applying the patch to the source once and shipping the patched build.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Why the base is loaded in 16 bits for the merge</h2>
+        <p>
+          <strong>Quantization</strong> stores each parameter with fewer bits. Course 1 loaded the base model in <strong>NF4</strong>, a 4-bit format, to save memory during training. For merging I load the base model in <strong>bfloat16</strong>, a 16-bit number format, which is the format Qwen2.5-1.5B-Instruct is published in.
+        </p>
+        <p>
+          The PEFT quantization guide explains why. When you merge into a quantized base, PEFT turns the base weight back into full numbers, adds the adapter, and quantizes the result again, and that rounding can lose some of what the adapter learned. Loading the base in bfloat16 keeps the merged weights in 16 bits, and the GGUF course does any shrinking later with tools that are built for it.
+        </p>
+        <p>
+          This step needs no GPU and no bitsandbytes, so it runs on my Apple Silicon Mac. The 1.5B model in bfloat16 needs a little over 3 GB of memory for its weights.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 1. Set up Python on the Mac</h2>
+        <p>
+          A <strong>virtual environment</strong> is a folder with its own Python packages, which keeps this project's packages separate from everything else. Create one in the folder that holds <code>swift-tutor-adapter</code> and install the libraries.
+        </p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install torch "transformers==5.27.1" "peft==0.22.0" "accelerate==1.16.0"</code></pre>
+        <p>
+          <strong>PyTorch</strong>, installed here as <code>torch</code>, is the library that does the arithmetic. <strong>transformers</strong> is the Hugging Face library that loads models from the Hub.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 2. Load, merge and save</h2>
+        <figure class="lesson-figure">
+          <a href="figures/merge-steps.png"><img src="figures/merge-steps.png" alt="Flowchart of the merge script in three stages: load the base with AutoModelForCausalLM.from_pretrained in bfloat16 and wrap it with PeftModel.from_pretrained and swift-tutor-adapter; merge with merged equals model.merge_and_unload, which returns a new model; then call save_pretrained on the merged model and the tokenizer to fill swift-tutor-merged." width="1468" height="1074" style="max-width: 734px;" loading="lazy" decoding="async"></a>
+          <figcaption>The merge script loads the base and the adapter, merges them into a new model object, and saves that model with its tokenizer into one folder.</figcaption>
+        </figure>
+        <p>
+          Save this as <code>merge.py</code> and run it with <code>python merge.py</code>.
+        </p>
+<pre><code>import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+
+model_id = "Qwen/Qwen2.5-1.5B-Instruct"
+
+base = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.bfloat16)
+model = PeftModel.from_pretrained(base, "swift-tutor-adapter")
+
+merged = model.merge_and_unload()
+
+merged.save_pretrained("swift-tutor-merged")
+AutoTokenizer.from_pretrained(model_id).save_pretrained("swift-tutor-merged")</code></pre>
+        <p>
+          The script does four things in order.
+        </p>
+        <ol>
+          <li><code>AutoModelForCausalLM.from_pretrained</code> loads the base model, and <code>dtype=torch.bfloat16</code> keeps it in 16 bits. In transformers 5 the argument is named <code>dtype</code>, and the older name <code>torch_dtype</code> prints a deprecation warning.</li>
+          <li><code>PeftModel.from_pretrained</code> reads <code>swift-tutor-adapter</code> and attaches the A and B matrices to the base model.</li>
+          <li><code>merge_and_unload</code> adds every adapter into its base weight and removes the adapter layers. It returns a new model and does not change the old variable in place, so the result has to be assigned to a variable.</li>
+          <li><code>save_pretrained</code> writes the merged weights and <code>config.json</code>, and the second <code>save_pretrained</code> writes the <strong>tokenizer</strong> files, which the model needs to turn text into tokens. The GGUF converter in the next course reads both.</li>
+        </ol>
+        <p>
+          When the script finishes, <code>swift-tutor-merged</code> is a complete Hugging Face model folder of a little over 3 GB that behaves like the base model with the adapter applied.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 3. Check the merged model</h2>
+<pre><code>import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("swift-tutor-merged")
+model = AutoModelForCausalLM.from_pretrained("swift-tutor-merged", dtype=torch.bfloat16)
+
+messages = [
+    {"role": "system", "content": "You are a Swift tutor."},
+    {"role": "user", "content": "How do I loop over a dictionary?"},
+]
+text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+inputs = tokenizer(text, return_tensors="pt")
+output = model.generate(**inputs, max_new_tokens=200)
+print(tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))</code></pre>
+        <p>
+          The script loads the merged folder with no PEFT code at all. The <strong>chat template</strong> is the model's recipe for turning messages into the exact text it was trained on, and <code>apply_chat_template</code> applies it. If the answer uses the "Short answer:" and "Watch out:" lines, the merge kept what training learned. The script runs on the CPU, so replies are slower here than they will be with llama.cpp in the next two courses.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Why merge before converting to GGUF</h2>
+        <p>
+          <strong>GGUF</strong> is the single-file model format that llama.cpp and Ollama load, and the next course converts the model into it. The converter, <code>convert_hf_to_gguf.py</code>, reads a complete Hugging Face model folder. An adapter folder on its own is not a complete model, so merging first gives the converter the input it expects and produces one file that already behaves like the tuned model.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/two-routes.png"><img src="figures/two-routes.png" alt="Diagram of two routes from swift-tutor-adapter: route 1, used in these courses, runs merge_and_unload and save_pretrained, then convert_hf_to_gguf.py, giving one GGUF file that already behaves like the tuned model; route 2 runs convert_lora_to_gguf.py with --base to make an adapter GGUF, then starts llama-server with a base GGUF and --lora adapter.gguf." width="1438" height="886" style="max-width: 719px;" loading="lazy" decoding="async"></a>
+          <figcaption>The llama.cpp project supports both a merged model and a separately converted adapter, and these courses use the merged route because it produces one self-contained file.</figcaption>
+        </figure>
+        <p>
+          llama.cpp also offers a second route. Its <code>convert_lora_to_gguf.py</code> script converts a PEFT adapter folder into a small adapter GGUF, with <code>--base</code> pointing at the base model's folder, and <code>llama-cli</code> and <code>llama-server</code> accept that file with <code>--lora</code> next to a base GGUF. That route is useful when one base model serves several adapters. The merged route is simpler for a single tuned model because there is only one file to copy, load and serve, so I use it in the remaining courses.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can explain what merge_and_unload computes for each targeted layer.</li>
+          <li>I can explain why the base model is loaded in bfloat16 instead of 4-bit for the merge.</li>
+          <li>I can explain why the merge happens before GGUF conversion and name the alternative route.</li>
+          <li>I have a <code>swift-tutor-merged</code> folder that answers in the house style without PEFT.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://huggingface.co/docs/peft">PEFT documentation</a>, including its <a href="https://huggingface.co/docs/peft/developer_guides/quantization">quantization guide</a>, and the <a href="https://github.com/ggml-org/llama.cpp">llama.cpp repository</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next course is GGUF conversion and quantization, which turns the merged folder into a single small file.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/gguf/">Next: GGUF conversion and quantization</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

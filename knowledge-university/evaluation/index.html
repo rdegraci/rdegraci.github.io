@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to check a fine-tuned model with a held-out test set, llama-perplexity, lm-evaluation-harness and side-by-side prompt comparisons.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/evaluation/">
+  <meta property="og:title" content="Evaluation | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to check a fine-tuned model with a held-out test set, llama-perplexity, lm-evaluation-harness and side-by-side prompt comparisons.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/evaluation/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Evaluation | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to check a fine-tuned model with a held-out test set, llama-perplexity, lm-evaluation-harness and side-by-side prompt comparisons.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Evaluation</h1>
+        <p class="lede">I check whether the Swift tutor is better than the model it came from with three different kinds of evidence.</p>
+        <p class="meta">
+          Evaluation is course 5 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match llama.cpp release v1.2.0 and lm-evaluation-harness 0.4.13, both current in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What evaluation means here</h2>
+        <p>
+          A <strong>model</strong> is a fixed computation whose behaviour is set by stored numbers, and <strong>fine-tuning</strong> is the short extra training that course 1 used to change those numbers with my own examples. <strong>Evaluation</strong> is measuring how well a model performs on examples it did not train on. The <strong>base model</strong> is the model I started from, Qwen/Qwen2.5-1.5B-Instruct, and every measurement on this page compares the base model with the tuned Swift tutor under the same conditions.
+        </p>
+        <p>
+          Testing on training examples proves very little, because a model can repeat what it saw without learning the pattern. That failure is called <strong>overfitting</strong>, which means the model fits its training examples so closely that it does worse on new ones. The defence is a <strong>held-out set</strong>, a group of examples kept out of training on purpose.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/data-split.png"><img src="figures/data-split.png" alt="Diagram of all the examples I wrote, with the illustrative count 200, split into data/train.jsonl with the illustrative count 160 that the model learns from, data/valid.jsonl with the illustrative count 20 that is checked during training, and data/test.jsonl with the illustrative count 20 that is held out until course 5." width="1486" height="448" style="max-width: 743px;" loading="lazy" decoding="async"></a>
+          <figcaption>The counts in this split are illustrative, and the test file is never used for training or for choosing settings.</figcaption>
+        </figure>
+        <p>
+          In course 1 I split my examples into three files. The <strong>validation set</strong>, <code>data/valid.jsonl</code>, was checked during training. The <strong>test set</strong>, <code>data/test.jsonl</code>, has not been used at all, and it gets used for the first time here.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Three kinds of evidence</h2>
+        <figure class="lesson-figure">
+          <a href="figures/three-checks.png"><img src="figures/three-checks.png" alt="Diagram of the swift-tutor model checked three ways: perplexity on my held-out answers checks that it learned my examples, lm_eval on a public task such as arc_easy checks that general skill held up, and side-by-side answers to new prompts check that it answers the way I want; all three feed one decision to keep this version or change the data and train again." width="1942" height="624" style="max-width: 971px;" loading="lazy" decoding="async"></a>
+          <figcaption>Each check answers a different question, so I look at all three before deciding whether to keep a fine-tuned model.</figcaption>
+        </figure>
+        <p>
+          Perplexity shows whether the tuned model expects my style of answer. A public benchmark catches any general skill it lost along the way. Reading the answers side by side is the only way I can judge whether they are good, because no single number captures that.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Perplexity in plain terms</h2>
+        <p>
+          A model reads text as <strong>tokens</strong>, small pieces of text that it handles as numbers, and at each position it assigns a probability to every possible next token. <strong>Perplexity</strong> summarises how much probability the model gave to the tokens that actually came next, across a whole file. Lower perplexity means the model was less surprised by the text.
+        </p>
+        <p>
+          The llama.cpp documentation gives three warnings that I keep in mind. Perplexity is not directly comparable between models, especially models with different <strong>tokenizers</strong>, which are the components that split text into tokens. Fine-tuned models often show higher perplexity on general text even when people rate their answers as better. Its main use inside llama.cpp is to measure how much quality a quantized file lost compared with a 16-bit one. My base and tuned models share the Qwen2.5 tokenizer, so comparing them on the same file is fair.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 1. Turn the test set into one text file</h2>
+        <p>
+          <code>llama-perplexity</code> reads plain text, so the conversations need to become text first. The <strong>chat template</strong> is the model's recipe for turning messages into the exact text it was trained on, and this script applies it to every test conversation. Run it in the Python environment from course 2.
+        </p>
+<pre><code>import json
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
+with open("data/test.jsonl") as source, open("test.txt", "w") as target:
+    for line in source:
+        messages = json.loads(line)["messages"]
+        target.write(tokenizer.apply_chat_template(messages, tokenize=False))</code></pre>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 2. Run llama-perplexity on both models</h2>
+        <figure class="lesson-figure">
+          <a href="figures/perplexity-compare.png"><img src="figures/perplexity-compare.png" alt="Flowchart in three stages: data/test.jsonl is rendered with the chat template into test.txt; llama-perplexity runs on the same file with qwen2.5-1.5b-instruct-Q8_0.gguf and with swift-tutor-Q8_0.gguf; and the comparison reads lower perplexity on test.txt as the model expecting those answers more." width="1276" height="1362" style="max-width: 638px;" loading="lazy" decoding="async"></a>
+          <figcaption>Both models read exactly the same held-out text, so the difference in perplexity reflects what fine-tuning changed.</figcaption>
+        </figure>
+        <p>
+          Run these from the <code>llama.cpp</code> folder. I use the Q8_0 files from course 3 because Q8_0 loses almost nothing, which keeps quantization from muddying the comparison.
+        </p>
+<pre><code>./build/bin/llama-perplexity -m ../qwen2.5-1.5b-instruct-Q8_0.gguf -f ../test.txt
+./build/bin/llama-perplexity -m ../swift-tutor-Q8_0.gguf -f ../test.txt</code></pre>
+        <p>
+          Each run ends with a line that starts with <code>Final estimate: PPL =</code>, followed by the perplexity and its uncertainty. The tool splits the text into chunks of 512 tokens by default and needs at least twice that many tokens, so a short test file stops with a message saying how many tokens it needs. Writing more test examples fixes that, and so does a smaller chunk size such as <code>-c 256</code>, as long as both runs use the same value.
+        </p>
+        <p>
+          The file includes the system and user messages as well as the answers, and both models see those same messages, so the difference comes mostly from the answers. If fine-tuning worked, the Swift tutor's perplexity on <code>test.txt</code> should be clearly lower than the base model's.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 3. Measure quantization loss on general text</h2>
+        <p>
+          The same tool shows what Q4_K_M costs compared with Q8_0. The llama.cpp convention is the Wikitext-2 test set, a collection of Wikipedia text, and the repository includes a script that downloads it.
+        </p>
+<pre><code>./scripts/get-wikitext-2.sh
+./build/bin/llama-perplexity -m ../swift-tutor-Q8_0.gguf -f wikitext-2-raw/wiki.test.raw
+./build/bin/llama-perplexity -m ../swift-tutor-Q4_K_M.gguf -f wikitext-2-raw/wiki.test.raw</code></pre>
+        <p>
+          The Q4_K_M number should be a little higher than the Q8_0 number, and the size of that gap is the price of the smaller file. If I also run the base model on this file, the llama.cpp warning about fine-tuned models means a small rise for the tuned model on Wikipedia text is expected.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 4. Check general skill with lm-evaluation-harness</h2>
+        <p>
+          A <strong>benchmark</strong> is a public, fixed set of questions with known answers. <strong>lm-evaluation-harness</strong> is EleutherAI's open-source benchmark runner, and <code>lm_eval</code> is its command. In the harness each benchmark is a <strong>task</strong>, and arc_easy is the easier set of multiple-choice science exam questions from the AI2 Reasoning Challenge. I use it as a regression test, which means I expect the tuned model's score to stay close to the base model's score.
+        </p>
+        <p>
+          The harness's Hugging Face backend loads models with transformers, so give it its own <strong>virtual environment</strong>, a folder with its own Python packages, and install it there.
+        </p>
+<pre><code>python3 -m venv .venv-eval
+source .venv-eval/bin/activate
+pip install "lm_eval[hf]==0.4.13"
+
+lm_eval --model hf --model_args pretrained=Qwen/Qwen2.5-1.5B-Instruct \
+  --tasks arc_easy --device mps --batch_size 8 --limit 200 --output_path results/base
+
+lm_eval --model hf --model_args pretrained=./swift-tutor-merged \
+  --tasks arc_easy --device mps --batch_size 8 --limit 200 --output_path results/swift-tutor</code></pre>
+        <ul>
+          <li><code>--model hf</code> loads the model with transformers, and <code>pretrained=</code> accepts a Hub id or a local folder such as <code>swift-tutor-merged</code> from course 2.</li>
+          <li><code>--device mps</code> runs on the Mac's GPU through <strong>MPS</strong>, the name PyTorch uses for Apple's Metal backend. On a CUDA machine the value would be <code>cuda:0</code>.</li>
+          <li><code>--limit 200</code> uses only the first 200 questions, which keeps a run short. The harness documentation says limit is for testing only, so I treat limited results as a rough check and drop the flag for a full run.</li>
+          <li><code>--output_path</code> saves the results as JSON.</li>
+        </ul>
+        <p>
+          The harness prints a table with <code>acc</code>, the fraction answered correctly, and <code>acc_norm</code>, a variant that adjusts for answer length. The tuned model's numbers should be close to the base model's. The harness documentation also warns that PyTorch's MPS backend is still young, and if numbers look odd it recommends checking that a run with <code>--device cpu</code> agrees.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 5. Compare answers side by side</h2>
+        <p>
+          A <strong>side-by-side comparison</strong> sends the same prompts to two models and puts the answers next to each other so a person can judge them. Start two copies of <strong>llama-server</strong>, the llama.cpp server from course 4, one per model, on different <strong>ports</strong>, the numbers that identify network services.
+        </p>
+<pre><code>./build/bin/llama-server -m ../qwen2.5-1.5b-instruct-Q4_K_M.gguf --port 8081 -c 4096
+./build/bin/llama-server -m ../swift-tutor-Q4_K_M.gguf --port 8080 -c 4096</code></pre>
+        <p>
+          The first command needs a Q4_K_M copy of the base model, made with <code>llama-quantize</code> from <code>qwen2.5-1.5b-instruct-bf16.gguf</code> exactly as in course 3. Run each server in its own Terminal window, then run this script, which uses only the Python standard library.
+        </p>
+<pre><code>import json, urllib.request
+
+def ask(port, messages):
+    body = json.dumps({"messages": messages, "temperature": 0}).encode()
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/v1/chat/completions",
+        data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request) as response:
+        return json.load(response)["choices"][0]["message"]["content"]
+
+def house_style(answer):
+    return answer.startswith("Short answer:") and "Watch out:" in answer
+
+scores = {"base": 0, "tuned": 0}
+with open("data/test.jsonl") as source:
+    for line in source:
+        prompt = json.loads(line)["messages"][:-1]
+        base, tuned = ask(8081, prompt), ask(8080, prompt)
+        scores["base"] += house_style(base)
+        scores["tuned"] += house_style(tuned)
+        print("QUESTION:", prompt[-1]["content"])
+        print("BASE:", base)
+        print("TUNED:", tuned)
+        print("-" * 60)
+print(scores)</code></pre>
+        <p>
+          The script drops the last message of each test conversation, which is my reference answer, and sends the rest to both servers. <code>"temperature": 0</code> sets the <strong>temperature</strong>, the setting that controls randomness, to its lowest value so the answers are repeatable. The <code>house_style</code> check counts how many answers follow my format, and the printed answers let me judge what no check can, such as whether the Swift code is correct.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Step 6. Decide</h2>
+        <p>
+          I keep a fine-tuned version when three things are true. Its perplexity on my held-out answers is clearly lower than the base model's, its arc_easy accuracy is close to the base model's, and its side-by-side answers follow the house style with correct Swift. When the style is right and the code is wrong, I add better examples and train again. When arc_easy drops noticeably, I train for fewer epochs or lower the learning rate in course 1.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can explain why the test set must stay out of training.</li>
+          <li>I can run llama-perplexity on two models and explain when the numbers are comparable.</li>
+          <li>I can run lm_eval on arc_easy for a Hub model and a local folder, and read acc and acc_norm.</li>
+          <li>I can run a side-by-side comparison and turn its result into a decision.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://github.com/ggml-org/llama.cpp/tree/master/tools/perplexity">llama-perplexity documentation</a> and the <a href="https://github.com/EleutherAI/lm-evaluation-harness">lm-evaluation-harness repository</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          Evaluation is the last course, and the contents page links back to every course and the glossary.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/qlora/">Back to course 1</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

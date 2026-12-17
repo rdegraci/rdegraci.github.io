@@ -1,0 +1,6 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  P["Qwen2.5-1.5B-Instruct<br/>1,543,714,304 parameters"] --> F32["float32, 4 bytes each<br/>about 6.2 GB"]
+  P --> B16["bfloat16, 2 bytes each<br/>about 3.1 GB"]
+  P --> N4["NF4, half a byte each<br/>about 0.8 GB plus small scale tables"]

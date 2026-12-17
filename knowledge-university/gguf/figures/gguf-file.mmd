@@ -1,0 +1,18 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  subgraph HF["Hugging Face model folder, swift-tutor-merged/"]
+    direction TB
+    H1["config.json<br/>the architecture settings"]
+    H2["tokenizer.json and tokenizer_config.json<br/>the vocabulary and chat template"]
+    H3["model.safetensors<br/>the weights"]
+    H1 ~~~ H2 ~~~ H3
+  end
+  HF --> CV["convert_hf_to_gguf.py"]
+  subgraph G["one GGUF file, swift-tutor-bf16.gguf"]
+    direction TB
+    G1["header with key and value metadata<br/>architecture, context length,<br/>tokenizer, chat template"]
+    G2["tensor data<br/>every weight, in the chosen type"]
+    G1 ~~~ G2
+  end
+  CV --> G

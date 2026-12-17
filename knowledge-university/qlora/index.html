@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QLoRA fine-tuning | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to fine-tune Qwen2.5-1.5B-Instruct with QLoRA using transformers, PEFT and bitsandbytes, for an engineer who is new to AI.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/qlora/">
+  <meta property="og:title" content="QLoRA fine-tuning | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to fine-tune Qwen2.5-1.5B-Instruct with QLoRA using transformers, PEFT and bitsandbytes, for an engineer who is new to AI.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/qlora/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="QLoRA fine-tuning | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to fine-tune Qwen2.5-1.5B-Instruct with QLoRA using transformers, PEFT and bitsandbytes, for an engineer who is new to AI.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>QLoRA fine-tuning</h1>
+        <p class="lede">Training a tiny add-on instead of the whole model lets a small open model learn to answer Swift questions in my house style.</p>
+        <p class="meta">
+          QLoRA fine-tuning is course 1 of 5 in <a href="/knowledge-university/">Knowledge University</a>. The commands match transformers 5.27.1, PEFT 0.22.0 and bitsandbytes 0.51.0, which were the current releases in December 2026. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What a model is and what training changes</h2>
+        <p>
+          A <strong>model</strong> is a fixed computation whose behaviour is set by a large collection of stored numbers. Each stored number is a <strong>parameter</strong>, and the parameters that multiply an input are also called <strong>weights</strong>. The model in this course, Qwen/Qwen2.5-1.5B-Instruct, has 1,543,714,304 parameters. It is a <strong>large language model</strong>, or LLM, which means it was trained on a large amount of text to predict the next small piece of text.
+        </p>
+        <p>
+          That small piece of text is a <strong>token</strong>. A token is often part of a word, and the model reads and writes tokens as integers. The <strong>tokenizer</strong> is the component that converts text into tokens and back, and Qwen2.5 has its own tokenizer that ships with the model. Running the model on an input to get an output is called <strong>inference</strong>, and inference never changes the parameters.
+        </p>
+        <p>
+          <strong>Training</strong> is the process that does change the parameters. It shows the model examples, measures how wrong its predictions are with a single number called the <strong>loss</strong>, and nudges the parameters to make the loss smaller. <strong>Fine-tuning</strong> is a short round of extra training on your own examples, applied to a model that someone already trained. The model you start from is the <strong>base model</strong>. Qwen2.5-1.5B-Instruct is an <strong>instruct model</strong>, which means its makers already fine-tuned it to follow instructions and hold a conversation, so this course only has to teach it a style.
+        </p>
+        <p>
+          As a Swift engineer I find it useful to think of the parameters as a very large constant table that a short, generic function reads. Fine-tuning edits the table and leaves the function alone.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Why the whole model is expensive to train</h2>
+        <p>
+          Every parameter needs memory, and the amount depends on its number format. In <strong>float32</strong> each parameter takes 4 bytes. In <strong>float16</strong> and <strong>bfloat16</strong> each takes 2 bytes, and bfloat16 keeps the same range of values as float32 with less precision. <strong>Quantization</strong> stores each parameter in even fewer bits, which makes the model smaller at some cost in accuracy.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/memory-by-format.png"><img src="figures/memory-by-format.png" alt="Diagram showing the 1,543,714,304 parameters of Qwen2.5-1.5B-Instruct stored three ways: about 6.2 GB in float32 at 4 bytes each, about 3.1 GB in bfloat16 at 2 bytes each, and about 0.8 GB in NF4 at half a byte each plus small scale tables." width="1536" height="448" style="max-width: 768px;" loading="lazy" decoding="async"></a>
+          <figcaption>The memory for the weights alone is the parameter count times the bytes per parameter, so these sizes are rounded arithmetic rather than measured files.</figcaption>
+        </figure>
+        <p>
+          Training the whole model needs much more than the weights. For every trainable parameter, training also keeps a <strong>gradient</strong>, which is a number that says which way and how strongly to change that parameter, and the <strong>optimizer</strong>, which is the algorithm that applies the changes, keeps extra state of its own. A <strong>GPU</strong> is a processor built to run many arithmetic operations in parallel, and its memory is usually the limit on what you can train.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>LoRA trains a small add-on</h2>
+        <p>
+          <strong>LoRA</strong>, short for low-rank adaptation, avoids training the whole model. It freezes every original weight and adds two small matrices, called A and B, beside chosen <strong>linear layers</strong>, which are the stages of the model that multiply their input by a matrix of weights. Only A and B are trained. Together they are called an <strong>adapter</strong>, and the adapter is saved as its own small folder.
+        </p>
+        <p>
+          The <strong>rank</strong>, written r, is the inner size of A and B. A layer whose weight matrix maps 1,536 numbers to 1,536 numbers would need 2,359,296 weights to change directly, while a rank 16 adapter for the same layer has 16 times (1,536 plus 1,536), which is 49,152 trainable numbers. The setting <strong>lora_alpha</strong> scales the adapter's effect, and PEFT multiplies the adapter's output by lora_alpha divided by r.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/lora-idea.png"><img src="figures/lora-idea.png" alt="Flowchart of one LoRA layer: the input x goes through the frozen base weight W stored in 4-bit NF4, and in parallel through trainable matrix A then trainable matrix B, whose result is multiplied by lora_alpha divided by r; the two results are added to give W x plus scale times B A x." width="2586" height="448" style="max-width: 1293px;" loading="lazy" decoding="async"></a>
+          <figcaption>A LoRA layer adds the output of the small trainable matrices B and A, scaled by lora_alpha divided by r, to the output of the frozen original weight.</figcaption>
+        </figure>
+        <p>
+          <strong>QLoRA</strong> is LoRA with one more saving. It loads the frozen base model in a 4-bit format called <strong>NF4</strong>, short for 4-bit NormalFloat, which bitsandbytes describes as a data type designed for normally distributed numbers. The adapter itself stays in a 16-bit or 32-bit format, so training is precise where it matters and the large frozen part is small.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>The libraries and the hardware</h2>
+        <p>
+          Four Python libraries do the work. <strong>PyTorch</strong> does the arithmetic. <strong>transformers</strong> downloads and loads models from the <strong>Hugging Face Hub</strong>, which is the website that hosts models under ids such as <code>Qwen/Qwen2.5-1.5B-Instruct</code>, and it provides the training loop. <strong>bitsandbytes</strong> provides the 4-bit loading. <strong>PEFT</strong>, short for parameter-efficient fine-tuning, is the Hugging Face library that implements LoRA.
+        </p>
+        <p>
+          <strong>CUDA</strong> is NVIDIA's platform for running computation on NVIDIA GPUs, and it is where this recipe is documented and widely used. I treat a CUDA GPU in <strong>Google Colab</strong>, a hosted notebook service where you rent GPU time from a browser, as the reference machine for this course.
+        </p>
+        <p>
+          On my Apple Silicon Mac the picture is different. <strong>Metal</strong> is Apple's framework for running work on the GPU, and <strong>MPS</strong> is the name PyTorch gives its Metal backend. The bitsandbytes 0.51.0 support table lists Apple Silicon on macOS 14 or newer with 4-bit QLoRA marked as supported and 8-bit optimizers marked as under construction. The <code>paged_adamw_8bit</code> optimizer used below is an 8-bit optimizer, and the bitsandbytes documentation says paged optimizers are built on a CUDA memory feature, so it needs CUDA. I have not run this exact script on a Mac. The last section of this page shows a Mac-native route with Apple's MLX framework instead.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 1. Write the training data</h2>
+        <p>
+          A <strong>dataset</strong> is a collection of examples. For this course it is a set of conversations stored in <strong>JSONL</strong>, a text format in which every line is one complete JSON object. Each conversation is a list of messages, and every message has a <strong>role</strong>. The system message sets instructions, the user message is the question, and the assistant message is the answer I want the model to learn.
+        </p>
+        <p>
+          Here is one line of <code>data/train.jsonl</code>, shown across several lines for reading. In the real file each conversation must sit on a single line.
+        </p>
+<pre><code>{"messages": [
+  {"role": "system", "content": "You are a Swift tutor."},
+  {"role": "user", "content": "How do I make a value optional?"},
+  {"role": "assistant", "content": "Short answer: add a question mark after the type.\n\nvar nickname: String? = nil\n\nWatch out: read it with if let or guard let instead of force unwrapping."}
+]}</code></pre>
+        <p>
+          I write these examples by hand, all in the same style, and split them into three files. The model learns from <code>data/train.jsonl</code>. Training checks its progress against <code>data/valid.jsonl</code>, which is a <strong>validation set</strong>. I keep <code>data/test.jsonl</code> untouched until the evaluation course, which makes it a <strong>test set</strong>. Both of the last two are <strong>held-out sets</strong>, meaning examples the model never trains on.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 2. Install the libraries</h2>
+        <p>
+          In a Colab notebook, choose a GPU runtime from the Runtime menu first. Then install the versions this course was checked against. Colab notebooks run shell commands when you prefix them with an exclamation mark, and on any other Linux machine with an NVIDIA GPU you can run the same line in a terminal inside a <strong>virtual environment</strong>, which is a folder with its own Python packages.
+        </p>
+<pre><code>pip install "transformers==5.27.1" "peft==0.22.0" "bitsandbytes==0.51.0" "accelerate==1.16.0" "datasets==5.2.0"</code></pre>
+        <p>
+          The line assumes PyTorch is already installed, which is true of Colab GPU runtimes. On your own machine, install PyTorch first with the command that the selector at <a href="https://pytorch.org/get-started/locally/">pytorch.org</a> gives for your system. Then check that PyTorch can see the GPU.
+        </p>
+<pre><code>python -c "import torch; print(torch.cuda.is_available())"</code></pre>
+        <p>
+          The command should print <code>True</code>. If it prints <code>False</code>, the runtime has no CUDA GPU and the later steps will fail.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 3. Load the base model in 4-bit</h2>
+        <figure class="lesson-figure">
+          <a href="figures/qlora-setup-steps.png"><img src="figures/qlora-setup-steps.png" alt="Flowchart of the QLoRA setup in three stages: first BitsAndBytesConfig with load_in_4bit, nf4, double quantization and bfloat16 compute feeds AutoModelForCausalLM.from_pretrained for Qwen/Qwen2.5-1.5B-Instruct; then prepare_model_for_kbit_training, LoraConfig and get_peft_model attach the adapter; finally Trainer.train runs and save_pretrained writes swift-tutor-adapter." width="1564" height="1266" style="max-width: 782px;" loading="lazy" decoding="async"></a>
+          <figcaption>The setup code runs in a fixed order, because the adapter has to be attached after the model is loaded in 4-bit and before training starts.</figcaption>
+        </figure>
+        <p>
+          Put the code from steps 3 to 7 in one Python file named <code>train.py</code>, or in consecutive notebook cells. This first part describes how to load the model.
+        </p>
+<pre><code>import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+model_id = "Qwen/Qwen2.5-1.5B-Instruct"
+compute_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_use_double_quant=True,
+    bnb_4bit_compute_dtype=compute_dtype,
+)
+
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    quantization_config=bnb_config,
+    device_map="auto",
+)</code></pre>
+        <p>
+          Each setting in <code>BitsAndBytesConfig</code> has a job, and the defaults are not the QLoRA settings, so all four are set explicitly.
+        </p>
+        <ul>
+          <li><code>load_in_4bit=True</code> stores the frozen weights in 4 bits, and its default is <code>False</code>.</li>
+          <li><code>bnb_4bit_quant_type="nf4"</code> picks the NF4 format, and the default is <code>"fp4"</code>, a plain 4-bit float.</li>
+          <li><code>bnb_4bit_use_double_quant=True</code> turns on <strong>double quantization</strong>, which also compresses the small scale values that 4-bit storage needs, and its default is <code>False</code>.</li>
+          <li><code>bnb_4bit_compute_dtype</code> sets the <strong>compute dtype</strong>, which is the number format the arithmetic runs in, and its default is float32. The code picks bfloat16 when the GPU supports it and float16 otherwise.</li>
+        </ul>
+        <p>
+          <code>device_map="auto"</code> lets the libraries place the model on the GPU. The first run downloads the 3.09 GB <code>model.safetensors</code> file from the Hub.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 4. Prepare the model and attach the adapter</h2>
+<pre><code>from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+
+model = prepare_model_for_kbit_training(model)
+
+lora_config = LoraConfig(
+    r=16,
+    lora_alpha=32,
+    lora_dropout=0.05,
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                    "gate_proj", "up_proj", "down_proj"],
+    task_type="CAUSAL_LM",
+)
+model = get_peft_model(model, lora_config)
+model.print_trainable_parameters()</code></pre>
+        <p>
+          <code>prepare_model_for_kbit_training</code> freezes every base parameter, casts the remaining 16-bit parameters, such as the normalization layers, to float32, and turns on <strong>gradient checkpointing</strong> by default. Gradient checkpointing saves memory by recomputing some values during the backward pass instead of storing them.
+        </p>
+        <p>
+          <code>LoraConfig</code> describes the adapter, and these are the settings I start with.
+        </p>
+        <ul>
+          <li><code>r=16</code> sets the rank, and the PEFT default is 8.</li>
+          <li><code>lora_alpha=32</code> sets the scale to 32 divided by 16, which is 2, and the PEFT default for lora_alpha is 8.</li>
+          <li><code>lora_dropout=0.05</code> sets <strong>dropout</strong>, which randomly ignores 5 percent of the adapter's input values on each step so the adapter relies less on any single path, and the default is 0.0.</li>
+          <li><code>target_modules</code> lists the <strong>target modules</strong>, which are the named layers that receive adapters. In Qwen2.5 the attention layers are named <code>q_proj</code>, <code>k_proj</code>, <code>v_proj</code> and <code>o_proj</code>, and the feed-forward layers are named <code>gate_proj</code>, <code>up_proj</code> and <code>down_proj</code>. PEFT also accepts the single string <code>"all-linear"</code>, which targets every linear layer except the output layer.</li>
+          <li><code>task_type="CAUSAL_LM"</code> tells PEFT the model predicts the next token.</li>
+        </ul>
+        <p>
+          <code>get_peft_model</code> wraps the model and adds the A and B matrices to every target module. With these settings the adapter has 18,464,768 trainable numbers across the 28 layers of Qwen2.5-1.5B, which is about 1.2 percent of the base model. I worked that out from the layer sizes in the model's <code>config.json</code>, and <code>print_trainable_parameters</code> prints the count for your run.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Step 5. Turn the conversations into tokens</h2>
+<pre><code>from datasets import load_dataset
+
+data = load_dataset("json", data_files={
+    "train": "data/train.jsonl",
+    "validation": "data/valid.jsonl",
+})
+
+def tokenize(example):
+    text = tokenizer.apply_chat_template(example["messages"], tokenize=False)
+    return tokenizer(text, truncation=True, max_length=512)
+
+data = data.map(tokenize, remove_columns=["messages"])</code></pre>
+        <p>
+          A <strong>chat template</strong> is the model-specific recipe that turns a list of messages into the exact text and special tokens the model was trained to read. <code>apply_chat_template</code> applies Qwen2.5's template to each conversation, and the tokenizer then turns the text into token ids. <code>max_length=512</code> cuts off any conversation longer than 512 tokens, which is plenty for short answers.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>Step 6. Train</h2>
+<pre><code>from transformers import DataCollatorForLanguageModeling, Trainer, TrainingArguments
+
+collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
+
+args = TrainingArguments(
+    output_dir="swift-tutor-checkpoints",
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=4,
+    num_train_epochs=3,
+    learning_rate=2e-4,
+    logging_steps=10,
+    eval_strategy="epoch",
+    save_strategy="epoch",
+    bf16=(compute_dtype == torch.bfloat16),
+    fp16=(compute_dtype == torch.float16),
+    optim="paged_adamw_8bit",
+    report_to="none",
+)
+
+trainer = Trainer(
+    model=model,
+    args=args,
+    train_dataset=data["train"],
+    eval_dataset=data["validation"],
+    data_collator=collator,
+)
+trainer.train()</code></pre>
+        <p>
+          <strong>Trainer</strong> is the transformers class that runs the training loop, and <strong>TrainingArguments</strong> holds its settings. A <strong>batch</strong> is a group of examples processed together, and <code>per_device_train_batch_size=4</code> uses four at a time. <strong>Gradient accumulation</strong> adds up gradients over several batches before one update, so <code>gradient_accumulation_steps=4</code> makes each update see 16 examples. Each update is one <strong>step</strong>.
+        </p>
+        <p>
+          An <strong>epoch</strong> is one full pass over the training set, and <code>num_train_epochs=3</code> makes three passes. The <strong>learning rate</strong> sets how big each change is, and I start LoRA runs at 2e-4, while the Trainer default is 5e-5. If the loss jumps around instead of falling, I lower it. <code>paged_adamw_8bit</code> picks a <strong>paged optimizer</strong> from bitsandbytes, which is an AdamW optimizer that stores its state in 8 bits and moves that state from GPU memory to CPU memory only if the GPU runs out of memory. The data collator with <code>mlm=False</code> makes the training target the next token at every position.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/training-loop.png"><img src="figures/training-loop.png" alt="Flowchart of one training step repeated for every batch: a batch of tokenized conversations goes through a forward pass that predicts each next token, the loss measures how wrong it was, a backward pass computes gradients, and the optimizer changes only the LoRA matrices; at the end of each epoch the trainer evaluates on data/valid.jsonl, reports eval_loss and saves a checkpoint." width="2552" height="700" style="max-width: 1276px;" loading="lazy" decoding="async"></a>
+          <figcaption>Every step runs a forward pass, a loss, a backward pass and an optimizer update, and only the LoRA matrices change.</figcaption>
+        </figure>
+        <p>
+          A <strong>forward pass</strong> runs the batch through the model to get predictions, and a <strong>backward pass</strong> works out the gradients. While training runs, the Trainer prints the training loss every 10 steps and an <code>eval_loss</code> at the end of every epoch, and it saves a <strong>checkpoint</strong>, a snapshot of the adapter, in <code>swift-tutor-checkpoints</code>. Both losses should go down. If the training loss keeps falling while <code>eval_loss</code> rises, the adapter is <strong>overfitting</strong>, which means it is memorising my examples instead of learning the style, and fewer epochs or more varied examples usually help.
+        </p>
+      </div>
+    </section>
+    <section id="s11" class="section">
+      <div class="container">
+        <h2>Step 7. Save the adapter and try it</h2>
+<pre><code>model.save_pretrained("swift-tutor-adapter")
+
+messages = [
+    {"role": "system", "content": "You are a Swift tutor."},
+    {"role": "user", "content": "How do I loop over a dictionary?"},
+]
+text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+inputs = tokenizer(text, return_tensors="pt").to(model.device)
+output = model.generate(**inputs, max_new_tokens=200)
+print(tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))</code></pre>
+        <p>
+          <code>save_pretrained</code> on the wrapped model writes only the adapter, as two files in <code>swift-tutor-adapter</code>. <code>adapter_config.json</code> holds the settings, including the base model id, and <code>adapter_model.safetensors</code> holds the trained numbers in the <strong>safetensors</strong> format. The folder is well under 100 MB, while the base model's weights file is 3.09 GB.
+        </p>
+        <p>
+          The generation code sends one new question through the model with the adapter active. <code>add_generation_prompt=True</code> ends the text with the marker that tells the model it is the assistant's turn. If the answer starts with "Short answer:" and ends with a "Watch out:" line, the adapter has learned the style. In Colab, download the <code>swift-tutor-adapter</code> folder to the Mac for the next course.
+        </p>
+      </div>
+    </section>
+    <section id="s12" class="section">
+      <div class="container">
+        <h2>A Mac-native alternative with MLX</h2>
+        <p>
+          <strong>MLX</strong> is Apple's array framework for Apple Silicon, and its mlx-lm package, version 0.32.2 in December 2026, can fine-tune Qwen2 models with LoRA on the Mac. It reads the same chat JSONL format, and it expects a folder holding <code>train.jsonl</code>, an optional <code>valid.jsonl</code>, and a <code>test.jsonl</code> for testing, so the <code>data</code> folder from step 1 works as it is.
+        </p>
+<pre><code>pip install "mlx-lm[train]"
+
+mlx_lm.lora --model Qwen/Qwen2.5-1.5B-Instruct --train --data data --iters 600
+
+mlx_lm.generate --model Qwen/Qwen2.5-1.5B-Instruct --adapter-path adapters \
+  --prompt "How do I loop over a dictionary?"
+
+mlx_lm.fuse --model Qwen/Qwen2.5-1.5B-Instruct</code></pre>
+        <p>
+          <code>mlx_lm.lora</code> saves its adapter in a folder named <code>adapters</code> by default. The mlx-lm documentation says training uses QLoRA when <code>--model</code> points at a quantized model and plain LoRA otherwise, so this command does plain LoRA on the <strong>unquantized</strong> 16-bit model, which a 1.5B model can afford. <code>mlx_lm.fuse</code> merges the adapter and writes the result to <code>fused_model</code>. Its built-in GGUF export is documented only for Mistral, Mixtral and Llama models, and I have not verified that its output converts with llama.cpp, so the rest of Knowledge University follows the PEFT adapter from step 7.
+        </p>
+      </div>
+    </section>
+    <section id="s13" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can explain why QLoRA needs far less memory than training every parameter.</li>
+          <li>I can say what r, lora_alpha, lora_dropout and target_modules each control.</li>
+          <li>I can read a training log and tell whether eval_loss is improving or the adapter is overfitting.</li>
+          <li>I have a <code>swift-tutor-adapter</code> folder with <code>adapter_config.json</code> and <code>adapter_model.safetensors</code> in it.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://huggingface.co/docs/peft">PEFT documentation</a>, the <a href="https://huggingface.co/docs/transformers/quantization/bitsandbytes">transformers bitsandbytes guide</a>, the <a href="https://github.com/bitsandbytes-foundation/bitsandbytes">bitsandbytes repository</a> and the <a href="https://github.com/ml-explore/mlx-lm">mlx-lm repository</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next course is adapter merging, which turns the adapter folder into one complete model.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/adapter-merging/">Next: Adapter merging</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

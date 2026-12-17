@@ -1,0 +1,12 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph A["inside the server for one request"]
+    direction LR
+    J["JSON request<br/>a list of messages"] --> T["apply the chat template<br/>from the GGUF metadata"] --> TK["tokenize the prompt"] --> PP["process the prompt tokens"]
+  end
+  subgraph B["generation"]
+    direction LR
+    G["generate one token at a time"] --> STOP["stop at the end token<br/>or at the length limit"] --> R["JSON response<br/>the assistant message"]
+  end
+  A --> B
