@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fusing, converting and serving with mlx-lm | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to fuse an mlx-lm LoRA adapter into Qwen2.5-1.5B-Instruct, quantize the result, serve it with mlx_lm.server and convert it to GGUF for llama.cpp and Ollama, for an engineer who is new to AI.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/mlx-fuse-serve/">
+  <meta property="og:title" content="Fusing, converting and serving with mlx-lm | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to fuse an mlx-lm LoRA adapter into Qwen2.5-1.5B-Instruct, quantize the result, serve it with mlx_lm.server and convert it to GGUF for llama.cpp and Ollama, for an engineer who is new to AI.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/mlx-fuse-serve/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fusing, converting and serving with mlx-lm | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to fuse an mlx-lm LoRA adapter into Qwen2.5-1.5B-Instruct, quantize the result, serve it with mlx_lm.server and convert it to GGUF for llama.cpp and Ollama, for an engineer who is new to AI.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Fusing, converting and serving with mlx-lm</h1>
+        <p class="lede">The adapter from course 7 only works when mlx-lm loads it next to the base model, so this course turns the pair into one model and puts it where apps can reach it.</p>
+        <p class="meta">
+          Fusing, converting and serving with mlx-lm is course 8 of 8 in <a href="/knowledge-university/">Knowledge University</a>. The commands match mlx-lm 0.32.2 and mlx 0.32.5, the current releases in December 2026, and the llama.cpp details match release v1.2.0. I checked every mlx-lm flag against the argument parsers in the mlx-lm source at that release. I have not run these commands end to end on a Mac. I ran them on a Linux machine with the CPU build of MLX and a smaller sibling model, Qwen2.5-0.5B-Instruct, to check the files and the error messages this page describes, and none of that run's timings are Mac guidance. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What fusing does</h2>
+        <p>
+          After <a href="/knowledge-university/mlx-lora/">course 7</a> I have the base model, <code>mlx-community/Qwen2.5-1.5B-Instruct-4bit</code>, and the folder <code>swift-tutor-adapters</code>. Every command so far needed both, passed as <code>--model</code> and <code>--adapter-path</code>. <strong>Fusing</strong> is mlx-lm's word for what the <a href="/knowledge-university/adapter-merging/">adapter merging course</a> calls merging. It computes the change the adapter makes to each weight, adds that change into the weight itself and saves the result as one ordinary model folder that no longer needs the adapter.
+        </p>
+        <p>
+          In the mlx-lm source, the change for each layer is the scale times the product of <code>lora_b</code> and <code>lora_a</code>, which is the same arithmetic the LoRA layer did at run time, done once and stored. A fused model gives the same answers as the base model with the adapter loaded, apart from small rounding differences, and it loads and runs like any other model.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/fuse-flow.png"><img src="figures/fuse-flow.png" alt="Flowchart of mlx_lm.fuse: the base model mlx-community/Qwen2.5-1.5B-Instruct-4bit and the folder swift-tutor-adapters with adapters.safetensors and adapter_config.json go into mlx_lm.fuse with --adapter-path swift-tutor-adapters, --save-path swift-tutor-fused and --dequantize, which writes swift-tutor-fused, an ordinary Hugging Face style folder with config.json, model.safetensors and tokenizer files, which mlx_lm.generate can load with --model swift-tutor-fused." width="2488" height="496" style="max-width: 1244px;" loading="lazy" decoding="async"></a>
+          <figcaption>Fusing adds the adapter into the base model's weights and writes one model folder that runs without the adapter.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Why I fuse with --dequantize</h2>
+        <p>
+          My base model is stored in 4 bits, and the adapter's change cannot be added to a 4-bit number directly. The mlx-lm source handles this in two ways. Without <code>--dequantize</code>, each layer is converted back to 16 bits, the change is added, and the result is quantized to 4 bits again. With <code>--dequantize</code>, the result stays in 16 bits and the whole model is saved unquantized, with the <code>quantization</code> entry removed from <code>config.json</code>. <strong>Dequantize</strong> means turning quantized weights back into ordinary 16-bit numbers.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/fused-quant.png"><img src="figures/fused-quant.png" alt="Diagram of the two fusing choices for a 4-bit base plus adapter: fusing with --dequantize writes the fused weights in 16 bits at about 3.09 GB, and mlx_lm.convert with -q and --q-bits 4 then quantizes the fused weights once to about 0.87 GB; fusing without --dequantize keeps the result quantized, which gives a quantized MLX folder that works in MLX and not in llama.cpp." width="1628" height="474" style="max-width: 814px;" loading="lazy" decoding="async"></a>
+          <figcaption>Fusing with --dequantize keeps a full-precision copy of the fine-tuned model, which I can then quantize once for MLX or convert for llama.cpp.</figcaption>
+        </figure>
+        <p>
+          I always fuse with <code>--dequantize</code> for two reasons. A 16-bit folder can go to either destination, MLX or llama.cpp, while a quantized MLX folder only works in MLX. On my Linux test machine, llama.cpp's converter stopped with <code>KeyError: 'U32'</code> when I pointed it at a quantized MLX folder, because MLX packs its 4-bit weights into 32-bit unsigned integers that the converter does not expect. The second reason is that a 16-bit copy lets me choose the final quantization myself, once, from the full-precision fused weights.
+        </p>
+        <p>
+          The sizes in the diagram are estimates from the published files in course 6. The fused 16-bit model has the same shape as the original, so I expect it to be about 3.09 GB, and quantizing it with the same settings as mlx-community should give about 0.87 GB.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 1. Fuse the adapter</h2>
+<pre><code>mlx_lm.fuse \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --adapter-path swift-tutor-adapters \
+  --save-path swift-tutor-fused \
+  --dequantize</code></pre>
+        <p>
+          <code>--model</code> must be the same base model I trained on, because the adapter only makes sense next to the weights it was trained with. <code>--adapter-path</code> names the folder from course 7, and it reads <code>adapters.safetensors</code> from it, so if I want an earlier checkpoint I copy that checkpoint over <code>adapters.safetensors</code> first. <code>--save-path</code> names the output folder, whose default is <code>fused_model</code>. The command prints <code>Loading pretrained model</code> and then <code>Dequantizing model</code> while it works.
+        </p>
+        <p>
+          The output folder holds <code>config.json</code>, <code>model.safetensors</code> and the tokenizer files, the same layout as the original Qwen repository. On my Linux test run with the 0.5B sibling model the fused folder held these files and its <code>config.json</code> had no quantization entry. <code>--upload-repo</code> would also publish the folder to the Hugging Face Hub, which I do not do here.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 2. Check the fused model</h2>
+<pre><code>mlx_lm.generate \
+  --model swift-tutor-fused \
+  --system-prompt "You are a Swift tutor." \
+  --prompt "How do I loop over a dictionary?" \
+  --max-tokens 200</code></pre>
+        <p>
+          There is no <code>--adapter-path</code> this time, because the adapter is inside the weights. The answer should match the one from step 6 of course 7 in style, with a "Short answer:" line, a Swift sample and a "Watch out:" line. With the default temperature of 0.0 the two answers should be close, and small differences can come from rounding, because the adapter run used a 4-bit base and this run uses 16-bit weights. On my Linux test with the tiny adapter, the first eight tokens from the adapter run and from the fused folder were identical. If the style is gone, I check that <code>--model</code> in the fuse command named the same base model as the training run.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 3. Quantize the fused model for MLX</h2>
+<pre><code>mlx_lm.convert \
+  --hf-path swift-tutor-fused \
+  -q --q-bits 4 --q-group-size 64 \
+  --mlx-path swift-tutor-fused-4bit
+
+mlx_lm.generate --model swift-tutor-fused-4bit \
+  --system-prompt "You are a Swift tutor." \
+  --prompt "How do I loop over a dictionary?" --max-tokens 200</code></pre>
+        <p>
+          <code>mlx_lm.convert</code> accepts a local folder in <code>--hf-path</code> as well as a Hub id, and this is the same command course 6 used on the original model. It writes <code>swift-tutor-fused-4bit</code> with 4-bit affine quantization and a group size of 64, the same settings as <code>mlx-community/Qwen2.5-1.5B-Instruct-4bit</code>, and it reports the bits per weight when it finishes. I check the answer again, because quantization can blur a style that was learned from a small amount of data. If the 4-bit answer loses the style and the 16-bit answer keeps it, <code>--q-bits 8</code> is the next thing I try.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 4. Serve the model with mlx_lm.server</h2>
+        <p>
+          A <strong>server</strong> is a program that keeps running and answers requests that arrive over the network. <code>mlx_lm.server</code> loads a model once and answers HTTP requests in a format modelled on OpenAI's chat API, which the <a href="/knowledge-university/local-serving/">local serving course</a> calls an <strong>OpenAI-compatible API</strong>. The mlx-lm server documentation says it is not recommended for production because it only implements basic security checks, and I only use it on my own Mac.
+        </p>
+<pre><code>mlx_lm.server --model swift-tutor-fused-4bit --port 8080</code></pre>
+        <p>
+          By default it listens on host <code>127.0.0.1</code>, which only accepts connections from the same Mac, on <strong>port</strong> 8080. A port is a numbered door on a computer that a server listens on. That is the same default port as llama-server in course 4, so I stop one before starting the other, or pass a different number with <code>--port</code>. Other useful options are <code>--max-tokens</code>, the default answer length of 512 tokens, <code>--temp</code>, the default temperature of 0.0, and <code>--adapter-path</code>, which serves a base model with an unfused adapter.
+        </p>
+        <p>
+          In a second Terminal window I call it with curl.
+        </p>
+<pre><code>curl http://127.0.0.1:8080/v1/models
+
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messages": [
+      {"role": "system", "content": "You are a Swift tutor."},
+      {"role": "user", "content": "How do I loop over a dictionary?"}
+    ],
+    "max_tokens": 200
+  }'</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/server-flow.png"><img src="figures/server-flow.png" alt="Sequence diagram: curl or an app sends GET /v1/models to mlx_lm.server on 127.0.0.1 port 8080 and receives the list of models it can serve; it then sends POST /v1/chat/completions with messages and max_tokens; the server applies the chat template and generates tokens with swift-tutor-fused-4bit in unified memory, and returns JSON with choices[0].message.content." width="1568" height="672" style="max-width: 784px;" loading="lazy" decoding="async"></a>
+          <figcaption>The mlx_lm.server program keeps the model loaded and answers chat completion requests with the same JSON shape that OpenAI's chat API uses.</figcaption>
+        </figure>
+        <p>
+          The first request lists models. The server documentation says it returns the models available locally, and on my Linux test the list held the models in the Hugging Face cache plus the folder the server was started with. The second request is a chat completion, and the answer text is in <code>choices[0].message.content</code> of the JSON response, next to a <code>usage</code> block that counts the prompt and generated tokens. An <strong>endpoint</strong> is one address on a server that does one job, and these two are <code>/v1/models</code> and <code>/v1/chat/completions</code>. mlx-lm 0.32.2 also answers <code>/v1/completions</code> for plain text prompts and <code>/health</code> for a quick check that the server is up.
+        </p>
+        <p>
+          Because the request format matches OpenAI's, the Swift and Python client code from the local serving course works here too after changing the base URL. A request may also name a different <code>model</code> or <code>adapters</code> folder, and the documentation says those paths must be relative to the folder the server was started in.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 5. Make a GGUF file for llama.cpp and Ollama</h2>
+        <p>
+          <code>mlx_lm.fuse</code> has an <code>--export-gguf</code> option, and I would like to use it, but the mlx-lm 0.32.2 source only allows it for models whose type is <code>llama</code>, <code>mixtral</code> or <code>mistral</code>. Qwen2.5's model type is <code>qwen2</code>, so the command fuses and saves the folder and then stops with <code>ValueError: Model type qwen2 not supported for GGUF conversion.</code>, which is exactly what it printed on my Linux test run.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/routes.png"><img src="figures/routes.png" alt="Diagram of the routes from swift-tutor-fused, fused and dequantized: staying in MLX with mlx_lm.convert -q writes swift-tutor-fused-4bit, which mlx_lm.server serves with an OpenAI-style API on port 8080; leaving MLX with llama.cpp&#x27;s convert_hf_to_gguf.py writes swift-tutor-bf16.gguf, which llama-quantize, llama-server and Ollama use as in courses 3 and 4; a dotted route marks mlx_lm.fuse --export-gguf as refusing qwen2 models in mlx-lm 0.32.2, so it is not available for this model." width="1768" height="720" style="max-width: 884px;" loading="lazy" decoding="async"></a>
+          <figcaption>The dequantized fused folder can stay in MLX or go through llama.cpp's converter, and mlx-lm's own GGUF export does not accept Qwen2 models.</figcaption>
+        </figure>
+        <p>
+          The route that works is llama.cpp's own converter. The dequantized fused folder has the same layout as a Hugging Face model, so it takes the place of the <code>swift-tutor-merged</code> folder in the <a href="/knowledge-university/gguf/">GGUF course</a>, and every step from that course applies with the folder name changed.
+        </p>
+<pre><code>python convert_hf_to_gguf.py ../swift-tutor-fused \
+  --outfile ../swift-tutor-bf16.gguf --outtype bf16
+
+./build/bin/llama-quantize ../swift-tutor-bf16.gguf ../swift-tutor-Q4_K_M.gguf Q4_K_M</code></pre>
+        <p>
+          These commands run inside the llama.cpp folder from the GGUF course, with that course's Python environment, which is a separate one from the MLX environment. On my Linux test machine, <code>convert_hf_to_gguf.py</code> from llama.cpp v1.2.0 converted the dequantized fused folder of the 0.5B sibling model into a bf16 GGUF file without errors, which is the step I most wanted to confirm. I did not run <code>llama-quantize</code>, llama-server or Ollama on that file.
+        </p>
+        <p>
+          From here the <a href="/knowledge-university/local-serving/">local serving course</a> serves <code>swift-tutor-Q4_K_M.gguf</code> with llama-server or Ollama, and the <a href="/knowledge-university/evaluation/">evaluation course</a> compares it with a GGUF of the original model. The MLX fine-tune and the CUDA fine-tune end in the same kind of file, so the rest of Knowledge University does not care which path made it.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Which route I use when</h2>
+        <p>
+          When the model is only for me and my own scripts on the Mac, I stay in MLX and use <code>mlx_lm.server</code>, because it needs no extra tools and serves the folder that <code>mlx_lm.convert</code> wrote. When I want Ollama, an app that reads GGUF files, or the llama.cpp tools from the evaluation course, I take the GGUF route. I keep the dequantized <code>swift-tutor-fused</code> folder either way, because both routes start from it and it is the full-precision copy of my fine-tune.
+        </p>
+        <p>
+          The evaluation course measures GGUF files with llama.cpp. For a quick check that stays in MLX, the <code>mlx_lm.lora --test</code> command from course 7 measures the test loss, and mlx-lm also installs <code>mlx_lm.evaluate</code>, which runs lm-evaluation-harness tasks on an MLX model after installing the <code>evaluate</code> extra with <code>pip install "mlx-lm[evaluate]==0.32.2"</code>. I have not run <code>mlx_lm.evaluate</code>, so I treat the GGUF measurements in the evaluation course as the reference.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Memory and hardware guidance</h2>
+        <p>
+          Fusing with <code>--dequantize</code> holds the 16-bit model in memory, about 3.1 GB of weights for the Swift tutor, and writes a file of about the same size, so I make sure the Mac has that much free memory and disk. Serving the 4-bit fused model needs about 0.9 GB for weights plus the KV cache for each conversation, which stays small for short Swift answers. The server handles several requests at once by default, with <code>--decode-concurrency</code> set to 32 and <code>--prompt-concurrency</code> set to 8 in mlx-lm 0.32.2, and each request in flight adds its own KV cache. These figures are estimates from the file sizes, and I have no Mac measurements to show.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>What I ran and what I did not</h2>
+        <p>
+          On the Linux test machine, with the CPU build of mlx 0.32.5 and mlx-lm 0.32.2, I used the tiny adapter from my course 7 test run on <code>mlx-community/Qwen2.5-0.5B-Instruct-4bit</code>. I ran <code>mlx_lm.fuse</code> with <code>--dequantize</code>, ran it again with <code>--export-gguf</code> to see the qwen2 error, ran <code>mlx_lm.generate</code> on the fused folder, ran <code>mlx_lm.convert -q</code> on it, started <code>mlx_lm.server</code> and called <code>/v1/models</code> and <code>/v1/chat/completions</code> with curl, and converted the fused folder to GGUF with llama.cpp v1.2.0. I also confirmed that llama.cpp's converter rejects a quantized MLX folder. I did not run any of this on a Mac or with the 1.5B model, I did not run llama-quantize, llama-server, Ollama or <code>mlx_lm.evaluate</code> on the results, and the CPU timings are not shown because they say nothing about a Mac.
+        </p>
+      </div>
+    </section>
+    <section id="s11" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can explain what fusing does and why the fused model no longer needs <code>--adapter-path</code>.</li>
+          <li>I can say why I fuse with <code>--dequantize</code> and what happens without it.</li>
+          <li>I have a <code>swift-tutor-fused</code> folder and a <code>swift-tutor-fused-4bit</code> folder that both answer in the house style.</li>
+          <li>I can start <code>mlx_lm.server</code> and get an answer from <code>/v1/chat/completions</code> with curl.</li>
+          <li>I can explain why <code>--export-gguf</code> fails for Qwen2.5 and how llama.cpp's converter takes its place.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md">mlx-lm LoRA documentation</a>, which covers fusing, the <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md">mlx-lm server documentation</a>, the <a href="https://github.com/ml-explore/mlx-lm">mlx-lm repository</a> and the <a href="https://github.com/ggml-org/llama.cpp">llama.cpp repository</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          This is the last course on the Mac-native path. The fused folder now joins the shared courses, starting with GGUF conversion and quantization.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/gguf/">Next: GGUF conversion and quantization</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

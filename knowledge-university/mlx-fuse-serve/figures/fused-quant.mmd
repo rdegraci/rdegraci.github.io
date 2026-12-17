@@ -1,0 +1,6 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  Q4B["4-bit base<br/>plus adapter"] --> DQ["fuse with --dequantize<br/>the fused weights are written in 16 bits<br/>about 3.09 GB"]
+  DQ --> RQ["mlx_lm.convert -q --q-bits 4<br/>quantize the fused weights once<br/>about 0.87 GB"]
+  Q4B -. "fuse without --dequantize<br/>keeps the result quantized" .-> KQ["a quantized MLX folder<br/>fine for MLX, not for llama.cpp"]
