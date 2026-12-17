@@ -1,0 +1,10 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  L["layer l"] --> D["dist = distance from l<br/>to max_weight_position"]
+  D --> Q{"dist above<br/>min_weight_distance"}
+  Q -- "yes" --> SKIP["layer skipped, no change"]
+  Q -- "no" --> W["w = max_weight plus<br/>dist / min_weight_distance<br/>times min_weight minus max_weight"]
+  W --> Z{"w equals 0"}
+  Z -- "yes" --> SKIP
+  Z -- "no" --> E["remove w times the direction from what<br/>attn.o_proj and or mlp.down_proj write<br/>a rank-1 low-rank piece per matrix"]
