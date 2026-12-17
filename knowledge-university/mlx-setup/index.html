@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MLX on Apple Silicon | Knowledge University | Rodney Degracia</title>
+  <meta name="description" content="This course shows step by step how to install Apple&#x27;s MLX and mlx-lm on an Apple Silicon Mac, run Qwen2.5-1.5B-Instruct, and convert and quantize a model yourself, for an engineer who is new to AI.">
+  <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/mlx-setup/">
+  <meta property="og:title" content="MLX on Apple Silicon | Knowledge University | Rodney Degracia">
+  <meta property="og:description" content="This course shows step by step how to install Apple&#x27;s MLX and mlx-lm on an Apple Silicon Mac, run Qwen2.5-1.5B-Instruct, and convert and quantize a model yourself, for an engineer who is new to AI.">
+  <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/mlx-setup/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MLX on Apple Silicon | Knowledge University | Rodney Degracia">
+  <meta name="twitter:description" content="This course shows step by step how to install Apple&#x27;s MLX and mlx-lm on an Apple Silicon Mac, run Qwen2.5-1.5B-Instruct, and convert and quantize a model yourself, for an engineer who is new to AI.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>MLX on Apple Silicon</h1>
+        <p class="lede">Before I fine-tune anything on the Mac, I want the Mac to download a model, answer a Swift question with it and shrink it, all with Apple's own machine learning framework.</p>
+        <p class="meta">
+          MLX on Apple Silicon is course 6 of 8 in <a href="/knowledge-university/">Knowledge University</a>, and it opens the Mac-native path of courses 6, 7 and 8. The commands match mlx 0.32.5 and mlx-lm 0.32.2, which were the current releases in December 2026, and I checked every flag against the argument parsers in the mlx-lm source at that release. I have not run these commands end to end on a Mac. On a Linux machine with the CPU build of MLX I ran the Linux equivalent of the install, which uses the <code>mlx[cpu]</code> package, then the version check, the lazy evaluation snippet, <code>mlx_lm.generate</code> and <code>mlx_lm.convert</code>, using the smaller Qwen2.5-0.5B-Instruct for the two model commands. That build is far slower and says nothing about Mac speed, so every speed and memory figure on this page comes from the documentation or from arithmetic. The <a href="/knowledge-university/#glossary">glossary</a> defines every term, and this page also defines each term where it first appears.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What MLX is</h2>
+        <p>
+          <strong>MLX</strong> is an array framework for machine learning on Apple Silicon, written and maintained by Apple's machine learning research team. An <strong>array</strong> is a block of numbers with a shape, such as a list of 1,536 numbers or a table of 1,536 by 8,960 numbers, and every model is built out of arrays and the arithmetic between them. MLX plays the same role on the Mac that PyTorch plays in course 1. It has a Python interface that looks a lot like NumPy, and it runs its arithmetic on the Mac's GPU through <strong>Metal</strong>, Apple's framework for running work on the GPU.
+        </p>
+        <p>
+          <strong>mlx-lm</strong> is a separate Python package from the same team, built on MLX, that knows how to load and run large language models. A <strong>large language model</strong>, or LLM, is a model trained on a large amount of text to predict the next small piece of text, called a <strong>token</strong>. mlx-lm installs a set of command-line programs whose names all start with <code>mlx_lm.</code>, and the three Mac-native courses use six of them: <code>mlx_lm.generate</code>, <code>mlx_lm.chat</code>, <code>mlx_lm.convert</code>, <code>mlx_lm.lora</code>, <code>mlx_lm.fuse</code> and <code>mlx_lm.server</code>.
+        </p>
+        <p>
+          The models themselves come from the <strong>Hugging Face Hub</strong>, the website that hosts models under ids such as <code>Qwen/Qwen2.5-1.5B-Instruct</code>. mlx-lm can load the original Qwen repository directly, and it can also load ready-made MLX copies from <strong>mlx-community</strong>, an organization on the Hub where people publish models that are already converted and often already shrunk for MLX. As a Swift engineer I think of MLX as the framework, mlx-lm as an app built on it, and mlx-community as a package registry of ready-to-use models.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Why unified memory matters</h2>
+        <p>
+          On a typical PC with a separate graphics card, the CPU has its own RAM and the GPU has its own smaller memory. A model has to be copied into the GPU's memory before the GPU can run it, and if the model does not fit there, it either runs slowly on the CPU or does not run at all.
+        </p>
+        <p>
+          An Apple Silicon Mac has one pool of <strong>unified memory</strong> that the CPU and the GPU share. The MLX documentation explains that MLX arrays live in this shared memory, so an operation can run on the CPU or the GPU without moving the array first. In practice this means the question I ask is how much of my Mac's total memory a model needs, rather than how much a graphics card has.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/unified-memory.png"><img src="figures/unified-memory.png" alt="Diagram comparing two machines: on a PC with a separate graphics card the CPU uses system RAM and the model must be copied across the PCIe bus into GPU memory, often 8 to 24 GB, before the GPU can use it; on an Apple Silicon Mac the CPU cores and GPU cores both connect to one pool of unified memory, such as 16, 32 or 64 GB, where an MLX array lives once and either processor can use it without a copy." width="2440" height="896" style="max-width: 1220px;" loading="lazy" decoding="async"></a>
+          <figcaption>On an Apple Silicon Mac the CPU and the GPU read the same memory, so a model loaded once is available to both processors.</figcaption>
+        </figure>
+        <p>
+          Unified memory is still shared with macOS and every open app. macOS also limits how much memory the GPU may keep locked in place for its own use, and that locked memory is called <strong>wired memory</strong>. The mlx-lm README says that when a model is large compared with the machine's memory, mlx-lm tries to wire the memory the model occupies so it stays fast, and that this needs macOS 15 or newer. The last part of this page shows what to do when mlx-lm warns that a model is close to that limit.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>How much memory the Swift tutor model needs</h2>
+        <p>
+          A model's weights take roughly the number of parameters times the bytes per parameter. A <strong>parameter</strong> is one stored number that the model learned, and Qwen2.5-1.5B-Instruct has 1,543,714,304 of them. In <strong>bfloat16</strong>, a 16-bit number format, each parameter takes 2 bytes. <strong>Quantization</strong> stores each parameter in fewer bits, which makes the model smaller at some cost in accuracy.
+        </p>
+        <p>
+          I checked the real file sizes of three copies of the model on the Hub. The original <code>Qwen/Qwen2.5-1.5B-Instruct</code> stores its weights in one 3.09 GB file in bfloat16, and <code>mlx-community/Qwen2.5-1.5B-Instruct-bf16</code> is the same size. <code>mlx-community/Qwen2.5-1.5B-Instruct-8bit</code> is 1.64 GB, and <code>mlx-community/Qwen2.5-1.5B-Instruct-4bit</code> is 0.87 GB.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/model-sizes.png"><img src="figures/model-sizes.png" alt="Diagram showing the 1,543,714,304 parameters of Qwen2.5-1.5B-Instruct published three ways by mlx-community: the bf16 copy at 16 bits per weight with a 3.09 GB model.safetensors file, the 8bit copy at 8 bits per weight plus scales and biases at 1.64 GB, and the 4bit copy at 4 bits per weight plus scales and biases at 0.87 GB, with a note that running also needs room for the KV cache, the activations and macOS itself." width="1944" height="912" style="max-width: 972px;" loading="lazy" decoding="async"></a>
+          <figcaption>The file sizes come from the model.safetensors files on the Hugging Face Hub, and running a model needs more memory than its file.</figcaption>
+        </figure>
+        <p>
+          Running a model needs more than the file. While it generates, the model keeps the <strong>KV cache</strong>, which stores intermediate results for every token so far so it does not recompute them, and it needs working memory for the <strong>activations</strong>, the intermediate numbers each layer produces. For a 1.5B model with short Swift answers both stay small, so any Apple Silicon Mac with 8 GB of memory or more should run the 4-bit copy comfortably and the bfloat16 copy with room to spare on 16 GB. That is my estimate from the file sizes, and I have not measured it on a Mac.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Lazy evaluation</h2>
+        <p>
+          MLX does not compute a result the moment you write the line that asks for it. It records the operation and computes it only when the value is needed, for example when you print it or when you call <code>mx.eval</code>. This is called <strong>lazy evaluation</strong>, and the MLX documentation lists it among the framework's main design choices. Its page on lazy evaluation explains that recording the computation first lets MLX transform the whole computation before running it, and lets it avoid computing results that are never used.
+        </p>
+<pre><code>import mlx.core as mx
+
+a = mx.array([1.0, 2.0, 3.0])
+b = a * 2        # recorded, not computed yet
+mx.eval(b)       # computed here
+print(b)         # array([2, 4, 6], dtype=float32)</code></pre>
+        <p>
+          I ran this snippet with mlx 0.32.5 and the printed line is what MLX showed. For these courses the practical effect is small, because the mlx-lm commands call <code>mx.eval</code> for me, but it explains two things I would otherwise find confusing. A line that builds a huge computation can return instantly, and an error or a memory spike can appear later, at the line that finally needs the value.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 1. Check the Mac</h2>
+        <p>
+          The MLX installation guide for version 0.32.5 lists three requirements: an Apple Silicon chip, a native Python of version 3.10 or newer, and macOS 14.0 or newer. The mlx-lm 0.32.2 package raises the Python requirement to 3.11 or newer. I check all three in Terminal.
+        </p>
+<pre><code>sw_vers -productVersion
+python3 --version
+python3 -c "import platform; print(platform.processor())"</code></pre>
+        <p>
+          The first line prints the macOS version, which must be 14.0 or higher, and 15 or higher if I want the memory wiring described above. The second prints the Python version, which must be 3.11 or higher. If it is older, I install a current Python from <a href="https://www.python.org/downloads/macos/">python.org</a> or with Homebrew and use that one. The third line must print <code>arm</code>. The MLX installation guide says that if it prints <code>i386</code> on an M-series Mac, the Python is not a native one, which usually means an Intel build of Python that runs through Rosetta, Apple's translation layer for Intel apps, and the fix is to switch to a native Python.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 2. Install mlx and mlx-lm</h2>
+        <p>
+          I install the packages into a <strong>virtual environment</strong>, which is a folder with its own Python packages, so these versions do not clash with anything else on the Mac. I pin both versions so the commands on these pages keep matching what I install.
+        </p>
+<pre><code>python3 -m venv ~/mlx-env
+source ~/mlx-env/bin/activate
+pip install "mlx==0.32.5" "mlx-lm[train]==0.32.2"
+
+python -c "import mlx.core as mx; print(mx.__version__, mx.default_device())"</code></pre>
+        <p>
+          The <code>[train]</code> part is an <strong>extra</strong>, a named set of optional dependencies. For mlx-lm 0.32.2 it adds the <code>datasets</code> and <code>tqdm</code> packages, which training in course 7 needs. The last line should print <code>0.32.5 Device(gpu, 0)</code> on a Mac, which says MLX found the GPU and will use it by default. On my Linux test machine it printed <code>0.32.5 Device(cpu, 0)</code>, because that build has no GPU support.
+        </p>
+        <p>
+          Every new Terminal window needs <code>source ~/mlx-env/bin/activate</code> again before the <code>mlx_lm</code> commands are available. The prompt shows <code>(mlx-env)</code> at the start when the environment is active.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 3. Ask the model a Swift question</h2>
+        <p>
+          <code>mlx_lm.generate</code> loads a model, sends it one prompt and prints the answer. A <strong>prompt</strong> is the text the model receives, and the <strong>system prompt</strong> is an instruction placed before the conversation that sets how the model should behave. I use the same system prompt as the training data in course 1.
+        </p>
+<pre><code>mlx_lm.generate \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --system-prompt "You are a Swift tutor." \
+  --prompt "How do I loop over a dictionary?" \
+  --max-tokens 200</code></pre>
+        <p>
+          The first run downloads the model from the Hub into the Hugging Face cache, which lives in <code>~/.cache/huggingface/hub</code> unless the <code>HF_HOME</code> environment variable points somewhere else. Later runs load it from the cache. <code>--max-tokens</code> caps how many tokens the model may write, and its default of 100 is too short for an answer with a code sample. mlx-lm applies the model's <strong>chat template</strong>, the model-specific way of marking who said what, so the system prompt and the question reach the model in the format it was trained on.
+        </p>
+        <p>
+          The output has the answer between two lines of equals signs, followed by three lines of statistics. This is the shape of the output, with the numbers replaced by placeholders because I have no Mac measurements to show.
+        </p>
+<pre><code>==========
+(the model's answer)
+==========
+Prompt: N tokens, N tokens-per-sec
+Generation: N tokens, N tokens-per-sec
+Peak memory: N GB</code></pre>
+        <p>
+          The prompt line measures how fast the model read the input, and the generation line measures how fast it wrote the answer. <strong>Peak memory</strong> is the most memory MLX used during the run, and it is the number I compare with my Mac's total memory. The original model has not been fine-tuned yet, so I expect a correct but chatty answer without the "Short answer:" and "Watch out:" lines. Keeping this answer gives me a before picture for course 7.
+        </p>
+        <p>
+          A few other <code>mlx_lm.generate</code> options matter later. <code>--temp</code> sets the <strong>temperature</strong>, which controls randomness, and its default of 0.0 makes the model pick its most likely token every time, so the same prompt gives the same answer. <code>--adapter-path</code> loads a LoRA adapter on top of the model, which is how course 7 tests its training.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 4. Hold a conversation with mlx_lm.chat</h2>
+<pre><code>mlx_lm.chat \
+  --model mlx-community/Qwen2.5-1.5B-Instruct-4bit \
+  --system-prompt "You are a Swift tutor." \
+  --max-tokens 400</code></pre>
+        <p>
+          <code>mlx_lm.chat</code> keeps the model loaded and remembers the conversation, so I can ask a follow-up question without reloading. The chat screen in mlx-lm 0.32.2 lists three commands: <code>q</code> exits, <code>r</code> resets the conversation and <code>h</code> shows help. I use it to try several questions quickly. For scripted checks I go back to <code>mlx_lm.generate</code>, because one command per prompt is easier to repeat.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>How MLX quantization works</h2>
+        <p>
+          MLX's default quantization is called <strong>affine quantization</strong>. It splits each row of a weight matrix into groups of consecutive numbers, 64 by default, and that number is the <strong>group size</strong>. For each group it stores a <strong>scale</strong> and a <strong>bias</strong>, and for each weight it stores a small whole number, from 0 to 15 at 4 bits. When the model runs, each weight is rebuilt as roughly the scale times the stored whole number plus the bias.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/affine-groups.png"><img src="figures/affine-groups.png" alt="Diagram of MLX affine quantization: one row of a weight matrix with 1,536 bfloat16 numbers is split into groups of 64, which gives 24 groups; for each group MLX stores one scale and one bias in 16 bits each, and for each number it stores a 4-bit integer from 0 to 15; when the model runs, each weight is about the scale times the integer plus the bias." width="2308" height="448" style="max-width: 1154px;" loading="lazy" decoding="async"></a>
+          <figcaption>Affine quantization stores a small integer for every weight and one scale and one bias for every group of 64 weights.</figcaption>
+        </figure>
+        <p>
+          The scales and biases are why a 4-bit model is a little larger than 4 bits per weight. With 16-bit scales and biases, each group of 64 weights carries 32 extra bits, which adds half a bit per weight and gives 4.5 bits per weight. When I quantized the smaller Qwen2.5-0.5B-Instruct on my Linux test machine, <code>mlx_lm.convert</code> reported 4.502 bits per weight, which matches that arithmetic. A smaller group size keeps more detail and costs more bits, and <code>--q-group-size 32</code> at 4 bits would come to 5 bits per weight by the same arithmetic.
+        </p>
+        <p>
+          mlx-lm 0.32.2 also offers other formats through <code>--q-mode</code>, namely <code>mxfp4</code>, <code>nvfp4</code> and <code>mxfp8</code>, which are small floating-point formats with their own fixed group sizes. The mlx-community copies of Qwen2.5-1.5B-Instruct that I checked use the default affine mode, with a group size of 64 and 4 or 8 bits, so I stay with affine in these courses.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>Step 5. Convert and quantize a model myself</h2>
+        <p>
+          Downloading an mlx-community copy is the quickest route, but I want to know how to make one, because course 8 quantizes my own fine-tuned model the same way. <code>mlx_lm.convert</code> reads a Hugging Face model and writes an MLX model folder, and with <code>-q</code> it quantizes the weights on the way.
+        </p>
+<pre><code>mlx_lm.convert \
+  --hf-path Qwen/Qwen2.5-1.5B-Instruct \
+  -q --q-bits 4 --q-group-size 64 \
+  --mlx-path qwen2.5-1.5b-instruct-4bit
+
+mlx_lm.generate --model qwen2.5-1.5b-instruct-4bit \
+  --system-prompt "You are a Swift tutor." \
+  --prompt "How do I loop over a dictionary?" --max-tokens 200</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/convert-flow.png"><img src="figures/convert-flow.png" alt="Flowchart of mlx_lm.convert: Qwen/Qwen2.5-1.5B-Instruct on the Hugging Face Hub in bfloat16 goes through mlx_lm.convert with -q, --q-bits 4 and --q-group-size 64 into a local folder named qwen2.5-1.5b-instruct-4bit holding config.json with a quantization entry, model.safetensors and the tokenizer files, which mlx_lm.generate can load; a dotted path shows that downloading mlx-community/Qwen2.5-1.5B-Instruct-4bit gives the same kind of result without converting." width="2520" height="640" style="max-width: 1260px;" loading="lazy" decoding="async"></a>
+          <figcaption>Converting with mlx_lm.convert produces the same kind of folder that mlx-community publishes, so either one can be passed to --model.</figcaption>
+        </figure>
+        <p>
+          <code>--hf-path</code> names the source model, and <code>--model</code> is accepted as another name for the same option. <code>--q-bits 4</code> and <code>--q-group-size 64</code> are the defaults, and I write them out so the command documents itself. <code>--mlx-path</code> names the output folder, and <code>mlx_lm.convert</code> stops with an error if that folder already exists, so I delete or rename an old one before converting again. Without <code>-q</code> the command keeps the weights in their original 16-bit format, and <code>--dtype</code> can choose <code>float16</code>, <code>bfloat16</code> or <code>float32</code> instead.
+        </p>
+        <p>
+          The output folder holds <code>config.json</code>, which now contains a <code>quantization</code> entry with the group size, bits and mode, plus <code>model.safetensors</code> and the tokenizer files. <strong>safetensors</strong> is the file format Hugging Face uses for weights. When I ran this conversion on Qwen2.5-0.5B-Instruct on my Linux test machine, the config held <code>{"group_size": 64, "bits": 4, "mode": "affine"}</code>, and the whole run took about 20 seconds including the download of the 0.5B model. The mlx-community names follow a simple pattern, the original model name plus <code>-4bit</code>, <code>-8bit</code> or <code>-bf16</code>, and <code>--upload-repo</code> would publish my folder to the Hub under a name I choose. I do not upload anything in these courses.
+        </p>
+      </div>
+    </section>
+    <section id="s11" class="section">
+      <div class="container">
+        <h2>MLX models and GGUF files</h2>
+        <p>
+          The <a href="/knowledge-university/gguf/">GGUF course</a> packages a model as a single <strong>GGUF</strong> file for llama.cpp and Ollama, and quantizes it with names such as Q4_K_M. An MLX model is a folder rather than one file, and its 4-bit weights use MLX's own affine layout, which llama.cpp does not read. The two formats solve the same problem for different programs, so I choose by the program that will run the model. MLX folders run in mlx-lm and in apps built on MLX, and GGUF files run in llama.cpp, Ollama and the apps built on them.
+        </p>
+        <p>
+          The mlx-lm 0.32.2 source has a <code>--quant-predicate</code> option for <code>mlx_lm.convert</code> whose comment says it implements mixed quantization similar to llama.cpp's Q4_K_M, keeping some layers at more bits than others. I mention it so the name is familiar, and I do not use it in these courses because I have not checked its quality on this model. Course 8 shows how to go from an MLX fine-tune to a GGUF file when I want Ollama.
+        </p>
+      </div>
+    </section>
+    <section id="s12" class="section">
+      <div class="container">
+        <h2>Memory and hardware guidance</h2>
+        <p>
+          A 1.5B model is small for Apple Silicon. By my estimate from the file sizes, every M-series Mac can run the 4-bit copy, and the bfloat16 copy needs about 3.1 GB for its weights plus working memory. Training in course 7 needs noticeably more than running, because it keeps gradients and optimizer state for the adapter and activations for every example in a batch. Course 7 shows which settings reduce that.
+        </p>
+        <p>
+          When a model is close to the memory macOS lets the GPU use, mlx-lm prints a warning that starts with <code>[WARNING] Generating with a model that requires</code>. The mlx-lm README says that if the model fits in RAM, raising the wired memory limit can speed it up, with a command such as this one, where the number is in megabytes and should be larger than the model and smaller than the Mac's memory.
+        </p>
+<pre><code>sudo sysctl iogpu.wired_limit_mb=12000</code></pre>
+        <p>
+          The 12000 in that line is an illustrative value for a Mac with 16 GB, and I would only need it for much larger models than the Swift tutor. The setting resets when the Mac restarts. I watch the Memory Pressure graph in Activity Monitor while a model runs, because a yellow or red graph means macOS is compressing memory or swapping to disk, and either one makes generation and training much slower.
+        </p>
+      </div>
+    </section>
+    <section id="s13" class="section">
+      <div class="container">
+        <h2>Check yourself</h2>
+        <ul>
+          <li>I can explain what unified memory changes about which models fit on my Mac.</li>
+          <li>I can say what MLX, mlx-lm and mlx-community each are.</li>
+          <li>I have a virtual environment where <code>mx.default_device()</code> reports the GPU.</li>
+          <li>I have the base model's answer to "How do I loop over a dictionary" saved as a before picture.</li>
+          <li>I can convert and quantize a model with <code>mlx_lm.convert</code> and explain why a 4-bit MLX model uses about 4.5 bits per weight.</li>
+        </ul>
+        <p>
+          The official sources for this course are the <a href="https://ml-explore.github.io/mlx/build/html/index.html">MLX documentation</a>, the <a href="https://ml-explore.github.io/mlx/build/html/install.html">MLX installation guide</a>, the <a href="https://github.com/ml-explore/mlx">MLX repository</a>, the <a href="https://github.com/ml-explore/mlx-lm">mlx-lm repository</a> and the <a href="https://huggingface.co/mlx-community">mlx-community organization on Hugging Face</a>.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next course is LoRA and QLoRA fine-tuning with mlx-lm, which trains the Swift tutor style into this model on the Mac.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/knowledge-university/">Contents</a>
+          <a class="btn btn-accent" href="/knowledge-university/#glossary">Glossary</a>
+          <a class="btn btn-accent" href="/knowledge-university/mlx-lora/">Next: LoRA and QLoRA with mlx-lm</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

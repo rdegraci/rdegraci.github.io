@@ -1,0 +1,10 @@
+%% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  P["Qwen2.5-1.5B-Instruct<br/>1,543,714,304 parameters"]
+  P --> BF["mlx-community/Qwen2.5-1.5B-Instruct-bf16<br/>16 bits per weight<br/>model.safetensors is 3.09 GB"]
+  P --> Q8["mlx-community/Qwen2.5-1.5B-Instruct-8bit<br/>8 bits per weight plus scales and biases<br/>model.safetensors is 1.64 GB"]
+  P --> Q4["mlx-community/Qwen2.5-1.5B-Instruct-4bit<br/>4 bits per weight plus scales and biases<br/>model.safetensors is 0.87 GB"]
+  BF --> R["Running also needs room for the KV cache,<br/>the activations and macOS itself,<br/>so I leave several GB free beyond the file size"]
+  Q8 --> R
+  Q4 --> R
