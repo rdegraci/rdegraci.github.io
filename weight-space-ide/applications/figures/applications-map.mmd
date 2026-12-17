@@ -1,0 +1,12 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  M["one open-weights model<br/>open in a workspace"]
+  M --> A1["Abliteration<br/>Directions tab: Measure, Layers,<br/>Edit, Search, Compare, Output"]
+  M --> A2["Steering at run time<br/>Run tab steering panel<br/>and the Probe tab"]
+  M --> A3["Neuron edits<br/>Atlas tab, saved selections<br/>and the inspector"]
+  M --> A4["Evaluating a fine-tune<br/>Directions tab, Compare view<br/>with a checkpoint or adapter on disk"]
+  A1 --> P["patches over the base<br/>scaled, switched off or deleted"]
+  A3 --> P
+  A2 --> N["no weight changes<br/>and no patch recorded"]
+  A4 --> S["scores for the base and the<br/>modified model, nothing written"]
