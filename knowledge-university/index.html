@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Knowledge University | Rodney Degracia</title>
-  <meta name="description" content="Knowledge University is a set of five step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving and evaluation, written for an engineer who is new to AI and LLMs.">
+  <meta name="description" content="Knowledge University is a set of eight step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving, evaluation and Mac-native fine-tuning with MLX, written for an engineer who is new to AI and LLMs.">
   <link rel="canonical" href="https://rodneydegracia.com/knowledge-university/">
   <meta property="og:title" content="Knowledge University | Rodney Degracia">
-  <meta property="og:description" content="Knowledge University is a set of five step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving and evaluation, written for an engineer who is new to AI and LLMs.">
+  <meta property="og:description" content="Knowledge University is a set of eight step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving, evaluation and Mac-native fine-tuning with MLX, written for an engineer who is new to AI and LLMs.">
   <meta property="og:url" content="https://rodneydegracia.com/knowledge-university/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Rodney Degracia">
@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Knowledge University | Rodney Degracia">
-  <meta name="twitter:description" content="Knowledge University is a set of five step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving and evaluation, written for an engineer who is new to AI and LLMs.">
+  <meta name="twitter:description" content="Knowledge University is a set of eight step-by-step training courses on QLoRA fine-tuning, adapter merging, GGUF conversion, local serving, evaluation and Mac-native fine-tuning with MLX, written for an engineer who is new to AI and LLMs.">
   <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -331,7 +331,7 @@
     <section class="hero">
       <div class="container">
         <h1>Knowledge University</h1>
-        <p class="lede">These are the five courses I use to study how to fine-tune a small language model, package it, run it on my Mac and check that it got better.</p>
+        <p class="lede">These are the eight courses I use to study how to fine-tune a small language model, package it, run it on my Mac and check that it got better.</p>
         <p class="meta">
           I wrote these courses for myself as a senior iOS engineer who knows Swift well and knows very little about AI. Every course defines its terms the first time it uses them, and the <a href="#glossary">glossary</a> at the bottom of this page collects every definition in one place. The commands and library calls were checked against the official documentation and source code of each tool in December 2026.
         </p>
@@ -339,9 +339,9 @@
     </section>
     <section id="courses" class="section">
       <div class="container">
-        <h2>The five courses</h2>
+        <h2>The eight courses</h2>
         <p>
-          Each course is a single page with diagrams, explanations and numbered hands-on steps. The courses share one small worked example, so the file that one course produces is the file that the next course starts from.
+          Each course is a single page with diagrams, explanations and numbered hands-on steps. The courses share one small worked example, so the file that one course produces is the file that the next course starts from. Courses 1 to 5 train on a CUDA GPU and do everything after training on the Mac. Courses 6 to 8 are a Mac-native path that trains on the Mac with Apple's MLX framework and then joins the shared courses.
         </p>
         <ol>
           <li><a href="/knowledge-university/qlora/">QLoRA fine-tuning</a> teaches a small model new behaviour by training a tiny add-on, called an adapter, on top of a model that is stored in 4 bits.</li>
@@ -349,6 +349,9 @@
           <li><a href="/knowledge-university/gguf/">GGUF conversion and quantization</a> turns that model into a single file that llama.cpp and Ollama can load, and shrinks it.</li>
           <li><a href="/knowledge-university/local-serving/">Local serving</a> runs the model on the Mac behind a web address that apps and scripts can call.</li>
           <li><a href="/knowledge-university/evaluation/">Evaluation</a> measures whether the fine-tuned model is better than the original one, using numbers and side-by-side answers.</li>
+          <li><a href="/knowledge-university/mlx-setup/">MLX on Apple Silicon</a> installs Apple's MLX and mlx-lm, runs the model on the Mac's GPU and shows how MLX shrinks a model to 4 bits.</li>
+          <li><a href="/knowledge-university/mlx-lora/">LoRA and QLoRA fine-tuning with mlx-lm</a> trains the same adapter as course 1 on the Mac with <code>mlx_lm.lora</code>.</li>
+          <li><a href="/knowledge-university/mlx-fuse-serve/">Fusing, converting and serving with mlx-lm</a> folds that adapter into the model, serves it with <code>mlx_lm.server</code> and converts it to GGUF for the shared courses.</li>
         </ol>
       </div>
     </section>
@@ -356,11 +359,17 @@
       <div class="container">
         <h2>Suggested study order</h2>
         <p>
-          I study the courses in the order listed above, which is QLoRA, then adapter merging, then GGUF, then local serving, then evaluation. That order follows the path of the files, because each course consumes exactly what the previous course produced, and the last course compares the finished model against the model I started with.
+          The order follows the path of the files, because each course consumes exactly what the previous course produced, and the evaluation course compares the finished model against the model I started with. There are two ways to reach the shared courses, and I pick one path for training rather than doing both.
+        </p>
+        <p>
+          On the CUDA path I study QLoRA, then adapter merging, then GGUF, then local serving, then evaluation. I take this path when I have a rented CUDA GPU, because the transformers, PEFT and bitsandbytes recipe in course 1 is the one most tutorials and model cards assume.
+        </p>
+        <p>
+          On the Mac-native path I study MLX on Apple Silicon, then LoRA and QLoRA with mlx-lm, then fusing, converting and serving, and then continue with GGUF, local serving and evaluation. I take this path when I want to train on the Mac I already own. Course 6 comes first because it installs the tools and gives me a before answer to compare with, and course 8 hands a folder to the GGUF course that plays the same part as the merged folder from course 2. I still read the first sections of course 1 on this path, because they explain models, tokens, loss and LoRA from the beginning, and course 7 builds on them.
         </p>
         <figure class="lesson-figure">
-          <a href="figures/overview.png"><img src="figures/overview.png" alt="Flowchart of the whole Knowledge University pipeline: example conversations go into QLoRA training on a CUDA GPU, which produces a LoRA adapter folder; adapter merging produces a full Hugging Face model folder; GGUF conversion and llama-quantize produce Q4_K_M and Q8_0 files; llama-server on port 8080 and Ollama on port 11434 serve them; and the evaluation course checks the result with a held-out test set, llama-perplexity, lm_eval and side-by-side prompts." width="1864" height="2110" style="max-width: 932px;" loading="lazy" decoding="async"></a>
-          <figcaption>The five courses form one pipeline in which training happens on a CUDA GPU and every later step runs on an Apple Silicon Mac.</figcaption>
+          <a href="figures/overview.png"><img src="figures/overview.png" alt="Flowchart of the whole Knowledge University pipeline: the example conversations in data/train.jsonl, data/valid.jsonl and data/test.jsonl feed two paths; the CUDA path runs course 1, QLoRA on a CUDA GPU such as Colab, which writes swift-tutor-adapter, then course 2, adapter merging, which writes swift-tutor-merged; the Mac-native path runs course 6, MLX on Apple Silicon, then course 7, LoRA and QLoRA with mlx-lm, which writes swift-tutor-adapters, then course 8, fusing, converting and serving, which writes swift-tutor-fused; both paths feed the shared courses on the Mac, course 3 GGUF, course 4 local serving and course 5 evaluation, and a dotted line shows that course 8 can also serve the MLX folder with mlx_lm.server." width="1186" height="2096" style="max-width: 593px;" loading="lazy" decoding="async"></a>
+          <figcaption>Both training paths end in a full model folder that the shared GGUF, serving and evaluation courses take from there.</figcaption>
         </figure>
       </div>
     </section>
@@ -385,7 +394,10 @@
           I use an Apple Silicon Mac. Merging, GGUF conversion, quantization, serving with llama.cpp or Ollama, and evaluation with llama-perplexity all run on the Mac, and llama.cpp and Ollama both use the Mac's GPU through Apple's Metal framework.
         </p>
         <p>
-          The QLoRA training recipe in course 1 uses the bitsandbytes library. Its December 2026 release, version 0.51.0, lists Apple Silicon with 4-bit QLoRA as supported and its 8-bit optimizers as still under construction on that platform, and the Hugging Face recipe is documented and widely used on NVIDIA GPUs that use CUDA. For that reason course 1 treats a rented CUDA GPU, such as a Google Colab notebook, as the reference machine for training, and it also shows a Mac-native alternative that uses Apple's MLX framework.
+          The QLoRA training recipe in course 1 uses the bitsandbytes library. Its December 2026 release, version 0.51.0, lists Apple Silicon with 4-bit QLoRA as supported and its 8-bit optimizers as still under construction on that platform, and the Hugging Face recipe is documented and widely used on NVIDIA GPUs that use CUDA. For that reason course 1 treats a rented CUDA GPU, such as a Google Colab notebook, as the reference machine for training.
+        </p>
+        <p>
+          Courses 6 to 8 train on the Mac instead, with Apple's MLX framework and its mlx-lm package, which use the Mac's GPU through Metal and need macOS 14 or newer. Training the 1.5B Swift tutor with a 4-bit base model is small enough for an Apple Silicon Mac by my estimate, and course 7 lists the settings that reduce memory if it is not. I have not run the MLX courses end to end on a Mac, and each of those pages says what I did and did not run.
         </p>
       </div>
     </section>
@@ -393,15 +405,21 @@
       <div class="container">
         <h2>Glossary</h2>
         <p>
-          I keep every definition from the five courses in one list so I can look a word up from any page. Each course page also defines its terms where they first appear, so a page can be read on its own.
+          I keep every definition from the eight courses in one list so I can look a word up from any page. Each course page also defines its terms where they first appear, so a page can be read on its own.
         </p>
         <dl>
+          <dt>Activations</dt>
+          <dd>Activations are the intermediate numbers each layer of a model produces while it runs, and training keeps them so the backward pass can use them.</dd>
           <dt>Adapter</dt>
           <dd>An adapter is a small set of extra trainable numbers that sits beside a frozen model and changes its behaviour, and it is saved as its own small folder.</dd>
           <dt>adapter_config.json and adapter_model.safetensors</dt>
           <dd>These are the two files that the PEFT library writes when it saves an adapter, the first holding settings such as the rank and the target modules and the second holding the adapter's numbers.</dd>
+          <dt>Affine quantization and group size</dt>
+          <dd>Affine quantization is MLX's default way of storing weights in fewer bits, where each group of consecutive weights, 64 by default and called the group size, shares one scale and one bias.</dd>
           <dt>Apple Silicon</dt>
           <dd>Apple Silicon is the family of Apple-designed M-series chips in current Macs, which share one pool of memory between the CPU and the GPU.</dd>
+          <dt>Array</dt>
+          <dd>An array is a block of numbers with a shape, such as a list or a table, and it is the basic object that MLX and PyTorch compute with.</dd>
           <dt>Base model</dt>
           <dd>The base model is the model you start from before fine-tuning, which in these courses is Qwen/Qwen2.5-1.5B-Instruct.</dd>
           <dt>Batch</dt>
@@ -428,6 +446,10 @@
           <dd>CUDA is NVIDIA's platform for running general computation on NVIDIA GPUs, and most machine-learning libraries support it first.</dd>
           <dt>Dataset</dt>
           <dd>A dataset is a collection of examples, and in these courses it is a set of example conversations stored in JSONL files.</dd>
+          <dt>Dequantize</dt>
+          <dd>To dequantize is to turn quantized weights back into ordinary 16-bit numbers, which <code>mlx_lm.fuse --dequantize</code> does before saving.</dd>
+          <dt>DoRA</dt>
+          <dd>DoRA is a variant of LoRA that trains the size and the direction of each weight change separately, and mlx-lm offers it with <code>--fine-tune-type dora</code>.</dd>
           <dt>Double quantization</dt>
           <dd>Double quantization is a QLoRA technique that also compresses the scale values used by 4-bit quantization, which saves a little more memory.</dd>
           <dt>Dropout</dt>
@@ -438,10 +460,14 @@
           <dd>An epoch is one complete pass through every example in the training set.</dd>
           <dt>Evaluation</dt>
           <dd>Evaluation is measuring how well a model performs on examples it did not train on.</dd>
+          <dt>Extra</dt>
+          <dd>An extra is a named set of optional dependencies of a Python package, such as the <code>train</code> extra in <code>mlx-lm[train]</code>.</dd>
           <dt>Fine-tuning</dt>
           <dd>Fine-tuning is training an existing model a little more on your own examples so that it behaves the way you want.</dd>
           <dt>Forward pass and backward pass</dt>
           <dd>A forward pass runs the input through the model to get predictions, and a backward pass works out how each trainable number should change to reduce the loss.</dd>
+          <dt>Fusing</dt>
+          <dd>Fusing is mlx-lm's name for merging, where <code>mlx_lm.fuse</code> adds a trained adapter into the base model's weights and saves one model folder.</dd>
           <dt>GGUF</dt>
           <dd>GGUF is a single-file format for models that stores the weights together with metadata such as the architecture, the tokenizer and the chat template, and it is the format llama.cpp and Ollama load.</dd>
           <dt>GPU</dt>
@@ -462,14 +488,22 @@
           <dd>Inference is running a trained model on an input to get an output, without changing the model.</dd>
           <dt>Instruct model</dt>
           <dd>An instruct model is a model that its makers already fine-tuned to follow instructions and hold a conversation.</dd>
+          <dt>Iteration</dt>
+          <dd>In mlx-lm an iteration is one batch of training, and <code>--iters</code> sets how many iterations a run does.</dd>
           <dt>JSONL</dt>
           <dd>JSONL is a text format in which every line is one complete JSON object.</dd>
+          <dt>KV cache</dt>
+          <dd>The KV cache stores intermediate results for every token a model has seen in a conversation so that it does not recompute them for each new token.</dd>
           <dt>Large language model</dt>
           <dd>A large language model, or LLM, is a model trained on a large amount of text to predict the next token, which lets it continue text and answer questions.</dd>
           <dt>Layer and linear layer</dt>
           <dd>A layer is one stage of the model's computation, and a linear layer is a stage that multiplies its input by a matrix of weights.</dd>
+          <dt>Lazy evaluation</dt>
+          <dd>Lazy evaluation means MLX records each operation and computes the result only when the value is needed, for example when it is printed or passed to <code>mx.eval</code>.</dd>
           <dt>Learning rate</dt>
           <dd>The learning rate is a hyperparameter that sets how big each change to the trainable parameters is.</dd>
+          <dt>Learning rate schedule</dt>
+          <dd>A learning rate schedule changes the learning rate during training, for example a short warmup followed by a cosine decay, and mlx-lm reads it from a YAML config.</dd>
           <dt>llama.cpp</dt>
           <dd>llama.cpp is an open-source C and C++ project that runs GGUF models on ordinary computers, including Macs through Metal, and it ships tools such as llama-cli, llama-server, llama-quantize and llama-perplexity.</dd>
           <dt>lm-evaluation-harness and lm_eval</dt>
@@ -487,7 +521,11 @@
           <dt>Metal and MPS</dt>
           <dd>Metal is Apple's framework for running work on the GPU, and MPS is the name PyTorch uses for its Metal backend.</dd>
           <dt>MLX</dt>
-          <dd>MLX is Apple's array framework for Apple Silicon, and mlx-lm is its package for running and fine-tuning language models.</dd>
+          <dd>MLX is Apple's array framework for machine learning on Apple Silicon, which runs its arithmetic on the Mac's GPU through Metal and is the framework behind courses 6 to 8.</dd>
+          <dt>mlx-community</dt>
+          <dd>mlx-community is an organization on the Hugging Face Hub that publishes models already converted for MLX, such as <code>mlx-community/Qwen2.5-1.5B-Instruct-4bit</code>.</dd>
+          <dt>mlx-lm</dt>
+          <dd>mlx-lm is the Python package built on MLX that runs, fine-tunes, fuses, converts and serves language models through commands such as <code>mlx_lm.generate</code> and <code>mlx_lm.lora</code>.</dd>
           <dt>Model</dt>
           <dd>A model is a fixed computation whose behaviour is set by a large collection of stored numbers called parameters.</dd>
           <dt>Modelfile</dt>
@@ -514,6 +552,8 @@
           <dd>A port is a number that identifies one network service on a computer, such as 8080 for llama-server in these courses and 11434 for Ollama.</dd>
           <dt>Prompt</dt>
           <dd>A prompt is the input text or messages you give the model.</dd>
+          <dt>Prompt masking</dt>
+          <dd>Prompt masking computes the training loss only on the answer and ignores the system message and question, and mlx-lm turns it on with <code>--mask-prompt</code>.</dd>
           <dt>QLoRA</dt>
           <dd>QLoRA is LoRA training on a base model that is loaded in 4-bit NF4, which cuts the memory that training needs.</dd>
           <dt>Quantization</dt>
@@ -530,12 +570,16 @@
           <dd>Roles label each chat message, where the system message sets instructions, the user message is the question and the assistant message is the model's reply.</dd>
           <dt>safetensors</dt>
           <dd>safetensors is a file format for storing model weights safely and quickly, used by Hugging Face models and PEFT adapters.</dd>
+          <dt>Scale in mlx-lm</dt>
+          <dd>In mlx-lm the scale is the number that multiplies a LoRA adapter's output directly, 20.0 by default, while PEFT uses lora_alpha divided by the rank instead.</dd>
           <dt>Server</dt>
           <dd>A server is a program that keeps running and answers requests that arrive over the network.</dd>
           <dt>Side-by-side comparison</dt>
           <dd>A side-by-side comparison sends the same prompts to two models and puts their answers next to each other so a person can judge them.</dd>
           <dt>Step</dt>
           <dd>A step is one update of the trainable parameters, which happens after one batch, or after several batches when gradient accumulation is on.</dd>
+          <dt>System prompt</dt>
+          <dd>The system prompt is the instruction placed before a conversation that sets how the model should behave, such as "You are a Swift tutor.".</dd>
           <dt>Target modules</dt>
           <dd>Target modules are the named layers of the model that receive LoRA matrices, such as <code>q_proj</code> and <code>v_proj</code> in Qwen2.5.</dd>
           <dt>Task, such as arc_easy</dt>
@@ -558,16 +602,21 @@
           <dd>Unquantized describes weights kept in a 16-bit or 32-bit format rather than compressed to fewer bits.</dd>
           <dt>Virtual environment</dt>
           <dd>A Python virtual environment is a folder with its own Python packages, which keeps the packages for one project from clashing with another.</dd>
+          <dt>Wired memory</dt>
+          <dd>Wired memory is memory that macOS keeps locked in place for the GPU, and mlx-lm wires the memory a model occupies to keep it fast on macOS 15 or newer.</dd>
+          <dt>YAML</dt>
+          <dd>YAML is a plain-text settings format that uses indentation for nesting, and mlx-lm reads LoRA settings such as the rank and scale from a YAML file passed with <code>-c</code>.</dd>
         </dl>
       </div>
     </section>
     <section id="links" class="section">
       <div class="container">
         <p>
-          The first course is QLoRA fine-tuning, and it starts by explaining what a model and a parameter are.
+          The first course is QLoRA fine-tuning, and it starts by explaining what a model and a parameter are. The Mac-native path starts with MLX on Apple Silicon.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
           <a class="btn btn-accent" href="/knowledge-university/qlora/">Start: QLoRA fine-tuning</a>
+          <a class="btn btn-accent" href="/knowledge-university/mlx-setup/">Start the Mac path: MLX on Apple Silicon</a>
           <a class="btn btn-accent" href="/">Home</a>
         </div>
       </div>

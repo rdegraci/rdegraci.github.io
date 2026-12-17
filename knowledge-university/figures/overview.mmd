@@ -1,25 +1,14 @@
 %% Source for a diagram in Knowledge University on rodneydegracia.com. Render from the repository root with: mmdc -c knowledge-university/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
 %%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
 flowchart TB
-  subgraph A["Course 1, QLoRA, on a CUDA GPU such as a Colab notebook"]
-    direction LR
-    DATA["data/train.jsonl and data/valid.jsonl<br/>example conversations I wrote"] --> TRAIN["QLoRA training<br/>4-bit base model plus a small LoRA adapter"] --> AD["swift-tutor-adapter/<br/>adapter_config.json<br/>adapter_model.safetensors"]
-  end
-  subgraph B["Course 2, adapter merging, on the Mac or the GPU machine"]
-    direction LR
-    MERGE["load the base in bfloat16<br/>PeftModel.from_pretrained<br/>merge_and_unload"] --> MERGED["swift-tutor-merged/<br/>a full Hugging Face model folder"]
-  end
-  subgraph C["Course 3, GGUF, on the Mac"]
-    direction LR
-    CONV["convert_hf_to_gguf.py"] --> BF["swift-tutor-bf16.gguf"] --> QZ["llama-quantize"] --> Q4["swift-tutor-Q4_K_M.gguf<br/>swift-tutor-Q8_0.gguf"]
-  end
-  subgraph D["Course 4, local serving, on the Mac"]
-    direction LR
-    LS["llama-server on port 8080"]
-    OL["Ollama on port 11434"]
-  end
-  subgraph E["Course 5, evaluation, on the Mac"]
-    direction LR
-    EV["held-out test set<br/>llama-perplexity<br/>lm_eval<br/>side-by-side prompts"]
-  end
-  A --> B --> C --> D --> E
+  DATA["data/train.jsonl, data/valid.jsonl and data/test.jsonl<br/>example conversations I wrote"]
+  DATA --> A["CUDA path<br/>Course 1, QLoRA<br/>on a CUDA GPU such as Colab<br/>writes swift-tutor-adapter/"]
+  DATA --> M6["Mac-native path<br/>Course 6, MLX on Apple Silicon<br/>install, generate, convert"]
+  A --> B["CUDA path<br/>Course 2, adapter merging<br/>writes swift-tutor-merged/"]
+  M6 --> M7["Mac-native path<br/>Course 7, LoRA and QLoRA with mlx-lm<br/>writes swift-tutor-adapters/"]
+  M7 --> M8["Mac-native path<br/>Course 8, fusing, converting and serving<br/>writes swift-tutor-fused/"]
+  B --> C["Shared, on the Mac<br/>Course 3, GGUF<br/>convert_hf_to_gguf.py and llama-quantize"]
+  M8 --> C
+  C --> D["Shared, on the Mac<br/>Course 4, local serving<br/>llama-server and Ollama"]
+  D --> E["Shared, on the Mac<br/>Course 5, evaluation<br/>held-out test set, perplexity,<br/>lm_eval and side-by-side prompts"]
+  M8 -. "or serve the MLX folder<br/>with mlx_lm.server" .-> E
