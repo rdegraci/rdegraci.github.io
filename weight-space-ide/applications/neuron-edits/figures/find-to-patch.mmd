@@ -1,0 +1,11 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  F["Atlas tab, Find<br/>word red, effect promote, layers"] --> RES["a ranked list of neurons<br/>with class and effect"]
+  A["Atlas tab, Attribute<br/>prompt and target token"] --> RES
+  RES --> SAVE["Save all as a selection<br/>or Save checked"]
+  RES --> CON["Send script to console<br/>edit the weight script first"]
+  SAVE --> INS["inspector on the selection<br/>scale, ablate, revert to base"]
+  INS --> PATH["one weight script through the edit path<br/>scope, tests and drift"]
+  CON --> PATH
+  PATH --> PATCH["one patch in the stack"]
