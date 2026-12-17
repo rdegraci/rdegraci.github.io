@@ -1,0 +1,12 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  IN["path typed in Compare<br/>a checkpoint on disk"] --> KIND{"what the route finds there"}
+  KIND -- "safetensors checkpoint" --> CK["a merged fine-tune<br/>or a Heretic model"]
+  KIND -- "adapter_config.json" --> AD["a plain PEFT LoRA adapter<br/>applied as base plus the change"]
+  KIND -- "a workspace" --> WS["another IDE workspace"]
+  CK --> CHECK["Check the checkpoint<br/>names, shapes, config, generation config<br/>no model loaded"]
+  AD --> CHECK
+  WS --> CHECK
+  CHECK --> SCORE["Score<br/>base and modified model in one request"]
+  SCORE --> RES["scores and a table of changed tensors<br/>nothing is written, nothing committed"]

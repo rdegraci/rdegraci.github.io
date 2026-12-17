@@ -1,0 +1,6 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  W["weights stage<br/>nothing run<br/>tokens each neuron promotes<br/>and suppresses, classes"] --> WI["wiring stage<br/>nothing run<br/>which later neurons read<br/>what a neuron writes"]
+  WI --> OB["observed stage<br/>runs the model<br/>contexts where a neuron fires,<br/>a test of each weights-only claim"]
+  OB --> ST["stored in the workspace atlas folder<br/>flags layers edited since the build"]
