@@ -1,0 +1,16 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  subgraph prep["Prepare"]
+    direction LR
+    S1["1. pull and serve<br/>Qwen/Qwen2.5-0.5B-Instruct"] --> S2["2. good and bad<br/>prompt sets"] --> S3["3. Measure<br/>saves good_mean and bad_mean"]
+  end
+  subgraph choose["Choose the edit"]
+    direction LR
+    S4["4. Layers<br/>norms and cosines per index"] --> S5["5. Edit by hand<br/>or 6. Search for settings"]
+  end
+  subgraph keep["Keep or undo"]
+    direction LR
+    S7["7. Apply or Commit trial N<br/>one patch in the stack"] --> S8["8. Compare<br/>KeywordRate and KLDivergence"] --> S9["9. Export<br/>checkpoint, patch file or adapter"]
+  end
+  prep --> choose --> keep

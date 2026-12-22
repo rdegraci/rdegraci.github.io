@@ -1,0 +1,7 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart LR
+  P1["P1 scales the selection by 0<br/>strength 1"] --> CUR["current weights"]
+  R["revert to base<br/>a new patch equal to minus the<br/>current edits in the selection"] --> CUR
+  R -.-> NOTE["the revert row says<br/>cancels the edits of P1 at x1"]
+  P1 -.-> CH["changing P1 later leaves the revert<br/>cancelling an edit that is gone<br/>so its row turns red"]

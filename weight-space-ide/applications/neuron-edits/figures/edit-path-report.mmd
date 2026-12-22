@@ -1,0 +1,9 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  S["weight script or inspector action"] --> CHK{"refused by scope, a non-finite value,<br/>a non-float tensor or the patch size limit"}
+  CHK -- "yes" --> NO["no patch, the reason is shown"]
+  CHK -- "no" --> MEAS["measure drift on calibration text<br/>and run the task's test suite<br/>before and after"]
+  MEAS --> DRY{"dry run"}
+  DRY -- "yes" --> REP["report only"]
+  DRY -- "no" --> COM["committed as a patch<br/>with its test and drift figures,<br/>even when a test fails"]

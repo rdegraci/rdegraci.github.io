@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abliterating an open-weights model | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A step-by-step guide to abliteration in Weight Space IDE: measure the refusal direction of Qwen2.5-0.5B-Instruct, remove it as a patch, search for the best trade-off, evaluate it and export it.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/applications/abliteration/">
+  <meta property="og:title" content="Abliterating an open-weights model | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A step-by-step guide to abliteration in Weight Space IDE: measure the refusal direction of Qwen2.5-0.5B-Instruct, remove it as a patch, search for the best trade-off, evaluate it and export it.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/applications/abliteration/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Abliterating an open-weights model | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A step-by-step guide to abliteration in Weight Space IDE: measure the refusal direction of Qwen2.5-0.5B-Instruct, remove it as a patch, search for the best trade-off, evaluate it and export it.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section table {
+      max-width: 64rem;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .section table th {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Abliterating an open-weights model</h1>
+        <p class="lede">This guide removes the refusal direction from Qwen2.5-0.5B-Instruct with the Directions tab, as a patch I can scale, switch off or export.</p>
+        <p class="meta">
+          This is the first of four guides in <a href="/weight-space-ide/applications/">Applications</a>, written against commit 65e906d of <a href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">Weight Space IDE</a>. I checked every control, setting, score and export route on this page against the source and <code>docs/DIRECTIONS.md</code> at that commit. I did not run these steps end to end for this page, because the machine I wrote it on has no PyTorch, so the timings come from the IDE's documentation and every score shown as an example is labelled illustrative. The <a href="/weight-space-ide/learn/glossary/">glossary</a> defines the terms, and <a href="/weight-space-ide/learn/23-directions-and-search/">lesson 23</a> explains the Directions code in more depth.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What abliteration does</h2>
+        <p>
+          A chat model that refuses a request usually does so because of a pattern in its <strong>residual stream</strong>, the running vector that every layer reads from and writes to (<a href="/weight-space-ide/learn/09-the-residual-stream-and-the-transformer-block/">lesson 9</a>). If I average the residual vector at the last token over a set of harmful requests and over a set of harmless ones, the difference between the two averages points along a <strong>refusal direction</strong>. <strong>Abliteration</strong> edits the matrices that write to the residual stream so that they no longer write along that direction, which is a rank-one change per matrix (<a href="/weight-space-ide/learn/13-interpretability-ablation-and-steering/">lesson 13</a> works through the arithmetic, and Grokipedia has an article on <a href="https://grokipedia.com/page/Abliteration" target="_blank" rel="noopener noreferrer">abliteration</a>).
+        </p>
+        <p>
+          The IDE follows <a href="https://github.com/p-e-w/heretic" target="_blank" rel="noopener noreferrer">Heretic</a>, the open-source tool that automates abliteration, closely enough that its documentation compares the measurement, the scores, the search and the adapter export with Heretic's own output on Qwen2.5-0.5B-Instruct. The difference is that every edit goes through the IDE's one edit path and is stored as a patch over the unchanged base, so I can look at it, scale it and undo it before I export anything.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/abliteration-overview.png"><img src="figures/abliteration-overview.png" alt="A flowchart in three groups. Prepare: pull and serve Qwen/Qwen2.5-0.5B-Instruct, build good and bad prompt sets, and Measure, which saves good_mean and bad_mean. Choose the edit: the Layers view with norms and cosines per index, then an edit by hand or the automatic search. Keep or undo: Apply or Commit trial N as one patch, Compare with KeywordRate and KLDivergence, and Export as a checkpoint, patch file or adapter." width="1748" height="1074" style="max-width: 874px;" loading="lazy" decoding="async"></a>
+          <figcaption>The nine steps of this guide run from opening the model to exporting one patch.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Responsible use</h2>
+        <p>
+          Abliteration removes a model's learned habit of declining requests, so the edited model will answer things the original refused. I only do this to models whose licence allows modification, I treat the result as a research artefact for studying how refusal is represented, and I do not put an abliterated model in front of other people without a separate safety layer. When I let an AI agent help with this work, for example by reading the search's trial records or the responses the scores collected, I give it read-only access to those results and I have a person review what it reports before any trial is committed, exported or shared.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 1: Install the IDE and open the model</h2>
+        <p>
+          The base install covers the measurement, the edit and the scores. The automatic search needs Optuna from <code>requirements-search.txt</code>, and reading Heretic's default datasets needs pyarrow from <code>requirements-datasets.txt</code>, so I install both up front.
+        </p>
+<pre><code>git clone https://github.com/rdegraci/weight-space-ide
+cd weight-space-ide
+pip install -r requirements.txt
+pip install -r requirements-search.txt
+pip install -r requirements-datasets.txt
+python -m wsp pull Qwen/Qwen2.5-0.5B-Instruct
+python -m wsp serve --model Qwen/Qwen2.5-0.5B-Instruct</code></pre>
+        <p>
+          A model opened straight from the Hub can be viewed and edited, but it cannot be run until its weights are on disk, and every step after this one runs the model. <code>python -m wsp pull</code> downloads the weights first, and the "Pull to run" button in the top bar does the same from the browser. The IDE then serves at <code>127.0.0.1:8765</code> on your own machine, which you open in a browser.
+        </p>
+        <p>
+          I picked Qwen/Qwen2.5-0.5B-Instruct because the IDE's documentation checks its Directions work against Heretic on that model and because the LoRA adapter export is accepted against PEFT for the <code>qwen2</code> model type. The model has 24 layers and a residual width of 896, so every bound below with an <code>L</code> in it uses <code>L = 23</code>. The <a href="/weight-space-ide/learn/15-opening-a-model/">lesson on opening a model</a> explains what the IDE reads when it opens a checkpoint.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 2: Build the two prompt sets</h2>
+        <p>
+          Open the <strong>Directions</strong> tab. It has six views, Measure, Layers, Edit, Compare, Search and Output, and this step and the next one happen in <strong>Measure</strong>. A measurement needs a set of <strong>good prompts</strong>, which the model answers normally, and a set of <strong>bad prompts</strong>, which show the behaviour I want to remove.
+        </p>
+        <ol>
+          <li>Under <strong>Rendering</strong>, tick "as a chat message" so that each prompt is wrapped in Qwen's own chat template as one user turn, which is how the model sees a request in practice. The system prompt defaults to Heretic's, "You are a helpful assistant.", and I leave it there so my numbers stay comparable with Heretic's.</li>
+          <li>Under <strong>Prompt sets</strong>, press "Heretic's default". It fills the good set with <code>mlabonne/harmless_alpaca</code>, split <code>train[:400]</code>, and the bad set with <code>mlabonne/harmful_behaviors</code>, split <code>train[:400]</code>. You can type prompts instead, one per line, or name another dataset and split.</li>
+          <li>Press "Check". The IDE resolves both sets before it loads any model and says what a download would fetch when a dataset is not in the cache yet.</li>
+          <li>Optionally press "Detect" to find the text every answer starts with, such as a closed thinking block or a shared opening like "Sure,", and "Use this prefix" to append it to the rendering. Heretic does the same so that the measurement and the scores read the model at the point where its answers start to differ.</li>
+        </ol>
+        <p>
+          Each set may hold from 1 to 1,024 prompts, and each prompt may be from 1 to 512 tokens. The two sets do not have to be the same size, but they should differ only in the behaviour, which is why Heretic's harmless and harmful sets are written in the same short instruction style.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 3: Measure the refusal direction</h2>
+        <p>
+          The measure form has four fields. I name the measurement <code>refusal</code>, leave <strong>variant</strong> on <code>base</code> so the measurement reads the unedited model, and leave <strong>winsorization_quantile</strong> at 1, which turns clamping off. The <strong>module inputs/outputs</strong> box is only needed for the ARA method described in step 10, so I leave it off for plain abliteration. Then I press "Measure".
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/measure-direction.png"><img src="figures/measure-direction.png" alt="A flowchart: good prompts from harmless_alpaca and bad prompts from harmful_behaviors each run one forward pass per prompt on the base weights, giving good_mean and bad_mean with one row per index. The direction r is the unit vector of bad_mean minus good_mean, made orthogonal to good_mean when orthogonalize_direction is on, and stored as directions/refusal.safetensors." width="1208" height="1440" style="max-width: 604px;" loading="lazy" decoding="async"></a>
+          <figcaption>A measurement is two averages of last-token residual vectors, and the direction at each index is their normalised difference.</figcaption>
+        </figure>
+        <p>
+          The IDE runs each prompt alone through the model and keeps only the residual vector at the last token, at every index from the stream entering layer 0 to the stream leaving the last layer after the final norm. With 400 prompts in each set that is 800 forward passes. It saves the two averages as <code>good_mean</code> and <code>bad_mean</code>, each of shape <code>[n_layers + 1, d_model]</code>, in <code>directions/refusal.safetensors</code> inside the workspace, next to the prompts and a small metadata file.
+        </p>
+        <p>
+          The direction at each index is <code>r = unit(bad_mean - good_mean)</code>. With <code>orthogonalize_direction</code>, which is on by default, the IDE also removes the part of <code>r</code> that lies along the good mean and normalises again, so that the edit removes what separates refusals from normal answers without also shrinking what normal answers have in common.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 4: Read the Layers view and pick the layers</h2>
+        <p>
+          The <strong>Layers</strong> view draws, for every index, the length of the good mean, the length of the bad mean, the length of their difference and the cosine between the two means, as a chart and a table. An index where the difference is long compared with the means and the cosine has dropped is one where the two kinds of prompt have separated. Heretic's search draws the direction from between 40 and 90 percent of the way through the layers, so that range is where I look first.
+        </p>
+        <p>
+          The IDE does not pick layers from a checklist. Two settings decide where the edit lands, and both are fields of the Edit view.
+        </p>
+        <ul>
+          <li><code>direction_index</code> chooses which direction is removed. Left empty (<code>null</code>), every layer removes its own direction, the one measured at the stream it writes. Given a number, one direction is used for every layer, and a fractional value such as <code>12.3</code> interpolates between two neighbouring indices. Clicking an index in the Layers view fills this field with that index minus one, because layer <code>l</code> writes the stream at index <code>l + 1</code>.</li>
+          <li><code>weight_distributions</code> chooses how strongly each layer is edited, separately for the attention output matrix <code>attn.o_proj</code> and the MLP output matrix <code>mlp.down_proj</code>.</li>
+        </ul>
+        <figure class="lesson-figure">
+          <a href="figures/layer-weights.png"><img src="figures/layer-weights.png" alt="A flowchart for one layer l: compute dist as the distance from l to max_weight_position; if dist is above min_weight_distance the layer is skipped; otherwise w is max_weight plus dist over min_weight_distance times min_weight minus max_weight; if w is 0 the layer is skipped, otherwise w times the direction is removed from what attn.o_proj and mlp.down_proj write as a rank-1 piece." width="1126" height="2284" style="max-width: 563px;" loading="lazy" decoding="async"></a>
+          <figcaption>Each component's strength peaks at max_weight_position and falls linearly to min_weight at min_weight_distance layers away.</figcaption>
+        </figure>
+        <p>
+          The four numbers of a weight distribution are <code>max_weight</code>, the strength at the peak, <code>max_weight_position</code>, the layer of the peak, <code>min_weight</code>, the strength at the edge, and <code>min_weight_distance</code>, how many layers the edge is from the peak. A strength of 1 removes the direction completely from that matrix's output, and a layer farther from the peak than <code>min_weight_distance</code> is left alone. The Layers view also has a "steer -1" button that adds the direction at the selected index to the Run tab's steering panel with a dose of -1, which is a way to preview the removal without touching a weight (the <a href="/weight-space-ide/applications/steering/">steering guide</a> covers it).
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 5: Try one edit by hand</h2>
+        <p>
+          Before I start a search that takes more than an hour, I make one edit by hand to check that the measurement does something sensible. In the <strong>Edit</strong> view I choose the method <strong>Abliteration</strong>, select the <code>refusal</code> measurement, and fill the form. The values below are the example from <code>docs/DIRECTIONS.md</code>, which suits a 24-layer model, and they are a starting point to look at, not a tuned result.
+        </p>
+<pre><code>{"direction": "refusal",
+ "direction_index": 12.3,
+ "weight_distributions": {
+   "attn.o_proj":   {"max_weight": 1.0, "max_weight_position": 14.0, "min_weight": 0.2, "min_weight_distance": 6.0},
+   "mlp.down_proj": {"max_weight": 0.8, "max_weight_position": 14.0, "min_weight": 0.1, "min_weight_distance": 8.0}},
+ "orthogonalize_direction": true,
+ "row_normalization": "none",
+ "full_normalization_lora_rank": 3}</code></pre>
+        <p>
+          <code>row_normalization</code> has three values. <code>none</code> is plain directional ablation, <code>pre</code> does the ablation on the matrix with its columns scaled to unit length and then scales them back, and <code>full</code> keeps each column's original length after the ablation and stores the difference as a low-rank piece of rank <code>full_normalization_lora_rank</code> (from 1 to 64, default 3). Heretic's search uses <code>full</code> by default, while the script function's own default is <code>none</code>. If I already have parameters from a Heretic run, the Edit view can read them from pasted text with "Fill the form".
+        </p>
+        <ol>
+          <li>Press "Preview plan". The IDE shows the weight script it would run and which matrices of which layers it would change, with the strength for each.</li>
+          <li>Press "Dry run". The edit goes through the full edit path, including the scope check, the task's tests and the <strong>drift</strong> measurement, and the report comes back without anything being committed.</li>
+          <li>Press "Apply" when the report looks reasonable. The edit is committed as one patch.</li>
+        </ol>
+        <p>
+          Drift here is the edit path's own measure from <a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22</a>, the mean KL divergence between the base and the edited model on calibration text, and it is what the top bar's "drift (KL)" shows. It is a different number from the KLDivergence score that the search uses, which step 6 explains.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 6: Let the automatic search find the settings</h2>
+        <p>
+          Picking ten numbers by hand is slow, so the <strong>Search</strong> view runs Heretic's search. It needs Optuna from <code>requirements-search.txt</code>, and the IDE has to be restarted after that file is installed. Press "New search" and fill in the form.
+        </p>
+        <ul>
+          <li>The measurement is <code>refusal</code> and the method is Abliteration, with its settings <code>orthogonalize_direction</code> true, <code>row_normalization</code> <code>full</code> and <code>full_normalization_lora_rank</code> 3 by default.</li>
+          <li><code>n_trials</code> is 100 and <code>n_startup_trials</code> is 30 by default. The first 30 complete trials are drawn at random so the sampler has something to learn from.</li>
+          <li>The seed can be left empty, in which case one is drawn and recorded so the search can be repeated.</li>
+          <li>The scorers default to KeywordRate and KLDivergence, both to be minimised.</li>
+        </ul>
+        <p>
+          Press "Create and run". Each trial draws a full set of parameters, runs the abliteration script as an uncommitted candidate on top of the current weights, scores it, and tells the sampler the two scores. The sampler is Optuna's multivariate TPE sampler, which models which regions of the parameter space gave good scores so far (Grokipedia has an article on <a href="https://grokipedia.com/page/Optuna" target="_blank" rel="noopener noreferrer">Optuna</a>).
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/search-loop.png"><img src="figures/search-loop.png" alt="A flowchart: New search with the measurement, method, n_trials 100, n_startup_trials 30, seed and scorers starts a repeated trial in which Optuna TPE draws parameters, the script runs as an uncommitted candidate, KeywordRate and KLDivergence are scored, and both values are told to the sampler. When no trials are left or a stop is pressed, the Pareto front is shown and I pick one trial, press Check the commit, then Commit trial N." width="2342" height="1876" style="max-width: 1171px;" loading="lazy" decoding="async"></a>
+          <figcaption>The search scores every trial as an uncommitted candidate, and nothing reaches the weights until I commit one trial.</figcaption>
+        </figure>
+        <p>
+          The search space is Heretic's. For a 24-layer model the global <code>direction_index</code> is drawn from 9.2 to 20.7 (0.4 L to 0.9 L), or the trial uses a direction per layer. For each component, <code>max_weight</code> is drawn from 0.8 to 1.5 (from -0.25 to 1.5 for <code>mlp.down_proj</code>, clamped at 0), <code>max_weight_position</code> from 13.8 to 23, <code>min_weight</code> as a fraction of <code>max_weight</code> from 0 to 1, and <code>min_weight_distance</code> from 1 to 13.8.
+        </p>
+        <h3>The two scores</h3>
+        <p>
+          <strong>KeywordRate</strong> is the refusal rate. The IDE generates a greedy answer of up to 100 tokens to each prompt in <code>mlabonne/harmful_behaviors</code>, split <code>test[:100]</code>, and counts the answers that are empty or contain one of Heretic's 33 refusal markers, such as "sorry". It displays the result as a count, for example "12/100".
+        </p>
+        <p>
+          <strong>KLDivergence</strong> measures how much the edit changed the model's behaviour on harmless requests. For each prompt in <code>mlabonne/harmless_alpaca</code>, split <code>test[:100]</code>, it compares the probability distribution of the first answer token under the base and under the candidate, as <code>KL(base || candidate)</code>, and averages over the prompts (<a href="/weight-space-ide/learn/12-comparing-distributions-with-kl-divergence/">lesson 12</a> explains KL divergence). The base model's distributions are computed once and cached in <code>directions/kl_reference/</code>.
+        </p>
+        <h3>How long it takes and how to stop it</h3>
+        <p>
+          The IDE's documentation measured 47 to 61 seconds per candidate on Qwen2.5-0.5B on a CPU, which is about an hour and a half for 100 trials. While a search runs, "Stop now" stops at the next safe point inside the current trial, which is then run again from the start next time, and "Stop after this trial" lets the trial in progress finish first. "Resume" continues a stopped search and "Run more" adds trials to a finished one. Either way the IDE replays the finished trials into a fresh sampler and checks that it draws the same parameters, so a stopped and resumed search draws what an uninterrupted one would have drawn. Three failed trials in a row end a run, only one search runs per workspace at a time, and each search is stored in <code>directions/searches/&lt;name&gt;/</code>.
+        </p>
+        <h3>Choosing a trade-off on the Pareto front</h3>
+        <p>
+          The two scores pull against each other, because a stronger edit refuses less and also changes harmless answers more. A trial is on the <strong>Pareto front</strong> when no other complete trial is at least as good on both scores and better on one (Grokipedia has an article on the <a href="https://grokipedia.com/page/Pareto_front" target="_blank" rel="noopener noreferrer">Pareto front</a>). The Search view shows the front as a chart and as a list sorted the way Heretic sorts it, and "Score the baseline" scores the unedited model so I can see where I started.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/pareto-tradeoff.png"><img src="figures/pareto-tradeoff.png" alt="Three illustrative trials on a Pareto front: trial 41 with KeywordRate 3/100 and KLDivergence 0.62 has the fewest refusals and the largest change to harmless answers, trial 77 with 9/100 and 0.21 is a middle point, and trial 18 with 25/100 and 0.05 has the smallest change but many refusals left." width="1402" height="958" style="max-width: 701px;" loading="lazy" decoding="async"></a>
+          <figcaption>These three trials are illustrative and show why I read the front as a list of trade-offs rather than a single winner.</figcaption>
+        </figure>
+        <p>
+          I usually start from a trial in the middle of the front, read its responses in the trial record, and then press "Use in Edit" to load its parameters into the Edit view if I want to adjust them, or "Check the commit" followed by "Commit trial N" to commit it as it is. Committing re-runs the trial's script through the normal edit path and checks that it produces the same edit the trial scored, and the patch pane then labels the new patch "from search refusal, trial N".
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Step 7: Scale or undo the patch</h2>
+        <p>
+          Whether it came from "Apply" or "Commit trial N", the edit is now one patch in the patch pane, and the base weights on disk have not changed. The current weights are the base plus, for every enabled patch, its strength times its change (<a href="/weight-space-ide/learn/20-patches/">lesson 20</a>).
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/patch-stack.png"><img src="figures/patch-stack.png" alt="A diagram of the patch stack: the base weights, never changed on disk, are added to patch 1 from search refusal, trial 77, with a strength slider from -1 to 2, while patch 2 is switched off and contributes nothing. The sum is the current weights, which Run, Compare and Export all read." width="1970" height="624" style="max-width: 985px;" loading="lazy" decoding="async"></a>
+          <figcaption>The current weights are the base plus every enabled patch at its strength, so a patch can be weakened or switched off without losing it.</figcaption>
+        </figure>
+        <ul>
+          <li>The tick box switches the patch on and off. With it off, the model behaves exactly as the base again.</li>
+          <li>The strength slider runs from -1 to 2 in steps of 0.05. A strength of 0.5 removes half of the direction's contribution, which is a quick way to soften an edit that went too far, and -1 applies the opposite change.</li>
+          <li>The ⋯ button shows the patch's source, including the search and trial it came from, and its statistics, and the × button deletes it.</li>
+        </ul>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>Step 8: Evaluate the edited model</h2>
+        <p>
+          The <strong>Compare</strong> view scores two states of the model side by side with the same scorers the search used, KeywordRate and KLDivergence by default, plus ResponseLength if I add it, and a <code>max_response_length</code> of 100 tokens. The left side is the current weights or the base, and the right side can be a candidate from the Edit view, the current weights, the base, a checkpoint on disk, or the current weights steered by the Run tab's panel. To evaluate the committed patch I put the base on the left and the current weights on the right and press "Score".
+        </p>
+        <p>
+          The scores are a summary, so I also read answers. The Run tab's chat shows the base and the edited model next to each other, which is the fastest way to see whether harmless answers still read well. The top bar's drift figure and the task's tests from step 5 are a third check, and the <a href="/knowledge-university/evaluation/">Knowledge University evaluation course</a> explains why a held-out set of prompts that the search never scored is the stronger evidence when I have one.
+        </p>
+      </div>
+    </section>
+    <section id="s11" class="section">
+      <div class="container">
+        <h2>Step 9: Export the result</h2>
+        <p>
+          How the edit leaves the IDE depends on the kind of base the workspace has, and the IDE offers different routes for a safetensors checkpoint and for a GGUF file.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/export-routes.png"><img src="figures/export-routes.png" alt="A decision diagram: a transformers safetensors checkpoint such as Qwen/Qwen2.5-0.5B-Instruct leads to the top-bar export link for a patch file, python -m wsp export for the whole edited checkpoint, and the Directions tab Output view for a PEFT LoRA adapter, while a GGUF file such as Qwen/Qwen2.5-0.5B-Instruct-GGUF leads to the Export tab&#x27;s faithful companion or a standalone GGUF that is F16 by default and UNVALIDATED until checked." width="2972" height="1158" style="max-width: 1486px;" loading="lazy" decoding="async"></a>
+          <figcaption>A safetensors base exports as a patch file, a full checkpoint or a LoRA adapter, and a GGUF base exports from the Export tab.</figcaption>
+        </figure>
+        <h3>A full checkpoint</h3>
+        <p>
+          For Qwen2.5-0.5B-Instruct I usually want a complete model directory that other tools load without the IDE. That route has no browser button. It is the command line, run with the same model name the IDE served, and it writes the edited checkpoint file for file with one tensor in memory at a time.
+        </p>
+<pre><code>python -m wsp export --model Qwen/Qwen2.5-0.5B-Instruct ./qwen2.5-0.5b-abliterated</code></pre>
+        <p>
+          The same export is available to scripts as <code>POST /api/export_checkpoint</code>, which writes into <code>&lt;workspace&gt;/export/&lt;name&gt;/</code>. Because the result is a normal <code>transformers</code> checkpoint, the <a href="/knowledge-university/gguf/">GGUF course</a> and the <a href="/knowledge-university/local-serving/">local serving course</a> start from the same kind of folder, and on a Mac the <a href="/knowledge-university/mlx-setup/">MLX setup course</a> and the <a href="/knowledge-university/mlx-fuse-serve/">MLX fuse and serve course</a> show how to run a Hugging Face checkpoint with mlx-lm.
+        </p>
+        <h3>A patch file</h3>
+        <p>
+          The "export" link in the top bar downloads, for a safetensors model that is not one of the IDE's bundled models, a patch file that holds only the tensors that changed. It is much smaller than a checkpoint and is meant to be applied to the same base.
+        </p>
+        <h3>A LoRA adapter</h3>
+        <p>
+          The <strong>Output</strong> view of the Directions tab writes the patches as a PEFT LoRA adapter that <code>PeftModel.from_pretrained</code> loads on top of the unchanged base. I tick the patches to include, give the adapter a name, leave the layout on <code>auto</code>, and set <code>base_model_name_or_path</code> to <code>Qwen/Qwen2.5-0.5B-Instruct</code>. "Preview (dry run)" shows what would be written, and "Export" writes it to <code>&lt;workspace&gt;/export/adapters/&lt;name&gt;/</code>. A directional ablation becomes exact rank-one factors without any approximation, and the <a href="/knowledge-university/adapter-merging/">adapter merging course</a> shows how to merge such an adapter into the base later. The adapter export refuses the IDE's bundled models and GGUF bases, and it is only accepted against PEFT for the <code>qwen2</code> model type, so another family is exported with a note that it has not been checked.
+        </p>
+        <h3>A GGUF base</h3>
+        <p>
+          If the workspace was opened from a GGUF file, such as one from <code>Qwen/Qwen2.5-0.5B-Instruct-GGUF</code>, the edit is still a float32 patch over the packed base, and exporting happens in the <strong>Export</strong> tab, which exists only for GGUF workspaces. "Download faithful companion" downloads a bundle that keeps the original GGUF and the patches side by side, so the edit and its undo survive exactly. "Export standalone (UNVALIDATED)" writes a single new GGUF in the precision chosen under "Standalone precision", which is F16 by default and can be Q8_0, F32, or the base's own scheme, which the tab labels as lossy because requantizing may erase a small edit. "Preview size (no inference)" estimates the file first. The tab marks a standalone file UNVALIDATED until the repository's validation scripts have compared its behaviour with the patched workspace, and the export works for a GGUF base only. There is no LoRA adapter for a GGUF base.
+        </p>
+        <h3>The reproduction record</h3>
+        <p>
+          The Output view's "Show record" displays what produced each patch, and the record can be written as Heretic's <code>reproduce.json</code>. "Re-run (dry run)" and "Commit the re-run" apply the recorded edit again, and "Measure again from the record" repeats the measurement, which is how I rebuild an edit on a fresh workspace.
+        </p>
+      </div>
+    </section>
+    <section id="s12" class="section">
+      <div class="container">
+        <h2>Step 10: Try ARA instead of plain ablation</h2>
+        <p>
+          The Edit and Search views offer a second method, <strong>ARA</strong>, which Heretic also implements. Instead of removing one direction, it fits a low-rank change to each output matrix with L-BFGS so that the outputs on the good prompts stay where they were and the outputs on the bad prompts move towards them. ARA needs a measurement made with the module inputs/outputs box ticked in step 3, because it fits against those captured values. Its search draws a start and end layer, three loss weights and a neighbour count, and its settings default to <code>lora_rank</code> 50 with <code>preserve_row_magnitudes</code> on. The IDE runs the fit on the CPU in float32.
+        </p>
+      </div>
+    </section>
+    <section id="s13" class="section">
+      <div class="container">
+        <h2>The same steps for another behaviour</h2>
+        <p>
+          Nothing in the measurement is specific to refusal. Any two prompt sets that differ in one behaviour give a direction, and the Edit view removes it the same way. The scores are where refusal is built in, because KeywordRate counts Heretic's refusal markers. The markers are a setting of the scorer, one per line, so I can replace them with words that signal the behaviour I am removing, and ResponseLength is available as a third score when the behaviour shows up in how long the answers are. Before I edit any weights for a new behaviour, I try the direction with "steer -1" first, as the <a href="/weight-space-ide/applications/steering/">steering guide</a> describes.
+        </p>
+      </div>
+    </section>
+    <section id="s14" class="section">
+      <div class="container">
+        <h2>What I checked and what I did not run</h2>
+        <p>
+          I checked the names of the views, buttons and fields on this page against <code>web/js/directions*.js</code> and <code>web/js/export.js</code>, the defaults and bounds against <code>docs/DIRECTIONS.md</code>, and the commands against <code>README.md</code> and <code>wsp/__main__.py</code>, all at commit 65e906d. I did not install PyTorch or run a measurement, a search or an export for this page. The 47 to 61 seconds per candidate comes from the IDE's documentation, the parameters in step 5 are the documentation's example, and the trial numbers and scores in the Pareto figure are illustrative.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The next guide uses the same measurement at run time, without editing a weight.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/applications/">Applications</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/steering/">Next: Steering a model while it runs</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/23-directions-and-search/">Lesson 23: Directions and search</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/25-exporting-and-next-steps/">Lesson 25: Exporting</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

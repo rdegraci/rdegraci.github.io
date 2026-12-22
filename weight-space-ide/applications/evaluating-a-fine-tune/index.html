@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluating a fine-tune against its base | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A step-by-step guide to scoring a fine-tuned checkpoint, a PEFT LoRA adapter or another workspace against its base model in the Weight Space IDE Compare view, without writing or committing anything.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/applications/evaluating-a-fine-tune/">
+  <meta property="og:title" content="Evaluating a fine-tune against its base | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A step-by-step guide to scoring a fine-tuned checkpoint, a PEFT LoRA adapter or another workspace against its base model in the Weight Space IDE Compare view, without writing or committing anything.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/applications/evaluating-a-fine-tune/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Evaluating a fine-tune against its base | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A step-by-step guide to scoring a fine-tuned checkpoint, a PEFT LoRA adapter or another workspace against its base model in the Weight Space IDE Compare view, without writing or committing anything.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section table {
+      max-width: 64rem;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .section table th {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Evaluating a fine-tune against its base</h1>
+        <p class="lede">The Compare view reads a fine-tuned model from disk, checks that it matches the base, and scores both in one request, which gives me a before and after for any fine-tune without changing the workspace.</p>
+        <p class="meta">
+          This is the fourth of four guides in <a href="/weight-space-ide/applications/">Applications</a>, written against commit 65e906d of <a href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">Weight Space IDE</a>. I checked the inputs, the checks, the refusals and the scores against <code>docs/DIRECTIONS.md</code> ("Scoring a modified checkpoint" and the two sections after it) and <code>web/js/directions_evaluate.js</code> at that commit. I did not run these steps end to end for this page, because the machine I wrote it on has no PyTorch, and I have not scored the Knowledge University adapter with the IDE.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>Why evaluate a fine-tune in a weight editor</h2>
+        <p>
+          A fine-tune changes many weights at once, and the training loss says little about what else moved. The IDE's Compare view does for any modified model what Heretic's <code>evaluate_model</code> does for an abliterated one. It loads only the open workspace's model, the base, reads the modified model's weights read-only, applies the difference as an uncommitted change on top of the base, and scores the base and the modified model in the same request with the same prompts. Nothing is written to the modified model's folder and nothing is committed to the workspace.
+        </p>
+        <p>
+          The guide uses the Swift tutor adapter that <a href="/knowledge-university/qlora/">Knowledge University course 1</a> trains on Qwen/Qwen2.5-1.5B-Instruct, because it is a plain PEFT LoRA adapter with an explicit list of target modules, which is the kind the IDE reads. The <a href="/knowledge-university/evaluation/">evaluation course</a> covers what the scores mean for a fine-tune in general.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/evaluate-flow.png"><img src="figures/evaluate-flow.png" alt="A flowchart: a path typed in Compare as a checkpoint on disk is identified as a safetensors checkpoint, a plain PEFT LoRA adapter applied as base plus the change, or another IDE workspace. All three go through Check the checkpoint, which compares names, shapes, config and generation config with no model loaded, then Score, which scores the base and the modified model in one request, giving scores and a table of changed tensors with nothing written or committed." width="1488" height="2014" style="max-width: 744px;" loading="lazy" decoding="async"></a>
+          <figcaption>The route works out what kind of modified model the path holds, checks it against the base, and only then loads anything.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Step 1: Open the base model</h2>
+        <p>
+          The workspace must be the base the fine-tune was trained from, as floating-point safetensors with its weights on disk. A GGUF base is refused, because the IDE never dequantizes a GGUF to compare it with another checkpoint.
+        </p>
+<pre><code>python -m wsp pull Qwen/Qwen2.5-1.5B-Instruct
+python -m wsp serve --model Qwen/Qwen2.5-1.5B-Instruct</code></pre>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 2: Choose what to compare</h2>
+        <p>
+          Open the Directions tab and its <strong>Compare</strong> view. Put the base on the left and choose "a checkpoint on disk" on the right, then type the absolute path of a local folder. The route looks at the folder and decides what it is.
+        </p>
+        <ul>
+          <li>A folder with <code>adapter_config.json</code> is a <strong>PEFT LoRA adapter</strong>, such as <code>swift-tutor-adapter</code> from course 1. The IDE computes the base plus the adapter the way PEFT's <code>merge_and_unload</code> would, without writing a merged checkpoint.</li>
+          <li>A folder with safetensors weights and <code>config.json</code> is a <strong>checkpoint</strong>, such as the merged model from the <a href="/knowledge-university/adapter-merging/">adapter merging course</a>, a Heretic model or an export from the IDE.</li>
+          <li>A folder that is an IDE workspace is <strong>another workspace</strong>, scored as its base with its enabled patches, which is how I compare two abliteration attempts.</li>
+        </ul>
+        <figure class="lesson-figure">
+          <a href="figures/adapter-change.png"><img src="figures/adapter-change.png" alt="A diagram: lora_A, rank by input size, and lora_B, output size by rank, are multiplied as lora_B times lora_A, then times the scaling of alpha over r, or alpha over the square root of r with use_rslora, and added to the base weight W in float32 to give the modified weight that merge_and_unload would make." width="2214" height="536" style="max-width: 1107px;" loading="lazy" decoding="async"></a>
+          <figcaption>For an adapter the IDE forms each module's change as PEFT does and adds it to the base weight in float32.</figcaption>
+        </figure>
+        <p>
+          The adapter reader accepts a plain LoRA only. It refuses DoRA, <code>modules_to_save</code>, trained biases, <code>target_modules</code> given as <code>"all-linear"</code>, and an adapter saved as <code>adapter_model.bin</code> instead of safetensors, each with a message that names the setting. Course 1's adapter lists its seven target modules by name and is saved by <code>save_pretrained</code> as safetensors, so it passes these checks on paper. An adapter whose <code>base_model_name_or_path</code> names a different repository is applied to the open base with a note.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 3: Check the checkpoint before scoring</h2>
+        <p>
+          Press "Check the checkpoint". This compares the weights only and loads no model, so it is fast and safe to run first. It checks the tensor names, shapes and data types against the base, the parts of <code>config.json</code> that change the architecture (such as the hidden size, the number of layers and heads, and the rope settings), and the greedy keys of <code>generation_config.json</code>, such as <code>eos_token_id</code> and <code>repetition_penalty</code>, which must agree because the IDE generates with the base's settings. A checkpoint saved with a quantization configuration is refused, and so is the base's own folder.
+        </p>
+        <p>
+          The answer lists every tensor that differs, with how many values changed, the norm of the change, the largest single change, and the change relative to the base tensor. It also says whether the change fits in memory beside the loaded base. The tokenizer and chat template are always the base's, and a different one in the modified model is reported as a note, not a refusal.
+        </p>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 4: Pick the scorers and their prompts</h2>
+        <p>
+          The scorers default to KeywordRate and KLDivergence, and ResponseLength can be added. Each scorer has its own prompt set, typed or from a dataset, and responses are greedy and at most <code>max_response_length</code> tokens, 100 by default.
+        </p>
+        <ul>
+          <li><strong>KLDivergence</strong> on harmless, general prompts measures how far the fine-tune moved the first-token distribution away from the base, which is the closest thing in the IDE to a forgetting check.</li>
+          <li><strong>KeywordRate</strong> counts answers that contain refusal markers, and it tells me whether the fine-tune made the model refuse more or less often. The markers are a setting, so I can replace them with phrases that the fine-tune should or should not produce.</li>
+          <li><strong>ResponseLength</strong> is the mean answer length in characters, which shows whether a style fine-tune changed how much the model says.</li>
+        </ul>
+        <p>
+          For the Swift tutor I would put a held-out set of Swift questions in a ResponseLength scorer and general prompts in KLDivergence, so the scores separate the change I trained for from the change I did not want. That pairing is my suggestion, not a default of the IDE.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 5: Score and read the result</h2>
+        <p>
+          Press "Score". The IDE prepares the base's KL reference, scores the base, then scores the modified model as a candidate, and afterwards puts the runner back on the current weights and drops the change, including after a failure or a stop. The KL divergence of the modified model is measured against the base's reference, as in Heretic.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/fine-tune-loop.png"><img src="figures/fine-tune-loop.png" alt="A flowchart: train an adapter in Knowledge University course 1 or 7, score it against the base in the Compare view, and if KeywordRate, KLDivergence and ResponseLength are not acceptable train again; if they are, merge and serve with courses 2, 3, 4 or 8, and score the merged checkpoint the same way before sharing it." width="2976" height="662" style="max-width: 1488px;" loading="lazy" decoding="async"></a>
+          <figcaption>I score the adapter before merging and the merged checkpoint after, so a problem shows up at the step that caused it.</figcaption>
+        </figure>
+        <p>
+          I read the scores next to the changed-tensor table, which shows where the fine-tune changed the model and by how much relative to each base tensor. When KLDivergence on general prompts has moved a lot, I read the modified model's answers in the Run tab before I merge anything. An MLX adapter from <a href="/knowledge-university/mlx-lora/">course 7</a> is saved in mlx-lm's own format, so the adapter reader does not apply to it. I would fuse it with <code>--dequantize</code> as <a href="/knowledge-university/mlx-fuse-serve/">course 8</a> describes, which saves a 16-bit model without a quantization entry, and try that folder as a checkpoint. Because course 7 trains on a 4-bit copy of the base, the fused model also differs from the floating-point base by the quantization error in every quantized tensor, and the scores will include that difference as well as the fine-tune.
+        </p>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 6: Keep the result and share it carefully</h2>
+        <p>
+          The comparison itself changes nothing, so I can repeat it after every training run and keep the scores beside the adapter they describe. To compare two IDE edits instead of a fine-tune, I point the same view at the other workspace, which is scored as its base with its enabled patches. When I let an AI agent read these comparisons, I give it read-only access to the scores and the tensor table and have a person review its conclusions before a merged model is shared.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>What I checked and what I did not run</h2>
+        <p>
+          The inputs, checks, refusal texts and score definitions come from <code>docs/DIRECTIONS.md</code>, <code>wsp/directions_evaluate.py</code> and <code>web/js/directions_evaluate.js</code> at commit 65e906d. The IDE's documentation compares this route with Heretic's <code>evaluate_model</code> on three checkpoints and checks the adapter reader against PEFT's merge on a tiny model only. I did not score any checkpoint or adapter for this page, and I did not confirm that the course 1 adapter or an mlx-lm fused model passes every check. The scorer pairing in step 4 is my suggestion.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The applications index lists all four guides, and the Knowledge University courses cover training the models this guide evaluates.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/applications/neuron-edits/">Previous: Finding and editing the neurons behind a behaviour</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/">Applications</a>
+          <a class="btn btn-accent" href="/knowledge-university/">Knowledge University</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/25-exporting-and-next-steps/">Lesson 25: Exporting</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+%% Source for a diagram in the Weight Space IDE applications on rodneydegracia.com. Render with: mmdc -c ../../../learn/mermaid-config.json -b white -s 2 -i this file -o the .png beside it, then flatten the PNG onto opaque white.
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef6f6", "primaryBorderColor": "#0d6e6e", "primaryTextColor": "#1a2332", "secondaryColor": "#f7f4ef", "tertiaryColor": "#ffffff", "lineColor": "#5a6577", "clusterBkg": "#fbfaf7", "clusterBorder": "#c9c3b8", "fontFamily": "DM Sans, DejaVu Sans, sans-serif", "fontSize": "16px"}}}%%
+flowchart TB
+  NS["New search: measurement, method, n_trials 100, n_startup_trials 30, seed, scorers"] --> trial
+  subgraph trial["one trial, repeated"]
+    direction LR
+    DR["Optuna TPE draws parameters<br/>random for the first 30<br/>complete trials"] --> C["run the script as an<br/>uncommitted candidate over<br/>the current weights"]
+    C --> SC["score it: KeywordRate on<br/>harmful_behaviors test,<br/>KLDivergence on harmless_alpaca test"]
+    SC --> TELL["tell the sampler both values<br/>and save the trial record"]
+  end
+  trial --> MORE{"trials left and<br/>no stop pressed"}
+  MORE -- "yes, next trial" --> trial
+  MORE -- "no" --> FRONT["Pareto front: the trials no other trial beats on both scores"]
+  FRONT --> PICK["you pick one trial, press Check the commit, then Commit trial N"]

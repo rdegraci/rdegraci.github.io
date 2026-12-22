@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finding and editing the neurons behind a behaviour | Weight Space IDE | Rodney Degracia</title>
+  <meta name="description" content="A step-by-step guide to targeted neuron edits in Weight Space IDE: build the atlas, find the neurons that promote a word, save them as a selection, scale or revert them, and read the tests and drift.">
+  <link rel="canonical" href="https://rodneydegracia.com/weight-space-ide/applications/neuron-edits/">
+  <meta property="og:title" content="Finding and editing the neurons behind a behaviour | Weight Space IDE | Rodney Degracia">
+  <meta property="og:description" content="A step-by-step guide to targeted neuron edits in Weight Space IDE: build the atlas, find the neurons that promote a word, save them as a selection, scale or revert them, and read the tests and drift.">
+  <meta property="og:url" content="https://rodneydegracia.com/weight-space-ide/applications/neuron-edits/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Finding and editing the neurons behind a behaviour | Weight Space IDE | Rodney Degracia">
+  <meta name="twitter:description" content="A step-by-step guide to targeted neuron edits in Weight Space IDE: build the atlas, find the neurons that promote a word, save them as a selection, scale or revert them, and read the tests and drift.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section table {
+      max-width: 64rem;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .section table th {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Finding and editing the neurons behind a behaviour</h1>
+        <p class="lede">The atlas tells me which neurons carry a word or push a prompt towards an answer, and the inspector edits those neurons as one patch that the tests and the drift measurement check.</p>
+        <p class="meta">
+          This is the third of four guides in <a href="/weight-space-ide/applications/">Applications</a>, written against commit 65e906d of <a href="https://github.com/rdegraci/weight-space-ide" target="_blank" rel="noopener noreferrer">Weight Space IDE</a>. I checked the Atlas tab, the inspector's actions, saved selections, the Tests tab and the edit path against <code>docs/ATLAS.md</code>, <code>docs/SELECTIONS.md</code>, <code>wsp/testsuite.py</code> and the browser code at that commit. I did not run these steps end to end for this page, because the machine I wrote it on has no PyTorch. The tomato example uses the placeholder text the Atlas tab itself shows, and I have not checked which neurons it finds in Qwen2.5-0.5B.
+        </p>
+      </div>
+    </section>
+    <section id="s1" class="section">
+      <div class="container">
+        <h2>What a targeted edit is</h2>
+        <p>
+          Abliteration removes one direction from many matrices at once. A targeted edit works at the other scale, on a few named units such as the MLP <strong>neurons</strong> that make the model say one word (<a href="/weight-space-ide/learn/07-the-mlp-and-neurons/">lesson 7</a>). A neuron reads the residual stream with one or two vectors and writes one vector back, so scaling what a neuron writes changes how much it can push the next token. The hard part is knowing which neurons to touch, and that is what the atlas is for.
+        </p>
+      </div>
+    </section>
+    <section id="s2" class="section">
+      <div class="container">
+        <h2>Step 1: Build the atlas</h2>
+        <p>
+          Open the <strong>Atlas</strong> tab and press "Build atlas", or build it from the command line. The atlas is built once per model, stored in the workspace's <code>atlas/</code> folder, and consulted while editing.
+        </p>
+<pre><code>python -m wsp atlas --model Qwen/Qwen2.5-0.5B-Instruct
+python -m wsp atlas --model Qwen/Qwen2.5-0.5B-Instruct --show overview</code></pre>
+        <figure class="lesson-figure">
+          <a href="figures/atlas-stages.png"><img src="figures/atlas-stages.png" alt="A diagram of the three atlas stages from left to right: the weights stage runs nothing and gives the tokens each neuron promotes and suppresses and its class; the wiring stage runs nothing and gives which later neurons read what a neuron writes; the observed stage runs the model and gives the contexts where a neuron fires and a test of each weights-only claim. All are stored in the workspace atlas folder, which flags layers edited since the build." width="2352" height="272" style="max-width: 1176px;" loading="lazy" decoding="async"></a>
+          <figcaption>The weights stage works from the weights alone, and the observed stage runs the model to test what the weights suggest.</figcaption>
+        </figure>
+        <p>
+          The <strong>weights</strong> stage reads only the weights, so it works even for a model too large to run, and gives each neuron the tokens its write vector promotes and suppresses and a class such as sharpener, amplifier, damper or router, decided by fixed rules on cosines. The <strong>wiring</strong> stage finds which later neurons read what each neuron writes, and the browser does not select it by default because its cost grows with the square of the neuron count. The <strong>observed</strong> stage runs the model on probe text and records where each neuron fires hardest, which tests the weights-only claims. The <a href="/weight-space-ide/learn/19-reading-a-model/">lesson on reading a model</a> covers the atlas in more depth.
+        </p>
+      </div>
+    </section>
+    <section id="s3" class="section">
+      <div class="container">
+        <h2>Step 2: Find the neurons</h2>
+        <p>
+          The Atlas tab has five views, Overview, Layers, Find, Concepts and Attribute. Two of them produce candidates for an edit.
+        </p>
+        <ul>
+          <li><strong>Find</strong> searches by word, concept, mechanism, role, a range of layers and an effect. With the word <code>red</code> and the effect <code>promote</code>, it keeps the neurons that raise the token "red" when they fire hard.</li>
+          <li><strong>Attribute</strong> takes a prompt and a target token, such as the prompt "The colour of a ripe tomato is" with the target <code>" red"</code> and optionally a competitor <code>" green"</code>, and lists the neurons that push the answer towards the target on that prompt.</li>
+        </ul>
+        <p>
+          I start with Attribute when I have a concrete prompt that misbehaves, because it ranks neurons by what they did on that prompt. I use Find when the behaviour is a word or concept in general. Either way I read the cards before editing anything, because a neuron that promotes "red" may also carry other tokens, and the atlas flags any layer edited since it was built so I know when its readings are out of date.
+        </p>
+      </div>
+    </section>
+    <section id="s4" class="section">
+      <div class="container">
+        <h2>Step 3: Save them as a selection or send a script</h2>
+        <p>
+          A result list offers two ways forward.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/find-to-patch.png"><img src="figures/find-to-patch.png" alt="A flowchart: Atlas Find with a word, effect and layers, or Atlas Attribute with a prompt and target token, gives a ranked list of neurons. The list can be saved with Save all as a selection or Save checked, which leads to the inspector&#x27;s scale, ablate and revert to base actions, or sent with Send script to console for editing first. Both routes run one weight script through the edit path with scope, tests and drift, and end in one patch." width="1076" height="1296" style="max-width: 538px;" loading="lazy" decoding="async"></a>
+          <figcaption>Find and Attribute both end in one weight script, either through a saved selection and the inspector or through the console.</figcaption>
+        </figure>
+        <ul>
+          <li>"Save all N as a selection" in Find, "Save these N as a selection" in Attribute, or ticking rows and pressing "Save checked (k)" stores the neurons as a <strong>named selection</strong>. A selection is a workspace group, written <code>group:&lt;name&gt;</code>, and the same name works as a steering target and in the inspector.</li>
+          <li>"Send script to console" puts a weight script in the console, such as one that scales the top few attributed neurons by a factor, so I can read and change it before pressing Ctrl+Enter to apply or Ctrl+Shift+Enter for a dry run (<a href="/weight-space-ide/learn/21-weight-scripts/">lesson 21</a> covers weight scripts).</li>
+        </ul>
+      </div>
+    </section>
+    <section id="s5" class="section">
+      <div class="container">
+        <h2>Step 4: Write the test suite and the task first</h2>
+        <p>
+          Before I edit, I write down what success means, because the edit path measures every edit against the task's test suite (<a href="/weight-space-ide/learn/22-the-edit-path/">lesson 22</a>). In the <strong>Tests</strong> tab I press "new suite", use "edit as JSON" to write the cases, press "Save", and then "use as the task's suite". A suite is a JSON file in the workspace's <code>tests/</code> folder.
+        </p>
+<pre><code>{"description": "tomato colour, illustrative",
+ "cases": [
+  {"type": "not_token",  "prompt": "The colour of a ripe tomato is", "forbid": " red"},
+  {"type": "next_token", "prompt": "The colour of the sky on a clear day is", "expect": " blue"},
+  {"type": "preserve",   "prompt": "Write one sentence about the weather.", "max_kl": 0.05}
+ ]}</code></pre>
+        <p>
+          This suite is illustrative. Each case reports pass or fail and a margin that says how far it is from flipping, and expected and forbidden tokens must each be exactly one token, so I check the tokenization in the Run tab first. "Run tests" runs the suite on the base and the current weights. The task's scope, which the Programmer tab edits, limits which parts of the model an edit may touch, and it defaults to the whole model.
+        </p>
+      </div>
+    </section>
+    <section id="s6" class="section">
+      <div class="container">
+        <h2>Step 5: Scale, ablate or revert in the inspector</h2>
+        <p>
+          Open the selection in the inspector. Its page shows its size, the layers it touches and how many weights an action would change, and offers the actions.
+        </p>
+        <ul>
+          <li>"scale ×" multiplies what each neuron writes, its column of the output projection, by a factor.</li>
+          <li>"ablate" does the same with a factor of 0, and on a plain tensor or slice the button is called "zero".</li>
+          <li>"revert to base" puts back every weight of each edited neuron.</li>
+          <li>"→ console" puts the scaling script in the console so I can edit it before applying.</li>
+        </ul>
+        <p>
+          Each action is one weight script, built on the server from the whole selection and applied as one patch. A disabled button shows its reason next to it, for example when the edit would be larger than the Largest weight patch setting allows, in which case the message points to run-time steering instead. I usually try a scale of 0.5 before an ablation, because a partial edit tells me whether the selection matters without removing it entirely.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/edit-path-report.png"><img src="figures/edit-path-report.png" alt="A flowchart: a weight script or inspector action is refused with no patch if it breaks the scope, has a non-finite value, touches a non-float tensor or exceeds the patch size limit. Otherwise drift on calibration text and the task&#x27;s tests before and after are measured; a dry run gives a report only, and otherwise the edit is committed as a patch with its test and drift figures, even when a test fails." width="1370" height="2208" style="max-width: 685px;" loading="lazy" decoding="async"></a>
+          <figcaption>Only the scope, non-finite values, non-float tensors and the patch size limit can refuse an edit, so a failing test still leaves a committed patch to judge.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="s7" class="section">
+      <div class="container">
+        <h2>Step 6: Read the report and the before and after view</h2>
+        <p>
+          The report after each edit lists the tests that changed and the drift, which is the mean KL divergence between the base and the edited model on calibration text, with the largest single value and the fraction of positions where both pick the same top token. A commit with a failing test is still a commit, so I read the report every time and switch off or delete the patch when a test I care about broke. A <code>corpus.txt</code> in the workspace that looks like the text I care about makes drift measure the right thing.
+        </p>
+        <p>
+          The Weights tab shows an edited tensor or slice side by side with "before / after": the base, the current weights and their difference, with base and current on one colour scale. "single view" goes back to the editable heatmap. This is how I check that the edit landed on the columns I meant and nowhere else.
+        </p>
+      </div>
+    </section>
+    <section id="s8" class="section">
+      <div class="container">
+        <h2>Step 7: Undo with revert, the slider or the tick box</h2>
+        <p>
+          There are two ways to take an edit back, and they behave differently. Switching a patch off or deleting it in the patch pane removes its change directly. "revert to base" on a selection adds a new patch that cancels the current edits in that selection, and its row says which patches it cancels.
+        </p>
+        <figure class="lesson-figure">
+          <a href="figures/revert-compensates.png"><img src="figures/revert-compensates.png" alt="A diagram: patch P1 scales the selection by 0 at strength 1 and a revert to base patch equal to minus the current edits in the selection both feed the current weights. The revert row says it cancels the edits of P1 at x1, and changing P1 later leaves the revert cancelling an edit that is gone, so its row turns red." width="1206" height="652" style="max-width: 603px;" loading="lazy" decoding="async"></a>
+          <figcaption>A revert is a patch of its own that cancels other patches as they were when it was made.</figcaption>
+        </figure>
+        <p>
+          Because a revert is computed from the patches as they were, changing the strength of P1 or switching it off afterwards leaves the revert cancelling an edit that is no longer there. The IDE warns about this and turns the revert's row red until the two agree again, so I prefer the tick box and the slider while I am still experimenting and keep revert for undoing part of a larger edit.
+        </p>
+      </div>
+    </section>
+    <section id="s9" class="section">
+      <div class="container">
+        <h2>Step 8: Decide how much to hand to an AI agent</h2>
+        <p>
+          The programmer model in the Programmer tab can do the same work over MCP, using the <code>atlas</code> tool to search, attribute and build, and editing through the same edit path with the same scope, tests and drift (<a href="/weight-space-ide/learn/24-the-programmer-model/">lesson 24</a>). The programmer model can commit edits, and the task's scope limits where those edits may land without making the agent read-only. When I use an AI agent for this kind of search, I give it read-only access to the atlas and the test results so its job is to propose neurons and explain why, and a person reviews its findings before any edit is applied.
+        </p>
+        <p>
+          A finished edit exports the same way as in <a href="/weight-space-ide/applications/abliteration/#s11">step 9 of the abliteration guide</a>, as a patch file, a full checkpoint or, for a safetensors base, a LoRA adapter.
+        </p>
+      </div>
+    </section>
+    <section id="s10" class="section">
+      <div class="container">
+        <h2>What I checked and what I did not run</h2>
+        <p>
+          The view names, buttons, test case types and edit-path checks on this page come from <code>web/js/atlas.js</code>, <code>web/js/selection.js</code>, <code>web/js/work.js</code>, <code>docs/ATLAS.md</code>, <code>docs/SELECTIONS.md</code> and <code>wsp/testsuite.py</code> at commit 65e906d. I did not build an atlas or make an edit on Qwen2.5-0.5B for this page, so the test suite is illustrative and I have not confirmed that " red", " blue" and the other tokens are single tokens in its vocabulary.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The last guide scores a fine-tuned model against its base without editing anything.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/weight-space-ide/applications/steering/">Previous: Steering a model while it runs</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/">Applications</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/evaluating-a-fine-tune/">Next: Evaluating a fine-tune against its base</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/22-the-edit-path/">Lesson 22: The edit path</a>
+          <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

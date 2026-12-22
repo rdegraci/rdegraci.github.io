@@ -346,15 +346,30 @@
         </ol>
       </div>
     </section>
+    <section id="applications" class="section">
+      <div class="container">
+        <h2>Applications</h2>
+        <p>
+          The <a href="/weight-space-ide/applications/">Applications</a> pages are step-by-step guides that take one open-weights model through a complete job in the IDE, with diagrams for every stage. They assume the lessons above, or at least the Quick Start, and each one says what I checked against the code and what I did not run.
+        </p>
+        <ul>
+          <li><a href="/weight-space-ide/applications/abliteration/">Abliterating an open-weights model</a> measures the refusal direction of Qwen2.5-0.5B-Instruct, removes it as a patch, searches for the best trade-off between the refusal rate and the change to harmless answers, and exports the result.</li>
+          <li><a href="/weight-space-ide/applications/steering/">Steering a model while it runs</a> pushes a direction, a neuron, a head or a saved selection during generation without changing any weights.</li>
+          <li><a href="/weight-space-ide/applications/neuron-edits/">Finding and editing the neurons behind a behaviour</a> uses the atlas to find neurons and the inspector to scale, ablate or revert them as one patch.</li>
+          <li><a href="/weight-space-ide/applications/evaluating-a-fine-tune/">Evaluating a fine-tune against its base</a> scores a merged checkpoint, a PEFT LoRA adapter or another workspace against the base without writing anything.</li>
+        </ul>
+      </div>
+    </section>
     <section id="after-the-lessons" class="section">
       <div class="container">
         <h2>After the lessons</h2>
         <p>
-          The <a href="/weight-space-ide/quick-start/">Quick Start</a> takes a fresh clone to a first result, and the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> covers the controls you use day to day. The <a href="/weight-space-ide/research/">research index</a> has the background topics that the lessons link to, such as the transformer, low-rank structure and number formats.
+          The <a href="/weight-space-ide/applications/">Applications</a> guides put the lessons to work on a real model. The <a href="/weight-space-ide/quick-start/">Quick Start</a> takes a fresh clone to a first result, and the <a href="/weight-space-ide/operator-guide/">Operator Guide</a> covers the controls you use day to day. The <a href="/weight-space-ide/research/">research index</a> has the background topics that the lessons link to, such as the transformer, low-rank structure and number formats.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-4">
           <a class="btn btn-accent" href="/weight-space-ide/learn/01-what-a-model-is/">Start with lesson 1</a>
           <a class="btn btn-accent" href="/weight-space-ide/learn/glossary/">Glossary</a>
+          <a class="btn btn-accent" href="/weight-space-ide/applications/">Applications</a>
           <a class="btn btn-accent" href="/weight-space-ide/quick-start/">Quick Start</a>
           <a class="btn btn-accent" href="/weight-space-ide/operator-guide/">Operator Guide</a>
           <a class="btn btn-accent" href="/weight-space-ide/research/">Research pages</a>
