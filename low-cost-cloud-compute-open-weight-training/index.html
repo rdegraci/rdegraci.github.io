@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrating Low-Cost External Cloud Compute for Specialized Open-Weight Model Training | Rodney Degracia</title>
+  <meta name="description" content="A white paper on integrating low-cost external cloud GPUs into specialized open-weight model training, where an agentic system prepares each job and a human operator runs it, with cost estimates and expected job counts.">
+  <link rel="canonical" href="https://rodneydegracia.com/low-cost-cloud-compute-open-weight-training/">
+  <meta property="og:title" content="Integrating Low-Cost External Cloud Compute for Specialized Open-Weight Model Training | Rodney Degracia">
+  <meta property="og:description" content="A white paper on integrating low-cost external cloud GPUs into specialized open-weight model training, where an agentic system prepares each job and a human operator runs it, with cost estimates and expected job counts.">
+  <meta property="og:url" content="https://rodneydegracia.com/low-cost-cloud-compute-open-weight-training/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Integrating Low-Cost External Cloud Compute for Specialized Open-Weight Model Training | Rodney Degracia">
+  <meta name="twitter:description" content="A white paper on integrating low-cost external cloud GPUs into specialized open-weight model training, where an agentic system prepares each job and a human operator runs it, with cost estimates and expected job counts.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+  <style>
+    .hero .subtitle {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 0;
+      max-width: 64rem;
+    }
+    .section .table-scroll {
+      max-width: 64rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 1.5rem;
+    }
+    .section table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--line);
+    }
+    .section table th,
+    .section table td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .section table thead th {
+      color: var(--ink);
+      font-weight: 500;
+      background: rgba(13, 110, 110, 0.08);
+      border-bottom: 1px solid rgba(26, 35, 50, 0.2);
+    }
+    .section table tbody th {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .section table tbody tr:last-child th,
+    .section table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>White Paper: Integrating Low-Cost External Cloud Compute for Specialized Open-Weight Model Training</h1>
+        <p class="subtitle"><em>(Agent Prepares; Human Operates Jobs)</em></p>
+      </div>
+    </section>
+    <section id="abstract" class="section">
+      <div class="container">
+        <h2>Abstract</h2>
+        <p>
+          Specialized adaptation of open-weight models for LLM research domains can be performed with local orchestration and external GPU compute. This paper describes how to integrate the lowest-cost cloud GPU providers into a workflow that uses a local open-weight model together with an agentic automation system (Wiggins-style). The agent prepares all artifacts required for each training job; the human operator reviews, launches, monitors, and terminates every run. Concrete cost estimates and expected job counts are included. As of late December 2026, Vast.ai and RunPod Community Cloud remain the lowest-cost practical options.
+        </p>
+      </div>
+    </section>
+    <section id="introduction" class="section">
+      <div class="container">
+        <h2>1. Introduction</h2>
+        <p>
+          Continued pretraining or parameter-efficient fine-tuning of open-weight models requires GPU resources beyond typical local hardware. External cloud compute supplies the FLOPs while a local agentic system reduces the engineering burden. In the approach described here, the Wiggins-style agent is responsible only for preparation. It does not launch, monitor, or terminate cloud jobs. The human operator retains full control of every training run.
+        </p>
+      </div>
+    </section>
+    <section id="lowest-cost-cloud-gpu-options-december-2026" class="section">
+      <div class="container">
+        <h2>2. Lowest-Cost Cloud GPU Options (December 2026)</h2>
+        <ul>
+          <li><strong>Vast.ai</strong> (marketplace): Frequently lowest. RTX 4090 typically ~$0.40–0.45/hr; A100 80GB from ~$0.50–0.74/hr (typical ~$0.87–1.14); H100 SXM from ~$1.60–1.73/hr. Interruptible offers lower still.</li>
+          <li><strong>RunPod Community Cloud</strong>: More predictable. RTX 4090 ~$0.34/hr; A100 80GB ~$1.19/hr; H100 SXM ~$2.69/hr.</li>
+          <li>Managed providers are generally more expensive and unnecessary for most single-node adaptation work.</li>
+        </ul>
+      </div>
+    </section>
+    <section id="estimated-costs-for-typical-workloads" class="section">
+      <div class="container">
+        <h2>3. Estimated Costs for Typical Workloads</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Estimated costs for typical workloads">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Workload</th>
+                <th scope="col">Recommended GPU</th>
+                <th scope="col">Typical Duration</th>
+                <th scope="col">Estimated Cost (Vast.ai typical)</th>
+                <th scope="col">Estimated Cost (RunPod Community)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">QLoRA fine-tune 7–8B</th>
+                <td>RTX 4090</td>
+                <td>2–6 h</td>
+                <td>$0.80–$2.70</td>
+                <td>$0.70–$2.00</td>
+              </tr>
+              <tr>
+                <th scope="row">QLoRA fine-tune 30–34B</th>
+                <td>RTX 4090 / A100 80GB</td>
+                <td>6–15 h</td>
+                <td>$2.40–$17</td>
+                <td>$2–$18</td>
+              </tr>
+              <tr>
+                <th scope="row">QLoRA fine-tune 70B</th>
+                <td>A100 80GB</td>
+                <td>10–30 h</td>
+                <td>$9–$34</td>
+                <td>$12–$36</td>
+              </tr>
+              <tr>
+                <th scope="row">Modest continued pretraining (7–13B)</th>
+                <td>A100 80GB or H100</td>
+                <td>20–80 h</td>
+                <td>$17–$140</td>
+                <td>$24–$215</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          QLoRA experiments commonly finish under $40; interruptible instances can reduce these figures further when checkpointing is used.
+        </p>
+      </div>
+    </section>
+    <section id="role-of-the-wiggins-agent" class="section">
+      <div class="container">
+        <h2>4. Role of the Wiggins Agent</h2>
+        <p>
+          The agent prepares everything needed for a job but does not start or manage the run:
+        </p>
+        <ul>
+          <li>Generates or revises training scripts, configuration files, and Docker/conda environments.</li>
+          <li>Builds or filters the domain dataset from public sources.</li>
+          <li>Produces launch commands, environment variables, and checklist instructions for the chosen provider.</li>
+          <li>Writes monitoring and checkpointing logic that the operator can use.</li>
+          <li>After a run completes, analyzes logs or metrics supplied by the operator and proposes the next configuration or data changes.</li>
+        </ul>
+        <p>
+          All launch, monitoring, cost-control, and termination decisions remain with the human operator.
+        </p>
+      </div>
+    </section>
+    <section id="estimated-number-of-jobs" class="section">
+      <div class="container">
+        <h2>5. Estimated Number of Jobs</h2>
+        <p>
+          A practical path to a usable specialized model typically requires the following volume of runs (human-operated):
+        </p>
+        <ul>
+          <li><strong>Initial exploration and debugging</strong> (5–15 jobs): Small-scale QLoRA runs on a 7–8B base to validate data format, learning rates, and scripts. Most last 1–6 hours.</li>
+          <li><strong>Main adaptation series</strong> (8–20 jobs): Larger QLoRA or continued-pretraining runs on the chosen base model (often 8B–70B class) using the best data mixture and hyperparameters. Includes ablations on data subsets, learning-rate schedules, and rank/LoRA settings.</li>
+          <li><strong>Refinement and evaluation</strong> (5–12 jobs): Additional runs that incorporate synthetic data, longer training, or targeted fixes identified from earlier results. Simple evaluation harnesses may be run locally or on small cloud instances.</li>
+          <li><strong>Total expected</strong>: 18–47 jobs for a solid first specialized model. Many of the early jobs are short and inexpensive. A focused effort that reuses successful configurations can stay toward the lower end of this range.</li>
+        </ul>
+        <p>
+          Additional jobs become necessary only if the operator pursues extensive ablations or larger-scale continued pretraining.
+        </p>
+      </div>
+    </section>
+    <section id="integration-architecture-and-operator-workflow" class="section">
+      <div class="container">
+        <h2>6. Integration Architecture and Operator Workflow</h2>
+        <ol>
+          <li>Local agent prepares scripts, data, configs, and step-by-step launch instructions for the chosen low-cost provider.</li>
+          <li>Human operator reviews the package, selects a live low-price instance (Vast.ai or RunPod Community), uploads or mounts data, and starts the job.</li>
+          <li>Operator monitors progress, cost, and logs; intervenes or terminates as needed.</li>
+          <li>On completion or failure, operator downloads checkpoints and logs and supplies them to the agent.</li>
+          <li>Agent proposes the next iteration; operator decides whether to prepare and run another job.</li>
+        </ol>
+      </div>
+    </section>
+    <section id="cost-control-practices" class="section">
+      <div class="container">
+        <h2>7. Cost-Control Practices</h2>
+        <ul>
+          <li>Operator sets personal spend limits and prefers interruptible instances for restartable work.</li>
+          <li>Agent includes automatic-shutdown logic in scripts, but the operator still terminates instances manually.</li>
+          <li>Persistent volumes enable cheap resumption after interruption.</li>
+          <li>Smallest suitable GPU is chosen for each job.</li>
+        </ul>
+      </div>
+    </section>
+    <section id="limitations-and-trade-offs" class="section">
+      <div class="container">
+        <h2>8. Limitations and Trade-offs</h2>
+        <p>
+          Marketplace reliability varies. The operator must remain available to manage runs. Data transfer adds modest overhead. The approach does not automate the full loop; it deliberately keeps the human in control of every compute expenditure.
+        </p>
+      </div>
+    </section>
+    <section id="conclusion" class="section">
+      <div class="container">
+        <h2>9. Conclusion</h2>
+        <p>
+          Lowest-cost external compute (primarily Vast.ai and RunPod Community Cloud) can be combined with a local open-weight model and a Wiggins-style agent to produce specialized LLM-research models at modest expense. The agent prepares all necessary artifacts; the human operator manages each job. A functional specialized model can typically be reached in roughly 18–47 human-operated runs, with the majority of early experiments costing only a few dollars each. This division of labor keeps costs transparent and under direct human control while still substantially reducing the engineering effort required.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/#research">Back to Research</a>
+          <a class="btn btn-accent" href="/">Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
