@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training Specialized LLM Research Models Using Open-Weight Foundations | Rodney Degracia</title>
+  <meta name="description" content="A white paper on using open-weight models as the foundation for specialized LLM research assistants, covering training approaches, capabilities, limitations and an implementation path built on publicly available weights, data and tooling.">
+  <link rel="canonical" href="https://rodneydegracia.com/specialized-llm-research-models/">
+  <meta property="og:title" content="Training Specialized LLM Research Models Using Open-Weight Foundations | Rodney Degracia">
+  <meta property="og:description" content="A white paper on using open-weight models as the foundation for specialized LLM research assistants, covering training approaches, capabilities, limitations and an implementation path built on publicly available weights, data and tooling.">
+  <meta property="og:url" content="https://rodneydegracia.com/specialized-llm-research-models/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Training Specialized LLM Research Models Using Open-Weight Foundations | Rodney Degracia">
+  <meta name="twitter:description" content="A white paper on using open-weight models as the foundation for specialized LLM research assistants, covering training approaches, capabilities, limitations and an implementation path built on publicly available weights, data and tooling.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>White Paper: Training Specialized LLM Research Models Using Open-Weight Foundations</h1>
+      </div>
+    </section>
+    <section id="abstract" class="section">
+      <div class="container">
+        <h2>Abstract</h2>
+        <p>
+          Restrictions on the use of certain frontier models for advanced LLM research have increased interest in independent alternatives. This paper describes how open-weight models can be used as the foundation for specialized systems focused on pretraining data, tokenizers, architectures, optimizers, and scaling. We outline practical training approaches, the capabilities that can be achieved, inherent limitations relative to the strongest general models, and an implementation path that relies entirely on publicly available weights, data, and tooling.
+        </p>
+      </div>
+    </section>
+    <section id="introduction" class="section">
+      <div class="container">
+        <h2>1. Introduction</h2>
+        <p>
+          Some frontier laboratories now limit the use of their strongest public models for interactive assistance on core LLM pretraining research. These restrictions do not apply to open-weight models. Open-weight systems can be freely continued-pretrained, fine-tuned, and deployed without the same policy constraints, providing a practical route for researchers and organizations that want specialized capability in the restricted domains.
+        </p>
+      </div>
+    </section>
+    <section id="starting-point" class="section">
+      <div class="container">
+        <h2>2. Open-Weight Models as the Starting Point</h2>
+        <p>
+          Open-weight bases (including models in the Llama, Qwen, DeepSeek, Mistral, and OLMo families, among others) already contain substantial general knowledge and reasoning ability. They can be adapted for LLM research domains through:
+        </p>
+        <ul>
+          <li>Continued pretraining on domain-specific corpora</li>
+          <li>Supervised fine-tuning and preference optimization</li>
+          <li>Efficient adaptation methods such as LoRA and QLoRA</li>
+        </ul>
+        <p>
+          Because the weights are openly available, researchers retain full control over data, training process, and resulting checkpoints. No external usage policy governs what research topics the adapted model may assist with.
+        </p>
+      </div>
+    </section>
+    <section id="training-approaches" class="section">
+      <div class="container">
+        <h2>3. Practical Training Approaches</h2>
+        <p>
+          Implementation on open-weight models typically follows these steps:
+        </p>
+        <ul>
+          <li><strong>Base model selection</strong>: Choose a strong open-weight model whose size matches available compute. Larger bases generally retain better general reasoning after adaptation; smaller bases are more practical for limited hardware.</li>
+          <li><strong>Domain data preparation</strong>: Assemble public materials covering the target topics—arXiv papers on architectures and optimizers, open-source training code, tokenizer implementations, scaling studies, and related technical writing. Standard filtering and formatting pipelines apply.</li>
+          <li><strong>Continued pretraining</strong>: Resume next-token prediction on the domain corpus. This improves technical fluency and distributional familiarity without requiring a full pretraining run from scratch.</li>
+          <li><strong>Post-training</strong>: Apply supervised fine-tuning on high-quality research-oriented examples (problem decompositions, implementation guidance, ablation design). Preference optimization can further encourage careful technical reasoning. Parameter-efficient methods (LoRA/QLoRA) make this feasible on modest hardware.</li>
+          <li><strong>Tooling</strong>: Open ecosystems provide the necessary infrastructure (Transformers, TRL, Unsloth, Axolotl, and related libraries). Training can be performed locally, on institutional clusters, or on commercial GPU clouds.</li>
+        </ul>
+        <p>
+          All stages use publicly available weights and data. The resulting model has no inherited restrictions on the research topics it may discuss or assist with.
+        </p>
+      </div>
+    </section>
+    <section id="capabilities-and-limitations" class="section">
+      <div class="container">
+        <h2>4. Expected Capabilities and Limitations</h2>
+        <p>
+          An open-weight model adapted in this way can become substantially more useful for:
+        </p>
+        <ul>
+          <li>Explaining and comparing published techniques in the target domains</li>
+          <li>Implementing and debugging known architectures, optimizers, and data strategies</li>
+          <li>Suggesting variations and combinations of existing methods</li>
+          <li>Assisting with structured technical reasoning over literature and code</li>
+        </ul>
+        <p>
+          Limitations remain. Strong abstract reasoning and the reliable generation of novel ideas still depend primarily on the scale and quality of the original base model’s general training. Domain adaptation improves specialized competence but does not fully substitute for the broad capabilities that emerge from large-scale general pretraining. Evaluation should focus on domain-specific tasks rather than general benchmarks alone.
+        </p>
+      </div>
+    </section>
+    <section id="advantages" class="section">
+      <div class="container">
+        <h2>5. Practical Advantages of the Open-Weight Route</h2>
+        <ul>
+          <li>No policy restrictions on research assistance topics</li>
+          <li>Full ownership of training data, process, and resulting weights</li>
+          <li>Ability to release checkpoints and code for community iteration</li>
+          <li>Compatibility with efficient adaptation methods that lower the compute barrier</li>
+          <li>Freedom to combine domain adaptation with other open techniques (longer context, tool use, synthetic data generation, etc.)</li>
+        </ul>
+      </div>
+    </section>
+    <section id="conclusion" class="section">
+      <div class="container">
+        <h2>6. Conclusion</h2>
+        <p>
+          Open-weight models provide a direct and unrestricted path for building specialized systems focused on the LLM research domains that certain frontier providers currently limit. Continued pretraining and targeted post-training on public data can produce models that are meaningfully stronger research assistants within those domains. While they are unlikely to automatically equal the strongest unrestricted frontier systems on the hardest open-ended discovery tasks, they can deliver practical value for implementing, extending, and reasoning about published methods.
+        </p>
+        <p>
+          Researchers and organizations can begin with available open-weight bases, curate domain corpora, and apply established adaptation techniques. The resulting models operate without the restrictions that motivated the effort, and the entire process remains within the open ecosystem.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/#research">Back to Research</a>
+          <a class="btn btn-accent" href="/">Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
