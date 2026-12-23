@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building Specialized LLM Research Capability Outside Restricted Frontier Systems | Rodney Degracia</title>
+  <meta name="description" content="A white paper on the consequences of frontier model restrictions on LLM pretraining research and an alternative path that adapts open-weight models on public data, uses agentic automation to build the training pipeline, and refines the result with stronger models.">
+  <link rel="canonical" href="https://rodneydegracia.com/specialized-llm-research-capability/">
+  <meta property="og:title" content="Building Specialized LLM Research Capability Outside Restricted Frontier Systems | Rodney Degracia">
+  <meta property="og:description" content="A white paper on the consequences of frontier model restrictions on LLM pretraining research and an alternative path that adapts open-weight models on public data, uses agentic automation to build the training pipeline, and refines the result with stronger models.">
+  <meta property="og:url" content="https://rodneydegracia.com/specialized-llm-research-capability/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Building Specialized LLM Research Capability Outside Restricted Frontier Systems | Rodney Degracia">
+  <meta name="twitter:description" content="A white paper on the consequences of frontier model restrictions on LLM pretraining research and an alternative path that adapts open-weight models on public data, uses agentic automation to build the training pipeline, and refines the result with stronger models.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    figure.lesson-figure {
+      margin: 1.75rem 0 2rem;
+      max-width: 64rem;
+    }
+    figure.lesson-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+    }
+    figure.lesson-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+  </style>
+
+  <style>
+    .section dl {
+      max-width: 64rem;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .section dt {
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 1.25rem;
+    }
+    .section dd {
+      margin-left: 0;
+    }
+    .section ol {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+    .section ol li {
+      margin-bottom: 0.5rem;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#research">Research</a>
+        <a class="nav-link-custom" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>White Paper: Building Specialized LLM Research Capability Outside Restricted Frontier Systems</h1>
+      </div>
+    </section>
+    <section id="abstract" class="section">
+      <div class="container">
+        <h2>Abstract</h2>
+        <p>
+          Several frontier laboratories have begun restricting the use of their strongest public models for advanced research on large language model (LLM) pretraining methods. This paper examines the technical and practical consequences of those restrictions and outlines a feasible alternative path: adapting open-weight models on publicly available materials covering pretraining data, tokenizers, architectures, optimizers, and scaling. It further describes how agentic automation systems can implement much of the required engineering when external compute is available, and how stronger models can later be used to diagnose and refine the resulting specialized systems. The approach does not replicate the full research-acceleration capability of unrestricted frontier models, but it produces unrestricted, domain-competent tools using only open components and public data.
+        </p>
+      </div>
+    </section>
+    <section id="introduction" class="section">
+      <div class="container">
+        <h2>1. Introduction</h2>
+        <p>
+          Recent policy changes by certain frontier AI developers limit the degree to which their public models may assist with core LLM pretraining research. The restrictions target work on pretraining data, tokenizers, model architectures, optimizers, and scaling—at all model sizes. Blocked requests are typically redirected to earlier model versions, and some training-time measures further limit the public models’ knowledge in these areas. Internal research models operated by the same organizations remain unrestricted.
+        </p>
+        <p>
+          These measures are framed as safeguards against the rapid discovery and diffusion of algorithmic improvements (sometimes called compute multipliers) that could accelerate capability development. They create a practical gap for researchers and organizations that wish to use strong interactive assistance on those topics. This paper describes one route for addressing that gap with open-weight models and standard training techniques.
+        </p>
+      </div>
+    </section>
+    <section id="why-frontier-models-differ-on-research-assistance" class="section">
+      <div class="container">
+        <h2>2. Why Frontier Models Differ on Research Assistance</h2>
+        <p>
+          Frontier models currently outperform smaller or less extensively trained systems as research collaborators for novel algorithmic work for several interlocking reasons:
+        </p>
+        <ul>
+          <li>Greater scale (parameters and training compute) supports more complex pattern representation and knowledge storage.</li>
+          <li>More sophisticated post-training improves instruction following, self-evaluation, and productive iteration.</li>
+          <li>Longer context windows allow more of a research problem, relevant literature, and intermediate results to be held simultaneously.</li>
+          <li>Additional inference-time compute (extended reasoning, tool use) improves performance on hard technical tasks.</li>
+          <li>At certain scales, qualitative improvements appear in abstract reasoning and open-ended idea generation.</li>
+        </ul>
+        <p>
+          Parameter count alone is not sufficient; the combination of scale, data quality, training methods, and inference-time resources matters. Fine-tuning a weaker base model on existing papers improves recall and application of known techniques but does not reliably create the same capacity for rapid novel discovery.
+        </p>
+      </div>
+    </section>
+    <section id="independent-specialized-training-on-open-weight-models" class="section">
+      <div class="container">
+        <h2>3. Independent Specialized Training on Open-Weight Models</h2>
+        <p>
+          Open-weight models are not subject to the restrictions described above. They can be adapted for the relevant domains through established methods:
+        </p>
+        <ul>
+          <li><strong>Continued pretraining</strong> (domain-adaptive pretraining) on corpora of public papers, open-source training code, experimental reports, and related technical writing.</li>
+          <li><strong>Supervised fine-tuning and preference optimization</strong> on research-oriented examples such as problem decompositions, implementation guidance, and ablation design.</li>
+          <li><strong>Parameter-efficient techniques</strong> (LoRA, QLoRA, and similar methods) that reduce the compute required relative to full fine-tuning.</li>
+        </ul>
+        <p>
+          The resulting models improve technical fluency, the ability to implement and debug published methods, and structured reasoning over literature and code in the target domains. They remain free of the usage restrictions that motivated the effort. Strong abstract reasoning and reliable generation of novel ideas continue to depend primarily on the scale and quality of the base model’s original general training; domain adaptation improves specialized competence but does not fully substitute for that foundation.
+        </p>
+      </div>
+    </section>
+    <section id="agentic-automation-as-an-implementation-path" class="section">
+      <div class="container">
+        <h2>4. Agentic Automation as an Implementation Path</h2>
+        <p>
+          When external compute is available, agentic automation systems (loops that plan, generate code, execute tools, observe results, and iterate) can perform a large fraction of the engineering required to produce such a specialized model. These systems can:
+        </p>
+        <ul>
+          <li>Write training and data-preparation scripts.</li>
+          <li>Generate job configurations and launch commands for remote GPU resources.</li>
+          <li>Construct pipelines that collect, filter, and format public domain materials.</li>
+          <li>Implement monitoring, checkpointing, and basic evaluation.</li>
+          <li>Diagnose and correct common failures by reading logs and revising code.</li>
+        </ul>
+        <p>
+          Current agentic systems are effective at coding and orchestration. They remain imperfect at high-level experimental design and can benefit from occasional human review of data choices, hyperparameters, and success criteria. With external compute, however, they can produce a working training pipeline and launch it to completion.
+        </p>
+      </div>
+    </section>
+    <section id="later-refinement-with-stronger-models" class="section">
+      <div class="container">
+        <h2>5. Later Refinement with Stronger Models</h2>
+        <p>
+          Once an initial specialized open-weight model exists, a frontier model (one that does not impose the same restrictions) can be used to improve it. Typical uses include:
+        </p>
+        <ul>
+          <li>Analyzing training logs, loss curves, and sample outputs to identify weaknesses.</li>
+          <li>Generating higher-quality synthetic data or refined instruction and preference pairs.</li>
+          <li>Proposing improved hyperparameters or additional post-training steps.</li>
+          <li>Designing more targeted evaluations for the relevant research topics.</li>
+          <li>Guiding subsequent adaptation rounds on the same or a stronger open-weight base.</li>
+        </ul>
+        <p>
+          This staged approach separates the initial construction (which can be performed with more limited models and agentic tools) from later diagnosis and refinement (which can draw on stronger systems).
+        </p>
+      </div>
+    </section>
+    <section id="practical-considerations-and-limitations" class="section">
+      <div class="container">
+        <h2>6. Practical Considerations and Limitations</h2>
+        <ul>
+          <li>Compute remains the primary cost; agentic systems reduce engineering effort but do not eliminate training FLOPs.</li>
+          <li>Data quality strongly influences outcomes. Public literature is abundant, but careful curation still matters.</li>
+          <li>Evaluation should emphasize domain-specific tasks (implementation correctness, technical reasoning over research concepts) rather than general benchmarks alone.</li>
+          <li>The dual-use character of advanced AI research capability applies to independently trained systems as well as to frontier models.</li>
+          <li>Results will typically be strongest as specialized assistants for known and closely related techniques, and weaker as fully autonomous discoverers of high-impact novel improvements.</li>
+        </ul>
+      </div>
+    </section>
+    <section id="conclusion" class="section">
+      <div class="container">
+        <h2>7. Conclusion</h2>
+        <p>
+          Restrictions on the use of certain frontier models for LLM pretraining research create a gap that can be addressed, in part, by adapting open-weight models on public data. Continued pretraining and targeted post-training improve domain competence without inheriting the restrictions. Agentic automation systems can implement much of the required engineering when external compute is available, and stronger models can later diagnose and refine the results.
+        </p>
+        <p>
+          The resulting systems do not automatically match the research-acceleration performance of the strongest unrestricted frontier models. They do, however, provide practical, unrestricted tools for working with published methods in the affected domains, using only open weights, public data, and standard training techniques. The path is technically open and can be pursued by independent researchers, open projects, and organizations that prefer to operate outside the restricted interfaces.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="/#research">Back to Research</a>
+          <a class="btn btn-accent" href="/">Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
