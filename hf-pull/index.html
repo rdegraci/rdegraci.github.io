@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hf-pull | Rodney Degracia</title>
+  <meta name="description" content="Case study: hf-pull, a localhost daemon and web interface for acquiring multi-hundred-gigabyte Hugging Face Hub repositories without babysitting stalled transfers. Python 3.10+ · FastAPI · curl range requests.">
+  <link rel="canonical" href="https://rodneydegracia.com/hf-pull/">
+  <meta property="og:title" content="hf-pull | Rodney Degracia">
+  <meta property="og:description" content="Case study: hf-pull, a localhost daemon and web interface for acquiring multi-hundred-gigabyte Hugging Face Hub repositories without babysitting stalled transfers. Python 3.10+ · FastAPI · curl range requests.">
+  <meta property="og:url" content="https://rodneydegracia.com/hf-pull/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rodney Degracia">
+  <meta property="og:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="hf-pull | Rodney Degracia">
+  <meta name="twitter:description" content="Case study: hf-pull, a localhost daemon and web interface for acquiring multi-hundred-gigabyte Hugging Face Hub repositories without babysitting stalled transfers. Python 3.10+ · FastAPI · curl range requests.">
+  <meta name="twitter:image" content="https://rodneydegracia.com/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Rodney Degracia, Senior iOS Engineer | Swift/SwiftUI + AI Tools (Cursor, Claude, Codex), rodneydegracia.com">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5a6577;
+      --surface: #f7f4ef;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --line: rgba(26, 35, 50, 0.12);
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 110, 110, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(26, 35, 50, 0.06), transparent 50%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--surface) 45%, #efebe3 100%);
+      min-height: 100vh;
+    }
+
+    .brand-name,
+    h1, h2, h3 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .navbar {
+      background: rgba(251, 250, 247, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink) !important;
+    }
+
+    .nav-link-custom {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero .lede {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+      max-width: 64rem;
+    }
+
+    .hero .meta {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .hero .meta a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hero .meta a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-accent {
+      --bs-btn-color: #fff;
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
+      --bs-btn-hover-color: #fff;
+      --bs-btn-hover-bg: var(--accent-hover);
+      --bs-btn-hover-border-color: var(--accent-hover);
+      --bs-btn-active-color: #fff;
+      --bs-btn-active-bg: var(--accent-hover);
+      --bs-btn-active-border-color: var(--accent-hover);
+      padding: 0.65rem 1.35rem;
+      font-weight: 500;
+    }
+
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .section h3 {
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section h3:first-of-type {
+      margin-top: 0;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+    }
+
+    .section p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section a:not(.btn) {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .section a:not(.btn):hover {
+      text-decoration: underline;
+    }
+
+    .section ul {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 64rem;
+      padding-left: 1.25rem;
+    }
+
+    .section ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      color: var(--ink);
+      background: rgba(26, 35, 50, 0.06);
+      padding: 0.1em 0.35em;
+      font-size: 0.92em;
+    }
+
+    .section pre {
+      max-width: 64rem;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e8eef5;
+      background: #1a2332;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .proof-figure {
+      max-width: 64rem;
+      margin: 0 0 2rem;
+    }
+
+    .proof-figure img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      background: #1a2332;
+    }
+
+    .proof-figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero h1,
+      .hero .lede,
+      .hero .meta,
+      .hero .cta-row {
+        animation: rise 0.7s ease both;
+      }
+
+      .hero .lede { animation-delay: 0.08s; }
+      .hero .meta { animation-delay: 0.16s; }
+      .hero .cta-row { animation-delay: 0.24s; }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: 0;
+    }
+    .proof-figure img {
+      background: #ffffff;
+    }
+    .proof-figure a {
+      display: block;
+    }
+    .section pre code {
+      color: inherit;
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar sticky-top">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a class="navbar-brand" href="/">rodneydegracia.com</a>
+      <div class="d-flex gap-3">
+        <a class="nav-link-custom" href="/#about">About</a>
+        <a class="nav-link-custom active" href="/#projects">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>hf-pull</h1>
+        <p class="lede">hf-pull is a localhost daemon and web interface for acquiring multi-hundred-gigabyte Hugging Face Hub repositories without babysitting stalled transfers.</p>
+        <p class="meta">
+          It is a Python 3.10+ FastAPI server bound to loopback on port 3066, paired with isolated per-file transfer workers and an explicit hash verifier. You can <a href="https://github.com/rdegraci/hf-pull" target="_blank" rel="noopener noreferrer">read the code on GitHub</a> or skip ahead and <a href="#proof">see the proof</a>.
+        </p>
+        <div class="cta-row d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="https://github.com/rdegraci/hf-pull" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <a class="btn btn-accent" href="#proof">See the proof</a>
+        </div>
+      </div>
+    </section>
+    <section id="problem" class="section">
+      <div class="container">
+        <h2>The problem</h2>
+        <p>
+          Downloading a multi-hundred-gigabyte model repository from the Hugging Face Hub often turns a few hours of transfer into days of manual cleanup.
+        </p>
+        <p>
+          The default Hub client routes downloads through Xet storage, which works well for incremental uploads and deduplication but stalls or hangs during bulk pulls of finished weights. Setting <code>HF_HUB_DISABLE_XET=1</code> avoids Xet for ordinary files, yet the legacy HTTP path stops working around 50 GB per file. Manual workarounds like single-file shell loops or deleting partial cache files leave you without hang detection, largest-first ordering, automatic path routing, or a durable record of which shards are finished on disk.
+        </p>
+      </div>
+    </section>
+    <section id="why-exists" class="section">
+      <div class="container">
+        <h2>Why hf-pull exists</h2>
+        <p>
+          hf-pull is a focused local tool whose only job is pulling large model folders onto disk and proving that every byte matches the Hub.
+        </p>
+        <p>
+          A localhost server with a plain browser table was enough for that. An operator enters a repository ID and walks away while the daemon works through one file at a time, then returns to either a verified folder or a specific file and retry count to act on.
+        </p>
+      </div>
+    </section>
+    <section id="what-it-does" class="section">
+      <div class="container">
+        <h2>What hf-pull does</h2>
+        <p>
+          hf-pull runs as a FastAPI application on <code>127.0.0.1:3066</code> under <code>hf-pull daemon run</code>, and on macOS it can also install itself as the LaunchAgent <code>com.hf-pull.daemon</code> with <code>hf-pull daemon install</code>. Stopping or restarting the daemon from the command line queries <code>/api/status</code> first and refuses to interrupt an active download, queued model, or running verification unless you pass <code>--force</code>.
+        </p>
+        <p>
+          The browser interface serves Jinja templates styled with vendored Bootstrap 5.3.3 in dark mode and a first-party <code>app.js</code> script that polls <code>/api/status</code> every two seconds. Each model row shows its on-disk size, live activity, verification status, and action buttons for Open, Update, Verify, Cancel, and Delete. Clicking Open shows every file's expected size, chosen transfer path, byte progress, retry count, and verification label. Separate Settings and Logs pages edit <code>config.yaml</code> and <code>.env</code> (without ever rendering the raw <code>HF_TOKEN</code> back to the browser) and tail the timestamped session logs under the user app directory.
+        </p>
+      </div>
+    </section>
+    <section id="decisions" class="section">
+      <div class="container">
+        <h2>Three decisions</h2>
+        <h3>1. Isolate each file transfer in its own worker and route by size.</h3>
+        <p>
+          Every download starts by pinning the Hub repository to an immutable 40-character commit SHA in <code>hub_client.py</code> and reconciling that file list against <code>DownloadStore</code>. Each file is classified as complete, incomplete, or missing, and <code>build_work_queue</code> drops completed files before sorting the rest by descending expected byte size. Putting the largest shards first means a broken 80 GB file surfaces right away instead of after dozens of tiny config files have already succeeded.
+        </p>
+        <p>
+          From there, <code>PathPolicy</code> routes each file against <code>download.size_threshold_bytes</code>, which defaults to 45 GiB (<code>48,318,382,080</code> bytes) in <code>config.yaml</code> to leave headroom under the Hub's 50 GB HTTP ceiling. Sub-threshold files run in an isolated Python worker (<code>http_transfer.py</code>) that sets <code>HF_HUB_DISABLE_XET=1</code> and <code>HF_HUB_ENABLE_HF_TRANSFER=0</code> in the child environment before importing <code>huggingface_hub</code>, because the Hub library reads that flag at import time. The parent process sends worker stdout to <code>DEVNULL</code> and stderr to a temporary file so verbose client output can never fill an OS pipe buffer and masquerade as a network hang.
+        </p>
+        <p>
+          Files at or above the threshold go to <code>LargeFileTransfer</code>, which spawns an isolated worker in its own process group and runs a single-connection <code>curl</code> transfer against the commit-pinned resolve URL. The design uses <code>curl</code> range requests and leaves Xet and parallel connections alone because one predictable TCP stream is easier to watch and terminate. The worker passes <code>HF_TOKEN</code> through a temporary curl config file and uses <code>--location</code> without <code>--location-trusted</code> so redirects to a CDN origin never receive the Hub bearer header. On resume, a <code>206 Partial Content</code> response is appended to the staged <code>.part</code> file only after <code>_validate_partial_content</code> checks that <code>Content-Range</code> matches the requested offset, the received chunk length, and the end of the object, while a <code>200 OK</code> replaces the staged file so an ignored <code>Range</code> header can never corrupt a shard.
+        </p>
+        <figure class="proof-figure">
+          <a href="assets/hf-pull-routing.png"><img
+            src="assets/hf-pull-routing.png"
+            alt="Diagram of hf-pull reconciliation, largest-first queue sorting, and size-based routing between HttpTransfer and curl-range workers"
+            width="3136"
+            height="8124"
+            loading="lazy"
+            decoding="async"></a>
+          <figcaption>
+            This flowchart traces how <code>reconcile_model</code>, <code>build_work_queue</code>, and <code>select_transfer_path</code> route each file through either the Xet-disabled Hub worker or the single-connection <code>curl</code> range worker before atomic publish.
+          </figcaption>
+        </figure>
+        <h3>2. Detect hangs from staged-byte growth and keep hash verification separate.</h3>
+        <p>
+          A stalled TCP stream can sit open for hours without raising an error, so <code>transfer_one_file.py</code> watches the actual growing artifact on disk every second through <code>watch_for_hang</code> and <code>HangDetector</code>. For <code>HttpTransfer</code>, <code>resolve_staged_artifact</code> locates the active <code>.incomplete</code> file inside <code>.cache/huggingface/download/</code> by its per-file metadata hash prefix so a sibling leftover cannot fool the watcher. <code>HangDetector</code> keeps only the last byte count and the monotonic timestamp of the last strict increase. If the file stops growing for <code>hang_timeout_seconds</code> (120 seconds by default), the watcher rechecks <code>worker.poll()</code> so a fast exit is never mislabelled as a hang, then calls <code>terminate()</code> with a five-second grace period before escalating to <code>kill()</code> and reaping the process.
+        </p>
+        <p>
+          Failed or hung attempts retry up to <code>1 + download.max_retries</code> times (six total attempts by default) with a one-second sleep between tries, updating <code>.hf_pull_record.json</code> on disk after every progress jump so a restart preserves the file's chosen path, byte count, retry count, and error message. When retries run out on a shard, <code>run_model_download</code> records the blocking file and stops the run rather than spending bandwidth on smaller files behind it. During the download loop, <code>verify_file</code> checks that the staged file matches the exact expected byte size before <code>staged.replace(final_path)</code> publishes it atomically.
+        </p>
+        <p>
+          Full cryptographic hashing lives in an explicit Verify workflow (<code>verify_model.py</code>) because hashing 500 GB over a network mount takes real time and needs its own cancelable progress bar. Verify writes every LFS SHA-256 into <code>.hf_pull_sha256sums.txt</code> so you can also check a folder with <code>shasum -a 256 -c</code>, hashes plain Git files with Git's <code>blob &lt;size&gt;\0</code> SHA-1 header, and stores per-file results in <code>.hf_pull_verify.json</code>. On a second run, any verified file whose expected digest, byte size, and <code>mtime_ns</code> still match is skipped, and <code>volume_info.py</code> parses the OS mount table so Verify reads one file at a time on AFP, SMB, or NFS shares and two at a time on local disks.
+        </p>
+        <figure class="proof-figure">
+          <a href="assets/hf-pull-hang-verify.png"><img
+            src="assets/hf-pull-hang-verify.png"
+            alt="Diagram of hf-pull hang detection, worker termination and retry loop, and mount-aware post-download Verify flow"
+            width="3136"
+            height="1940"
+            loading="lazy"
+            decoding="async"></a>
+          <figcaption>
+            This flowchart shows the one-second hang-watch and retry loop on the right and the mount-aware, resumable cryptographic Verify workflow on the left.
+          </figcaption>
+        </figure>
+        <h3>3. Serialize models in a single FIFO slot and keep the web layer thin.</h3>
+        <p>
+          Running two multi-hundred-gigabyte downloads at once competes for the same disk and link and makes stalls harder to diagnose, so <code>DownloadSlot</code> enforces one active model download per daemon while later requests wait in first-come order. Waiting models remain cancellable before they ever touch the network because <code>DownloadSlot.acquire</code> polls the model's cancel event every quarter second. Alongside the global slot, <code>TransferClaims</code> holds an exclusive per-model lock across download, verify, and delete, and <code>create_model</code> acquires that lock before writing a folder or library row so a concurrent delete cannot race with creation.
+        </p>
+        <p>
+          On the web boundary, <code>daemon.py</code> refuses to bind any host outside <code>127.0.0.1</code>, <code>localhost</code>, and <code>::1</code>, <code>server.py</code> rejects <code>GET /models</code> with HTTP 405, and every state-changing POST checks the <code>Origin</code> and <code>Referer</code> headers against the request host so a stray browser tab cannot trigger local file operations. Keeping the front end on vendored Bootstrap 5.3.3 and plain first-party JavaScript avoids Node, npm, bundlers, and CDN scripts, which means the entire server installs into one Python virtual environment and runs offline once models are on disk.
+        </p>
+      </div>
+    </section>
+    <section id="proof" class="section">
+      <div class="container">
+        <h2>Proof</h2>
+        <p>
+          Every check below ran locally against commit <code>7c90bae</code> on Linux without credentials or multi-gigabyte Hub downloads.
+        </p>
+        <figure class="proof-figure">
+          <a href="assets/hf-pull-runtime.png"><img
+            src="assets/hf-pull-runtime.png"
+            alt="Runtime architecture diagram of hf-pull showing CLI daemon entry, loopback guard, FastAPI web layer, application coordinator, isolated transfer workers, and DownloadStore artifacts"
+            width="3136"
+            height="4608"
+            loading="lazy"
+            decoding="async"></a>
+          <figcaption>
+            This runtime diagram maps the daemon entry point, loopback guard, FastAPI routes, application coordinators, isolated transfer workers, and on-disk library artifacts in <code>rdegraci/hf-pull</code>.
+          </figcaption>
+        </figure>
+        <p>
+          The command-line check confirms version output, app directory seeding, and the daemon's refusal to start when <code>config.yaml</code> sets a non-loopback bind address.
+        </p>
+        <pre aria-label="hf-pull proof output"><code>$ hf-pull --version
+hf-pull 0.1.0
+
+$ hf-pull --show-config
+/tmp/hf-pull-proof-cli/hf_pull
+
+$ sed -i 's/127.0.0.1/0.0.0.0/' /tmp/hf-pull-proof-cli/hf_pull/config.yaml &amp;&amp; hf-pull daemon run
+error: Refusing to bind non-loopback host '0.0.0.0'; set host to 127.0.0.1 in config.yaml
+(exit 1)</code></pre>
+        <p>
+          Starting the daemon on a temporary loopback port confirms that the main pages and <code>/api/status</code> respond with HTTP 200, <code>GET /models</code> is rejected with HTTP 405, and a cross-origin <code>POST /models</code> is rejected with HTTP 403.
+        </p>
+        <pre aria-label="hf-pull proof output"><code>$ curl -s http://127.0.0.1:13066/api/status
+{"models":[],"files":[]}
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:13066/
+200
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:13066/settings
+200
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:13066/logs
+200
+
+$ curl -s -w '\nHTTP %{http_code}\n' http://127.0.0.1:13066/models
+{"detail":"Use POST to create a model"}
+HTTP 405
+
+$ curl -s -X POST -H 'Origin: https://evil.example' -d 'repo_id=org/model' -w '\nHTTP %{http_code}\n' http://127.0.0.1:13066/models
+{"detail":"Cross-origin state-changing requests are not allowed"}
+HTTP 403</code></pre>
+        <p>
+          Running the test suite on Linux passes 317 tests and surfaces two environment gaps that stay visible here on purpose. Eight tests in <code>test_status_poller.py</code> skip because they execute <code>app.js</code> under macOS JavaScriptCore (<code>jsc</code>), and <code>test_list_and_tail_newest_first</code> fails on Linux when <code>older.touch()</code> and <code>newer.write_text()</code> land in the same filesystem timestamp tick.
+        </p>
+        <pre aria-label="hf-pull proof output"><code>........................................................................ [ 22%]
+............................................................F........... [ 44%]
+........................................................................ [ 66%]
+..........................ssssss.ss..................................... [ 88%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_list_and_tail_newest_first ________________________
+
+app_dir = PosixPath('/tmp/pytest-of-box/pytest-2/test_list_and_tail_newest_firs0/app')
+
+    def test_list_and_tail_newest_first(app_dir: Path) -&gt; None:
+        logs = app_dir / "logs"
+        (logs / "daemon.log").write_text("daemon line\n", encoding="utf-8")
+        older = logs / "session-older.log"
+        newer = logs / "session-newer.log"
+        older.write_text("old\n", encoding="utf-8")
+        newer.write_text("one\ntwo\nthree\n", encoding="utf-8")
+        # Ensure newer mtime wins.
+        older.touch()
+        newer.write_text("one\ntwo\nthree\n", encoding="utf-8")
+    
+        files = list_log_files(app_dir=app_dir)
+        names = [item.name for item in files]
+        assert "session-newer.log" in names
+        assert "daemon.log" in names
+&gt;       assert default_log_name(app_dir=app_dir) == "session-newer.log"
+E       AssertionError: assert 'session-older.log' == 'session-newer.log'
+E         
+E         - session-newer.log
+E         ?         ^^^
+E         + session-older.log
+E         ?         ^^^
+
+tests/test_list_session_logs.py:45: AssertionError
+=========================== short test summary info ============================
+SKIPPED [8] tests/test_status_poller.py:41: JavaScriptCore jsc is required to exercise StatusPoller without Node
+1 failed, 317 passed, 8 skipped in 8.04s</code></pre>
+      </div>
+    </section>
+    <section id="why" class="section">
+      <div class="container">
+        <h2>Why hf-pull works this way</h2>
+        <p>
+          Large model pulls fail in boring, predictable ways when a transfer stalls or a partial shard is left behind on a network drive. Putting each file in an isolated worker, watching staged bytes on disk, and separating atomic size-checked downloads from resumable hash verification turned an annoying manual chore into a daemon that can run overnight and be inspected the next morning.
+        </p>
+      </div>
+    </section>
+    <section id="links" class="section">
+      <div class="container">
+        <p>
+          The code lives at <a href="https://github.com/rdegraci/hf-pull" target="_blank" rel="noopener noreferrer">github.com/rdegraci/hf-pull</a>, and you can go <a href="/">back home</a> from here.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-accent" href="https://github.com/rdegraci/hf-pull" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <a class="btn btn-accent" href="/">Back home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="container d-flex flex-column flex-md-row gap-2 gap-md-4 justify-content-between">
+      <span>Rodney Degracia, Orlando, FL, USA</span>
+      <span>
+        <a href="mailto:rdegraci@gmail.com">rdegraci@gmail.com</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+  <script data-goatcounter="https://rdegraci-gh-io.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
